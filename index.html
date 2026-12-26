@@ -34,15 +34,6 @@
 
     .font-display { font-family: 'Aref Ruqaa', serif; }
 
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
     .ambient-glow {
       position: fixed;
       inset: 0;
@@ -50,96 +41,39 @@
       z-index: 0;
       background:
         radial-gradient(ellipse 65% 45% at 50% -5%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 65%),
-        radial-gradient(ellipse 45% 35% at 85% 75%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%),
-        radial-gradient(ellipse 40% 35% at 15% 80%, rgba(255, 60, 0, 0.12), transparent 70%);
+        radial-gradient(ellipse 45% 35% at 85% 75%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%);
     }
 
     .glass-nav {
-      background: rgba(9, 6, 5, 0.78);
+      background: rgba(9, 6, 5, 0.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    @keyframes pulseGlow {
-      0%, 100% {
-        box-shadow:
-          0 0 28px color-mix(in srgb, var(--accent) 55%, transparent),
-          0 0 65px color-mix(in srgb, var(--accent-2) 28%, transparent);
-      }
-      50% {
-        box-shadow:
-          0 0 44px color-mix(in srgb, var(--accent) 85%, transparent),
-          0 0 95px color-mix(in srgb, var(--accent-2) 45%, transparent);
-      }
-    }
-    .lara-avatar-ring {
-      animation: floatSlow 5.5s ease-in-out infinite, pulseGlow 3.2s ease-in-out infinite;
-      border: 3px solid var(--accent-2);
-    }
-
-    .game-card {
-      position: relative;
+    .game-card, .post-card {
       background: linear-gradient(155deg, rgba(24, 14, 9, 0.94), rgba(11, 7, 5, 0.98));
       border: 1px solid rgba(255, 158, 0, 0.18);
       border-radius: 22px;
-      transform-style: preserve-3d;
-      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.35s ease;
-      overflow: hidden;
-    }
-    .game-card:hover {
-      border-color: color-mix(in srgb, var(--accent-2) 75%, transparent);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.72),
-        0 0 36px color-mix(in srgb, var(--accent) 26%, transparent);
-    }
-    .card-sheen {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-    .game-card:hover .card-sheen { opacity: 1; }
-
-    .post-card {
-      background: linear-gradient(155deg, rgba(24, 14, 9, 0.92), rgba(12, 7, 5, 0.96));
-      border: 1px solid rgba(255, 158, 0, 0.18);
-      border-radius: 22px;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .post-card:hover {
-      border-color: rgba(255, 158, 0, 0.42);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
     }
 
     .btn-accent {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #160900;
-      box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 42%, transparent);
-      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
-    .btn-accent:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-      box-shadow: 0 0 36px color-mix(in srgb, var(--accent-2) 60%, transparent);
-    }
+    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
     #editDrawer {
       transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #editDrawer.open { transform: translateX(0); }
 
     #toast {
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease;
       pointer-events: none;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
@@ -163,252 +97,172 @@
     })();
   </script>
 
-  <canvas id="bgCanvas"></canvas>
   <div class="ambient-glow"></div>
 
+  <!-- Navbar -->
   <header class="glass-nav sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <a href="#home" class="flex items-center gap-2.5 group min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-orange-400 shadow-[0_0_16px_rgba(255,107,0,0.55)] shrink-0 bg-[#120b08]">
+      <a href="#home" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full overflow-hidden border-2 border-orange-400 shrink-0 bg-[#120b08]">
           <img id="navAvatar" src="1000043105.png" alt="لارا" onerror="this.onerror=null;this.src='https://placehold.co/120x120/120b08/ff9e00?text=LARA';" class="w-full h-full object-cover" />
         </div>
-        <span id="navBrand" class="font-display text-xl sm:text-2xl tracking-wide text-white group-hover:text-orange-300 transition truncate">لارا شو</span>
+        <span id="navBrand" class="font-display text-xl sm:text-2xl text-white truncate">لارا شو</span>
       </a>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
-          المشاركات
-        </a>
-
-        <button id="openAuthBtn" type="button" class="guest-only px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition flex items-center gap-1.5">
-          <span>دخول / حساب</span>
+        <button id="openAuthBtn" type="button" class="guest-only px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100">
+          دخول / حساب
         </button>
 
-        <div class="user-only flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-xl border border-orange-500/30 bg-black/50">
-          <button id="openProfileBtn" type="button" title="تعديل الملف الشخصي" class="flex items-center gap-1.5 hover:opacity-85 transition">
+        <div class="user-only flex items-center gap-1.5 px-2 py-1 rounded-xl border border-orange-500/30 bg-black/50">
+          <button id="openProfileBtn" type="button" class="flex items-center gap-1.5">
             <img id="userChipAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-6 h-6 rounded-full object-cover border border-orange-400/60" alt="حسابي" />
-            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-orange-100 max-w-[180px] truncate">
+            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-orange-100 max-w-[160px] truncate">
               <span id="userChipName" class="truncate">مستخدم</span>
-              <span id="userChipHandle" class="text-[10px] font-mono text-orange-300/90 shrink-0"></span>
+              <span id="userChipHandle" class="text-[10px] font-mono text-orange-300"></span>
             </span>
           </button>
-          <span id="userAdminBadge" class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
-          <button id="navLogoutBtn" type="button" title="تسجيل الخروج" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1.5 py-0.5 rounded hover:bg-red-500/15 transition">
-            خروج
-          </button>
+          <span class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
+          <button id="navLogoutBtn" type="button" class="text-[11px] font-bold text-red-300 px-1.5 py-0.5 rounded">خروج</button>
         </div>
 
-        <button id="toggleManageBtn" type="button" class="admin-only px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/50 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 transition">
+        <button id="toggleManageBtn" type="button" class="admin-only px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/50 bg-orange-500/15 text-orange-200">
           إدارة
-        </button>
-
-        <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold">
-          + إضافة
         </button>
       </div>
     </div>
   </header>
 
-  <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
-      <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
-        <strong class="text-amber-300">يرجى التحقق من بريدك الإلكتروني:</strong>
-        أرسلنا لك رابط تفعيل الحساب. <span class="underline decoration-amber-400/70">قد تجد الرسالة في مجلد الرسائل غير المرغوب فيها (Spam)</span>.
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="resendVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-black hover:bg-amber-300 transition">
-          إعادة إرسال الرابط
-        </button>
-        <button id="checkVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300/50 text-amber-100 hover:bg-amber-400/15 transition">
-          لقد فعّلته
-        </button>
+  <!-- Unverified Email Banner -->
+  <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100">
+      <span>يرجى تفعيل بريدك الإلكتروني (قد تجد الرسالة في مجلد Spam).</span>
+      <div class="flex gap-2">
+        <button id="resendVerifyBtn" type="button" class="px-3 py-1 rounded-lg font-extrabold bg-amber-400 text-black">إعادة الإرسال</button>
+        <button id="checkVerifyBtn" type="button" class="px-3 py-1 rounded-lg font-bold border border-amber-300/50">لقد فعّلته</button>
       </div>
     </div>
   </div>
 
   <main class="relative z-10">
-    <section id="home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-16 text-center">
-      <div class="flex justify-center mb-6">
-        <div class="lara-avatar-ring w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-[#120b08] p-1">
-          <img id="heroAvatar" src="1000043105.png" alt="صورة لارا شو" onerror="this.onerror=null;this.src='https://placehold.co/320x320/120b08/ff9e00?text=Lara+Show';" class="w-full h-full object-cover rounded-full" />
-        </div>
+    <section id="home" class="max-w-6xl mx-auto px-4 pt-12 pb-12 text-center">
+      <div class="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-full overflow-hidden border-2 border-orange-400 bg-[#120b08] mb-5">
+        <img id="heroAvatar" src="1000043105.png" alt="لارا شو" onerror="this.onerror=null;this.src='https://placehold.co/320x320/120b08/ff9e00?text=Lara+Show';" class="w-full h-full object-cover" />
       </div>
-
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-orange-500/35 bg-orange-500/10 text-xs sm:text-sm text-orange-200 mb-4">
-        <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
-        <span>عالم الغموض والرعب التفاعلي</span>
-      </div>
-
-      <h1 id="heroTitle" class="font-display text-5xl sm:text-7xl md:text-8xl font-bold leading-tight text-white drop-shadow-[0_0_32px_rgba(255,107,0,0.45)]">
-        لارا شو
-      </h1>
-
-      <p id="heroSubtitle" class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-[#e8d5c8] leading-relaxed">
-        ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.
+      <h1 id="heroTitle" class="font-display text-5xl sm:text-7xl text-white">لارا شو</h1>
+      <p id="heroSubtitle" class="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-[#e8d5c8] leading-relaxed">
+        ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام.
       </p>
-
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href="#games" class="btn-accent px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
-          <span>استكشف المحتوى</span>
-        </a>
-        <a href="#posts" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          المشاركات
-        </a>
-        <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          إعدادات الموقع وسجل الدخول
-        </button>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="#games" class="btn-accent px-7 py-3 rounded-2xl font-extrabold text-sm">استكشف المحتوى</a>
+        <a href="#posts" class="px-6 py-3 rounded-2xl font-bold text-sm border border-orange-500/40 bg-orange-500/10 text-orange-200">المشاركات</a>
       </div>
     </section>
 
-    <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>مكتبة لارا شو</span>
-          </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
-        </div>
-        <span id="gamesCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
-          2 عناصر متاحة
-        </span>
+    <section id="games" class="max-w-6xl mx-auto px-4 pb-16">
+      <div class="flex items-end justify-between mb-6">
+        <h2 class="text-2xl font-black text-white">مكتبة لارا شو</h2>
+        <span id="gamesCount" class="text-xs font-bold px-3 py-1 rounded-full bg-orange-500/15 text-orange-200">2 عناصر</span>
       </div>
-      <div id="gamesGrid" class="space-y-12"></div>
+      <div id="gamesGrid" class="space-y-10"></div>
     </section>
 
-    <section id="posts" class="max-w-4xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>المشاركات</span>
-          </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.</p>
-        </div>
-        <span id="postsCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
-          0 مشاركات
-        </span>
+    <section id="posts" class="max-w-4xl mx-auto px-4 pb-20">
+      <div class="flex items-end justify-between mb-6">
+        <h2 class="text-2xl font-black text-white">المشاركات</h2>
+        <span id="postsCount" class="text-xs font-bold px-3 py-1 rounded-full bg-orange-500/15 text-orange-200">0 مشاركات</span>
       </div>
 
-      <div class="guest-only mb-8 p-6 rounded-3xl bg-[#120b08]/90 border border-orange-500/30 text-center space-y-3">
-        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة أو الرد على المشاركات</p>
-        <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">
-          تسجيل الدخول أو إنشاء حساب
-        </button>
+      <div class="guest-only mb-6 p-5 rounded-3xl bg-[#120b08] border border-orange-500/30 text-center space-y-3">
+        <p class="text-sm text-[#e8d5c8] font-bold">سجّل دخولك لنشر مشاركة أو الرد على المشاركات</p>
+        <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">تسجيل الدخول</button>
       </div>
 
-      <form id="newPostForm" class="user-only mb-10 p-5 sm:p-6 rounded-3xl bg-[#120b08]/95 border border-orange-500/35 shadow-xl space-y-4">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img id="postFormAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />
+      <form id="newPostForm" class="user-only mb-8 p-5 rounded-3xl bg-[#120b08] border border-orange-500/35 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="postFormAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-9 h-9 rounded-full object-cover border border-orange-400/60" alt="" />
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <p id="postFormAuthor" class="text-sm font-bold text-white truncate">مستخدم</p>
-                <span id="postFormHandle" class="text-xs font-mono text-orange-300/90 shrink-0"></span>
-              </div>
-              <p class="text-[11px] text-[#c2a999]">شارك لحظتك أو رأيك مع الجميع</p>
+              <p id="postFormAuthor" class="text-sm font-bold text-white truncate">مستخدم</p>
+              <p id="postFormHandle" class="text-[11px] font-mono text-orange-300"></p>
             </div>
           </div>
-          <button id="postEditProfileBtn" type="button" class="text-[11px] font-bold text-orange-300 border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 rounded-lg hover:bg-orange-500/20 transition shrink-0">
-            تعديل ملفي
-          </button>
+          <button id="postEditProfileBtn" type="button" class="text-xs font-bold text-orange-300 border border-orange-500/30 px-2.5 py-1 rounded-lg">تعديل ملفي</button>
         </div>
 
-        <textarea id="postText" rows="3" maxlength="1000" placeholder="اكتب كلامك أو قصتك أو رأيك هنا..." class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-orange-500/25 text-sm sm:text-base text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400 resize-none"></textarea>
+        <textarea id="postText" rows="3" maxlength="1000" placeholder="اكتب كلامك أو قصتك أو رأيك هنا..." class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none"></textarea>
 
         <div id="postImgPreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-orange-500/30 bg-black/60">
-          <img id="postImgPreview" src="" alt="معاينة الصورة" class="w-full max-h-80 object-contain" />
-          <button id="removePostImgBtn" type="button" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/80 text-red-400 hover:bg-red-600 hover:text-white font-black transition flex items-center justify-center" title="إزالة الصورة">×</button>
+          <img id="postImgPreview" src="" alt="معاينة" class="w-full max-h-72 object-contain" />
+          <button id="removePostImgBtn" type="button" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-black/80 text-red-400 font-black">×</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 cursor-pointer transition">
+        <div class="flex items-center justify-between gap-2">
+          <label class="px-4 py-2 rounded-xl text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 cursor-pointer">
             <span>إرفاق صورة</span>
             <input id="postImgInput" type="file" accept="image/*" class="hidden" />
           </label>
-          <button id="publishPostBtn" type="submit" class="btn-accent px-7 py-2.5 rounded-xl text-sm font-extrabold">نشر المشاركة</button>
+          <button id="publishPostBtn" type="submit" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">نشر</button>
         </div>
       </form>
 
-      <div id="postsList" class="space-y-6">
-        <p class="text-center text-sm text-[#c2a999] py-8">جاري تحميل المشاركات...</p>
+      <div id="postsList" class="space-y-5">
+        <p class="text-center text-sm text-[#c2a999] py-6">جاري تحميل المشاركات...</p>
       </div>
     </section>
   </main>
 
-  <footer class="relative z-10 border-t border-orange-500/20 bg-black/50 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#c2a999]">
-      <p id="footerText" class="font-semibold">لارا شو — جميع الحقوق محفوظة © 2026</p>
-      <p class="text-xs text-orange-300/70">Lara Show | Interactive Mystery &amp; Horror</p>
-    </div>
-  </footer>
-
-  <!-- Fullscreen Game Modal -->
+  <!-- Game Modal -->
   <div id="gameModal" class="fixed inset-0 z-50 hidden bg-black/95 flex-col">
-    <div class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-orange-500/30 bg-[#090605]">
-      <div class="flex items-center gap-3 min-w-0">
-        <span id="modalBadge" class="text-[11px] font-black px-2.5 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40">جديد</span>
-        <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-white truncate">عنوان اللعبة</h3>
-      </div>
-      <div class="flex items-center gap-2">
-        <a id="modalNewTab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">فتح في تبويب جديد</a>
-        <button id="closeModalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">إغلاق</button>
+    <div class="h-14 px-4 flex items-center justify-between border-b border-orange-500/30 bg-[#090605]">
+      <h3 id="modalTitle" class="text-sm font-bold text-white truncate">لعبة</h3>
+      <div class="flex gap-2">
+        <a id="modalNewTab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-500/35 text-orange-200">تبويب جديد</a>
+        <button id="closeModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white">إغلاق</button>
       </div>
     </div>
-    <div class="flex-1 relative bg-black">
-      <iframe id="gameFrame" title="مشغل اللعبة" class="w-full h-full border-0" allow="fullscreen; autoplay"></iframe>
-    </div>
+    <iframe id="gameFrame" title="مشغل اللعبة" class="flex-1 w-full border-0" allow="fullscreen; autoplay"></iframe>
   </div>
 
-  <!-- Profile Edit Modal -->
-  <div id="profileModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-5">
+  <!-- Profile Modal -->
+  <div id="profileModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-black text-orange-300">تعديل الملف الشخصي</h2>
-        <button id="closeProfileModalBtn" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+        <button id="closeProfileModalBtn" type="button" class="text-[#c2a999] text-xl font-bold">×</button>
       </div>
-
-      <div class="flex flex-col items-center gap-3">
-        <img id="profileEditPreview" src="https://placehold.co/120x120/120b08/ff9e00?text=U" class="w-24 h-24 rounded-full object-cover border-2 border-orange-400 shadow-lg" alt="صورتك الشخصية" />
-        <label class="px-4 py-1.5 rounded-xl text-xs font-bold border border-orange-500/40 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 cursor-pointer transition">
-          <span>اختيار صورة من الجهاز</span>
+      <div class="flex flex-col items-center gap-2">
+        <img id="profileEditPreview" src="https://placehold.co/120x120/120b08/ff9e00?text=U" class="w-20 h-20 rounded-full object-cover border-2 border-orange-400" alt="" />
+        <label class="px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/40 bg-orange-500/15 text-orange-200 cursor-pointer">
+          <span>اختيار صورة</span>
           <input id="profilePhotoFile" type="file" accept="image/*" class="hidden" />
         </label>
       </div>
-
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-orange-200 mb-1">اسم المستخدم الفريد (غير مكرر)</label>
-          <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" placeholder="example_user" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
-          <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم كل 14 يوماً.</p>
+          <label class="block text-xs text-orange-200 mb-1">اسم المستخدم الفريد</label>
+          <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white" />
+          <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]"></p>
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">الاسم الظاهر في الموقع</label>
-          <input id="profileEditName" type="text" maxlength="40" placeholder="اكتب اسمك هنا" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-          <p id="displayNameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.</p>
+          <label class="block text-xs text-orange-200 mb-1">الاسم الظاهر</label>
+          <input id="profileEditName" type="text" maxlength="40" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+          <p id="displayNameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]"></p>
         </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">أو رابط صورة شخصية (اختياري)</label>
-          <input id="profileEditPhotoUrl" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
-        </div>
+        <input id="profileEditPhotoUrl" type="text" dir="ltr" placeholder="رابط صورة (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white" />
       </div>
-
       <button id="saveProfileBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">حفظ التغييرات</button>
     </div>
   </div>
 
   <!-- Admin Drawer -->
-  <div id="drawerBackdrop" class="admin-only fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
-  <aside id="editDrawer" class="admin-only fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-[#120b08] border-r border-orange-500/30 shadow-2xl flex flex-col">
+  <div id="drawerBackdrop" class="admin-only fixed inset-0 z-50 bg-black/70 hidden"></div>
+  <aside id="editDrawer" class="admin-only fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-[#120b08] border-r border-orange-500/30 flex flex-col">
     <div class="px-5 py-4 border-b border-orange-500/20 flex items-center justify-between">
-      <div>
-        <h2 class="text-lg font-black text-orange-300">لوحة تحكم المشرف</h2>
-        <p class="text-xs text-[#c2a999]">تُنشر التعديلات لجميع الزوار فور حفظها</p>
-      </div>
-      <button id="closeEditBtn" type="button" class="p-2 rounded-lg text-orange-200 hover:bg-orange-500/15 transition">×</button>
+      <h2 class="text-lg font-black text-orange-300">لوحة المشرف</h2>
+      <button id="closeEditBtn" type="button" class="text-orange-200 text-xl font-bold">×</button>
     </div>
-
-    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
       <div class="grid grid-cols-2 gap-3 text-center">
         <div class="p-3 rounded-xl bg-black/40 border border-orange-500/30">
           <p class="text-xs text-[#c2a999]">إجمالي الدخول</p>
@@ -419,127 +273,74 @@
           <p id="statToday" class="text-2xl font-black text-orange-300">—</p>
         </div>
       </div>
-
-      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-orange-300">سجل من سجّل الدخول</h3>
-          <span id="usersCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
+      <div class="p-3 rounded-xl bg-black/40 border border-orange-500/30 space-y-2">
+        <div class="flex justify-between text-xs font-bold text-orange-300">
+          <span>سجل الحسابات</span>
+          <span id="usersCountBadge">0</span>
         </div>
-        <div id="usersLogList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
-          <p class="text-[#c2a999] text-center py-2">لا توجد تسجيلات دخول بعد...</p>
-        </div>
+        <div id="usersLogList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
       </div>
-
-      <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition">تسجيل خروج المشرف</button>
-
-      <div class="space-y-3">
-        <h3 class="text-sm font-bold text-white border-b border-orange-500/20 pb-1.5">هوية الموقع وصورة لارا</h3>
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-black/40 border border-orange-500/20">
-          <img id="previewAvatar" src="1000043105.png" onerror="this.onerror=null;this.src='https://placehold.co/120x120/120b08/ff9e00?text=LARA';" class="w-14 h-14 rounded-full object-cover border-2 border-orange-400 shrink-0" alt="معاينة الصورة" />
-          <div class="flex-1 min-w-0">
-            <label class="block text-[11px] text-orange-200 font-bold mb-1">رفع صورة من الجهاز</label>
-            <input id="inAvatarFile" type="file" accept="image/*" class="block w-full text-[11px] text-[#c2a999]" />
-          </div>
-        </div>
-        <input id="inAvatarUrl" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-xs text-white" placeholder="1000043105.png" />
-        <input id="inBrand" type="text" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white" placeholder="اسم الموقع" />
-        <input id="inTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white" placeholder="العنوان الرئيسي" />
-        <textarea id="inSubtitle" rows="2" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white" placeholder="الوصف الرئيسي"></textarea>
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <label class="text-xs text-orange-200">درجة اللون البرتقالي</label>
-          <div class="flex items-center gap-2">
-            <input id="inAccent" type="color" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0" />
-            <button type="button" data-color="#ff6b00" class="preset-color w-6 h-6 rounded-full bg-[#ff6b00] border border-white/40"></button>
-            <button type="button" data-color="#ff9e00" class="preset-color w-6 h-6 rounded-full bg-[#ff9e00] border border-white/40"></button>
-            <button type="button" data-color="#ff4500" class="preset-color w-6 h-6 rounded-full bg-[#ff4500] border border-white/40"></button>
-          </div>
-        </div>
-        <button id="saveSiteBtn" type="button" class="w-full py-2.5 rounded-xl font-bold text-sm btn-accent">حفظ إعدادات الموقع</button>
-      </div>
-
-      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
-        <h3 class="text-sm font-black text-orange-300">إدارة الفئات / الأقسام</h3>
-        <div class="flex gap-2">
-          <input id="newCatInput" type="text" placeholder="فئة جديدة" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white" />
-          <button id="addCatBtn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إضافة</button>
-        </div>
-        <div id="catsList" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <div id="gameFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
-        <div class="flex items-center justify-between">
-          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة عنصر / لعبة جديدة</h3>
-          <button id="cancelGameEditBtn" type="button" class="hidden text-[11px] font-bold text-red-400">إلغاء التعديل</button>
-        </div>
-        <input id="gEditId" type="hidden" value="" />
-        <input id="gTitle" type="text" placeholder="اسم العنصر / اللعبة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <select id="gCategory" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white"></select>
-        <select id="gOpenMode" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white">
-          <option value="both">داخل الموقع + زر تبويب جديد</option>
-          <option value="modal">داخل الموقع فقط</option>
-          <option value="newtab">تبويب جديد فقط</option>
-        </select>
-        <input id="gTag" type="text" placeholder="الوسم" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <textarea id="gDesc" rows="2" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white"></textarea>
-        <input id="gUrl" type="text" dir="ltr" placeholder="ElevatorTrap.html أو https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <input id="gCover" type="text" dir="ltr" placeholder="رابط صورة الغلاف (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">+ إضافة العنصر</button>
-      </div>
-    </div>
-
-    <div class="p-4 border-t border-orange-500/20 bg-black/40">
-      <button id="resetAllBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-red-500/40 text-red-300 hover:bg-red-500/15 transition">استعادة الإعدادات الافتراضية</button>
+      <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200">تسجيل خروج المشرف</button>
     </div>
   </aside>
 
-  <!-- Welcome Screen -->
-  <div id="welcome" role="dialog" aria-modal="true" class="fixed inset-0 z-[55] flex overflow-y-auto bg-black/90 backdrop-blur-sm p-4">
-    <div class="m-auto w-full max-w-md rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 text-center">
-      <h2 class="font-display text-3xl text-white mb-2">أهلاً بك في لارا شو 👋</h2>
-      <p class="text-sm text-[#e2cfc2] mb-4">سعداء بزيارتك! هذا ما ينتظرك:</p>
-      <ul class="space-y-2 text-right text-sm text-[#e8d5c8] mb-6">
-        <li>🎭 قصص تفاعلية، قراراتك فيها تغيّر النهاية</li>
-        <li>👻 ألعاب رعب وغموض، منها ثلاثية الأبعاد</li>
-        <li>💬 قسم المشاركات لنشر الصور والردود</li>
-        <li>▶️ اللعب مباشرة من المتصفح دون تحميل</li>
-      </ul>
-      <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold mb-2.5">استمرار كزائر</button>
-      <button id="welcomeLoginBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition">تسجيل الدخول أو إنشاء حساب</button>
+  <!-- Welcome Modal -->
+  <div id="welcome" class="fixed inset-0 z-[55] flex bg-black/90 p-4">
+    <div class="m-auto w-full max-w-md rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 text-center space-y-4">
+      <h2 class="font-display text-3xl text-white">أهلاً بك في لارا شو 👋</h2>
+      <p class="text-sm text-[#e2cfc2]">اختر طريقة الدخول للمتابعة:</p>
+      <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold">استمرار كزائر</button>
+      <button id="welcomeLoginBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold border border-orange-500/40 text-orange-200">تسجيل الدخول أو إنشاء حساب</button>
     </div>
   </div>
 
   <!-- Auth Modal -->
-  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
       <div class="text-center">
         <h2 id="authTitle" class="text-xl font-black text-orange-300">تسجيل الدخول</h2>
-        <p class="text-xs text-[#c2a999] mt-1">سجّل دخولك بحسابك أو عبر جوجل مباشرة</p>
+        <p class="text-xs text-[#c2a999] mt-1">Google أو البريد الإلكتروني</p>
       </div>
-      <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm hover:bg-gray-100 transition shadow">المتابعة بحساب جوجل</button>
+
+      <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm">
+        المتابعة بحساب جوجل
+      </button>
+
       <form id="loginForm" class="space-y-3">
         <div id="signupNameWrap" class="hidden space-y-2">
-          <input id="signupName" type="text" placeholder="الاسم الظاهر في الموقع" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+          <input id="signupName" type="text" placeholder="الاسم الظاهر" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
           <input id="signupUsername" type="text" dir="ltr" maxlength="20" placeholder="اسم المستخدم الفريد (مثال: ali_99)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white" />
         </div>
         <input id="loginEmail" type="email" dir="ltr" required autocomplete="username" placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور (6 أحرف+)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
         <div class="flex justify-end">
-          <button id="forgotPassBtn" type="button" class="text-[11px] font-bold text-orange-300/90 hover:underline">نسيت كلمة المرور؟</button>
+          <button id="forgotPassBtn" type="button" class="text-[11px] font-bold text-orange-300 hover:underline">نسيت كلمة المرور؟</button>
         </div>
         <button id="authSubmitBtn" type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">دخول</button>
       </form>
+
       <div class="flex items-center justify-between text-xs pt-1">
         <button id="toggleAuthModeBtn" type="button" class="text-orange-300 font-bold hover:underline">إنشاء حساب جديد</button>
-        <button id="loginCancel" type="button" class="text-[#c2a999] hover:text-white">إلغاء</button>
+        <button id="loginCancel" type="button" class="text-[#c2a999]">إلغاء</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] text-center px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
-    تم الحفظ بنجاح
-  </div>
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] text-center px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence,
+      signInWithPopup, signInWithRedirect, GoogleAuthProvider,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection,
+      onSnapshot, increment, serverTimestamp, runTransaction
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
       authDomain: 'lara-show.firebaseapp.com',
@@ -550,611 +351,478 @@
     const USERNAME_LOCK_MS = 14 * 24 * 60 * 60 * 1000;
     const DISPLAY_NAME_LOCK_MS = 7 * 24 * 60 * 60 * 1000;
 
-    const DEFAULT_CATEGORIES = ['الألعاب التفاعلية', 'قصص الغموض', 'روابط وأعمال أخرى'];
-    const DEFAULT_CONFIG = {
-      brand: 'لارا شو',
-      heroTitle: 'لارا شو',
-      heroSubtitle: 'ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.',
-      accent: '#ff6b00',
-      avatar: '1000043105.png',
-      categories: DEFAULT_CATEGORIES.slice(),
-      games: [
-        { id: 'old-apt', title: 'الشقة القديمة', category: 'الألعاب التفاعلية', openMode: 'both', tag: 'جديد', desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.', url: 'الشقة_القديمة__اعربي انجليزيللعبة.html', cover: '' },
-        { id: 'elevator-trap', title: 'فخ المصعد', category: 'الألعاب التفاعلية', openMode: 'both', tag: 'ثلاثية الأبعاد', desc: 'لعبة رعب ثلاثية الأبعاد في الطابق الثالث عشر.', url: 'ElevatorTrap.html', cover: '' }
-      ]
-    };
+    const DEFAULT_GAMES = [
+      { id: 'old-apt', title: 'الشقة القديمة', tag: 'جديد', desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.', url: 'الشقة_القديمة__اعربي انجليزيللعبة.html' },
+      { id: 'elevator-trap', title: 'فخ المصعد', tag: '3D', desc: 'لعبة رعب ثلاثية الأبعاد في الطابق الثالث عشر.', url: 'ElevatorTrap.html' }
+    ];
 
-    function cloneConfig(obj) {
-      return {
-        brand: obj.brand || DEFAULT_CONFIG.brand,
-        heroTitle: obj.heroTitle || DEFAULT_CONFIG.heroTitle,
-        heroSubtitle: obj.heroSubtitle || DEFAULT_CONFIG.heroSubtitle,
-        accent: obj.accent || DEFAULT_CONFIG.accent,
-        avatar: obj.avatar || DEFAULT_CONFIG.avatar,
-        categories: Array.isArray(obj.categories) && obj.categories.length ? obj.categories.slice() : DEFAULT_CATEGORIES.slice(),
-        games: Array.isArray(obj.games) && obj.games.length ? obj.games.map(g => Object.assign({}, g)) : DEFAULT_CONFIG.games.map(g => Object.assign({}, g))
-      };
-    }
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    function normalizeConfig(data) {
-      const c = cloneConfig(Object.assign({}, DEFAULT_CONFIG, data || {}));
-      c.games = c.games.map(g => Object.assign({}, g, { category: g.category || c.categories[0], openMode: g.openMode || 'both' }));
-      return c;
-    }
-
-    function normalizeHandle(raw) {
-      return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
-    }
-
-    function getRemainingDays(lastChangeMs, lockMs) {
-      if (!lastChangeMs) return 0;
-      const diff = (lastChangeMs + lockMs) - Date.now();
-      return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
-    }
-
-    let config = normalizeConfig();
-    let cloud = null;
     let currentUser = null;
-    let currentProfile = { displayName: '', username: '', photoURL: '', usernameInitialChangeUsed: false, lastUsernameChangeMs: 0, lastDisplayNameChangeMs: 0 };
     let isAdmin = false;
     let authMode = 'login';
     let selectedPostImage = '';
     let pendingProfilePhoto = '';
-    const openReplyBoxes = new Set();
-    const replyUnsubs = new Map();
+    let visitCounted = false;
+    let initialAuthDone = false;
     let postsUnsub = null;
     let statUnsubs = [];
-    let visitCountedInSession = false;
-    let initialAuthHandled = false;
+    const replyUnsubs = new Map();
+    const openReplyBoxes = new Set();
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+    let profile = {
+      displayName: '',
+      username: '',
+      photoURL: '',
+      usernameInitialChangeUsed: false,
+      lastUsernameChangeMs: 0,
+      lastDisplayNameChangeMs: 0
+    };
+
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 4500);
+    };
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date());
+    const normHandle = (v) => String(v || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    const remDays = (lastMs, lockMs) => (!lastMs ? 0 : Math.max(0, Math.ceil(((lastMs + lockMs) - Date.now()) / 86400000)));
+
+    function renderGames(games = DEFAULT_GAMES) {
+      const list = Array.isArray(games) && games.length ? games : DEFAULT_GAMES;
+      document.getElementById('gamesCount').textContent = `${list.length} عناصر`;
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${list.map((g, i) => `
+        <article class="game-card p-6 flex flex-col justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">${esc(g.tag || 'لعبة')}</span>
+            <h3 class="text-2xl font-black text-white mt-3">${esc(g.title)}</h3>
+            <p class="text-sm text-[#e2cfc2] mt-2">${esc(g.desc || '')}</p>
+          </div>
+          <button type="button" data-play="${i}" class="btn-accent px-5 py-2.5 rounded-xl font-extrabold text-sm self-start">العب الآن</button>
+        </article>`).join('')}</div>`;
+      grid.querySelectorAll('[data-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = list[Number(btn.dataset.play)];
+          document.getElementById('modalTitle').textContent = g.title;
+          document.getElementById('modalNewTab').href = g.url;
+          document.getElementById('gameFrame').src = g.url;
+          const m = document.getElementById('gameModal');
+          m.classList.remove('hidden'); m.classList.add('flex');
+        });
+      });
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      const m = document.getElementById('gameModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('gameFrame').src = 'about:blank';
+    });
 
-    function today() {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date());
-    }
-
-    async function saveConfig() {
-      if (!cloud || !isAdmin) return;
-      try { await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), config); }
-      catch (e) { showToast('تعذّر الحفظ، تحقق من الاتصال والصلاحيات'); }
-    }
-
-    function applyUserUI() {
+    function applyProfileUI() {
       if (!currentUser) return;
-      const name = currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم');
-      const handleText = currentProfile.username ? `@${currentProfile.username}` : '';
-      const pic = currentProfile.photoURL || currentUser.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
+      const name = profile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم');
+      const handle = profile.username ? `@${profile.username}` : '';
+      const pic = profile.photoURL || currentUser.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
       document.getElementById('userChipName').textContent = name;
-      document.getElementById('userChipHandle').textContent = handleText;
+      document.getElementById('userChipHandle').textContent = handle;
       document.getElementById('userChipAvatar').src = pic;
       document.getElementById('postFormAuthor').textContent = name;
-      document.getElementById('postFormHandle').textContent = handleText;
+      document.getElementById('postFormHandle').textContent = handle;
       document.getElementById('postFormAvatar').src = pic;
     }
 
-    function renderCategoryControls() {
-      const select = document.getElementById('gCategory');
-      const list = document.getElementById('catsList');
-      if (!select || !list) return;
-      const prevVal = select.value;
-      select.innerHTML = '';
-      config.categories.forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat; opt.textContent = cat;
-        select.appendChild(opt);
-      });
-      if (config.categories.includes(prevVal)) select.value = prevVal;
-
-      list.innerHTML = '';
-      config.categories.forEach((cat, i) => {
-        const chip = document.createElement('span');
-        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 border border-orange-500/35 text-orange-200';
-        chip.innerHTML = `<span>${escapeHtml(cat)}</span><button type="button" data-del-cat="${i}" class="text-red-400 font-black">×</button>`;
-        chip.querySelector('[data-del-cat]').addEventListener('click', () => {
-          if (config.categories.length <= 1) return showToast('يجب إبقاء فئة واحدة على الأقل');
-          config.categories.splice(i, 1); saveConfig(); renderSite(); showToast('تم حذف الفئة');
-        });
-        list.appendChild(chip);
-      });
-    }
-
-    function renderSite() {
-      document.documentElement.style.setProperty('--accent', config.accent);
-      document.title = `${config.brand} | Lara Show`;
-      document.getElementById('navBrand').textContent = config.brand;
-      document.getElementById('heroTitle').textContent = config.heroTitle;
-      document.getElementById('heroSubtitle').textContent = config.heroSubtitle;
-      document.getElementById('footerText').textContent = `${config.brand} — جميع الحقوق محفوظة © ${new Date().getFullYear()}`;
-      document.getElementById('gamesCount').textContent = `${config.games.length} عناصر متاحة`;
-      ['navAvatar', 'heroAvatar', 'previewAvatar'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = config.avatar || '1000043105.png';
-      });
-      renderCategoryControls();
-
-      const container = document.getElementById('gamesGrid');
-      container.innerHTML = '';
-      const grouped = {};
-      config.games.forEach((game, idx) => {
-        const cat = game.category || config.categories[0];
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push({ game, idx });
-      });
-
-      Object.entries(grouped).forEach(([catName, items]) => {
-        const section = document.createElement('div');
-        section.className = 'space-y-5';
-        section.innerHTML = `<h3 class="text-xl sm:text-2xl font-black text-white">${escapeHtml(catName)}</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8" data-cat-grid></div>`;
-        const grid = section.querySelector('[data-cat-grid]');
-        items.forEach(({ game, idx }, localIdx) => {
-          const card = document.createElement('article');
-          card.className = 'game-card p-6 sm:p-7 flex flex-col justify-between gap-5';
-          const btnHtml = game.openMode === 'newtab'
-            ? `<a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center">فتح الآن</a>`
-            : `<button type="button" data-play="${idx}" class="btn-accent px-6 py-3 rounded-xl font-extrabold text-sm">العب الآن</button>`;
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">${escapeHtml(game.tag || 'تفاعلية')}</span>
-                <span class="text-xs font-mono text-orange-300/60">#0${localIdx + 1}</span>
-              </div>
-              <h3 class="text-2xl font-black text-white mb-2.5">${escapeHtml(game.title)}</h3>
-              <p class="text-sm text-[#e2cfc2] leading-relaxed">${escapeHtml(game.desc)}</p>
-            </div>
-            <div class="space-y-3">
-              <div class="flex flex-wrap gap-2.5">${btnHtml}</div>
-              <div class="admin-only flex gap-2 pt-2 border-t border-white/10">
-                <button type="button" data-edit="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200">تعديل</button>
-                <button type="button" data-del="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300">حذف</button>
-              </div>
-            </div>`;
-          card.querySelector('[data-play]')?.addEventListener('click', () => openGameModal(game));
-          card.querySelector('[data-edit]')?.addEventListener('click', () => startEditGame(game));
-          card.querySelector('[data-del]')?.addEventListener('click', () => deleteGame(idx));
-          grid.appendChild(card);
-        });
-        container.appendChild(section);
-      });
-    }
-
-    async function reserveUniqueUsername(uid, newHandle, oldHandle) {
-      const { doc, runTransaction, serverTimestamp } = cloud.fs;
-      const cleanNew = normalizeHandle(newHandle);
-      const cleanOld = normalizeHandle(oldHandle);
-      if (cleanNew.length < 3) throw new Error('SHORT_HANDLE');
-      await runTransaction(cloud.db, async (tx) => {
-        const newRef = doc(cloud.db, 'usernames', cleanNew);
-        const newSnap = await tx.get(newRef);
-        if (newSnap.exists() && newSnap.data().uid !== uid) throw new Error('HANDLE_TAKEN');
-        if (cleanOld && cleanOld !== cleanNew) {
-          const oldRef = doc(cloud.db, 'usernames', cleanOld);
+    async function reserveHandle(uid, desired, oldHandle = '') {
+      const clean = normHandle(desired);
+      if (clean.length < 3) throw new Error('SHORT_HANDLE');
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, 'usernames', clean);
+        const snap = await tx.get(ref);
+        if (snap.exists() && snap.data().uid !== uid) throw new Error('HANDLE_TAKEN');
+        if (oldHandle && oldHandle !== clean) {
+          const oldRef = doc(db, 'usernames', oldHandle);
           const oldSnap = await tx.get(oldRef);
           if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
         }
-        tx.set(newRef, { uid, updatedAt: serverTimestamp() });
+        tx.set(ref, { uid, updatedAt: serverTimestamp() });
       });
-      return cleanNew;
+      return clean;
     }
 
-    async function ensureUniqueUsernameForUser(user, existingData = {}) {
-      let handle = normalizeHandle(existingData.username || '');
-      if (handle.length >= 3) {
-        try { return await reserveUniqueUsername(user.uid, handle, ''); }
-        catch (e) { if (e && e.message !== 'HANDLE_TAKEN') return handle; }
+    async function ensureHandle(user, data = {}) {
+      const existing = normHandle(data.username || '');
+      if (existing.length >= 3) {
+        try { return await reserveHandle(user.uid, existing, ''); }
+        catch (e) { if (e?.message !== 'HANDLE_TAKEN') return existing; }
       }
-      const base = normalizeHandle((existingData.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'user')) || 'user') || 'user';
-      for (let i = 0; i < 6; i++) {
+      const base = normHandle(data.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'user')) || 'user';
+      for (let i = 0; i < 5; i++) {
         const candidate = `${base.slice(0, 12)}_${Math.floor(1000 + Math.random() * 9000)}`.slice(0, 20);
-        try { return await reserveUniqueUsername(user.uid, candidate, ''); }
-        catch (e) { if (!e || e.message !== 'HANDLE_TAKEN') break; }
+        try { return await reserveHandle(user.uid, candidate, ''); }
+        catch (e) { if (e?.message !== 'HANDLE_TAKEN') break; }
       }
       return user.uid.slice(0, 8).toLowerCase();
     }
 
-    function canChangeUsernameNow() {
-      if (isAdmin) return { allowed: true, remainingDays: 0, isFirstFreeChange: false };
-      if (!currentProfile.usernameInitialChangeUsed) return { allowed: true, remainingDays: 0, isFirstFreeChange: true };
-      const rem = getRemainingDays(currentProfile.lastUsernameChangeMs, USERNAME_LOCK_MS);
-      return { allowed: rem === 0, remainingDays: rem, isFirstFreeChange: false };
+    async function countVisitOnce() {
+      if (isAdmin || visitCounted) return;
+      try { if (sessionStorage.getItem('lara_v') === todayKey()) { visitCounted = true; return; } } catch (e) {}
+      visitCounted = true;
+      try { sessionStorage.setItem('lara_v', todayKey()); } catch (e) {}
+      for (const id of ['total', 'day-' + todayKey()]) {
+        setDoc(doc(db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {});
+      }
     }
 
-    function canChangeDisplayNameNow() {
-      if (isAdmin) return { allowed: true, remainingDays: 0 };
-      const rem = getRemainingDays(currentProfile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS);
-      return { allowed: rem === 0, remainingDays: rem };
-    }
-
-    const profileModal = document.getElementById('profileModal');
-    function openProfileModal() {
+    // Profile modal
+    const pModal = document.getElementById('profileModal');
+    const openProfile = () => {
       if (!currentUser) return;
       pendingProfilePhoto = '';
-      document.getElementById('profilePhotoFile').value = '';
-      const userInput = document.getElementById('profileEditUsername');
-      const nameInput = document.getElementById('profileEditName');
-      const userHintEl = document.getElementById('usernameCooldownHint');
-      const nameHintEl = document.getElementById('displayNameCooldownHint');
-      userInput.value = currentProfile.username || '';
-      nameInput.value = currentProfile.displayName || currentUser.displayName || '';
-      const uStatus = canChangeUsernameNow();
-      userInput.disabled = !uStatus.allowed;
-      userHintEl.textContent = uStatus.allowed
-        ? (uStatus.isFirstFreeChange ? 'متاح لك تغيير اسم المستخدم مرة واحدة الآن مجاناً، ثم يُقفل لمدة 14 يوماً.' : 'يمكنك تغيير اسم المستخدم الآن، ثم يُقفل لمدة 14 يوماً.')
-        : `تم قفل تغيير اسم المستخدم. يمكنك تغييره بعد ${uStatus.remainingDays} يوم.`;
-      const nStatus = canChangeDisplayNameNow();
-      nameInput.disabled = !nStatus.allowed;
-      nameHintEl.textContent = nStatus.allowed ? 'يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.' : `تم قفل تغيير الاسم الظاهر. يمكنك تغييره بعد ${nStatus.remainingDays} يوم.`;
-      const currentPic = currentProfile.photoURL || currentUser.photoURL || 'https://placehold.co/120x120/120b08/ff9e00?text=U';
-      document.getElementById('profileEditPreview').src = currentPic;
-      document.getElementById('profileEditPhotoUrl').value = (currentPic.startsWith('data:') || currentPic.includes('placehold.co')) ? '' : currentPic;
-      profileModal.classList.remove('hidden'); profileModal.classList.add('flex');
-    }
-    function closeProfileModal() { profileModal.classList.add('hidden'); profileModal.classList.remove('flex'); }
-    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
-    document.getElementById('postEditProfileBtn').addEventListener('click', openProfileModal);
-    document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfileModal);
+      document.getElementById('profileEditUsername').value = profile.username || '';
+      document.getElementById('profileEditName').value = profile.displayName || '';
+      const uLocked = !isAdmin && profile.usernameInitialChangeUsed && remDays(profile.lastUsernameChangeMs, USERNAME_LOCK_MS) > 0;
+      const nLocked = !isAdmin && remDays(profile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS) > 0;
+      document.getElementById('profileEditUsername').disabled = uLocked;
+      document.getElementById('profileEditName').disabled = nLocked;
+      document.getElementById('usernameCooldownHint').textContent = uLocked
+        ? `مقفول لمدة ${remDays(profile.lastUsernameChangeMs, USERNAME_LOCK_MS)} يوم`
+        : (!profile.usernameInitialChangeUsed ? 'تغيير أول مرة متاح الآن، ثم كل 14 يوماً' : 'متاح الآن، ثم يُقفل 14 يوماً');
+      document.getElementById('displayNameCooldownHint').textContent = nLocked
+        ? `مقفول لمدة ${remDays(profile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS)} يوم`
+        : 'متاح مرة واحدة كل 7 أيام';
+      document.getElementById('profileEditPreview').src = profile.photoURL || currentUser.photoURL || 'https://placehold.co/120x120/120b08/ff9e00?text=U';
+      pModal.classList.remove('hidden'); pModal.classList.add('flex');
+    };
+    document.getElementById('openProfileBtn').addEventListener('click', openProfile);
+    document.getElementById('postEditProfileBtn').addEventListener('click', openProfile);
+    document.getElementById('closeProfileModalBtn').addEventListener('click', () => { pModal.classList.add('hidden'); pModal.classList.remove('flex'); });
 
     document.getElementById('profilePhotoFile').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 260 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
-        pendingProfilePhoto = c.toDataURL('image/jpeg', 0.75);
-        document.getElementById('profileEditPreview').src = pendingProfilePhoto;
-      };
-      img.src = URL.createObjectURL(file);
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { pendingProfilePhoto = String(r.result || ''); document.getElementById('profileEditPreview').src = pendingProfilePhoto; };
+      r.readAsDataURL(f);
     });
 
     document.getElementById('saveProfileBtn').addEventListener('click', async () => {
-      if (!cloud || !currentUser) return;
+      if (!currentUser) return;
       const newName = document.getElementById('profileEditName').value.trim();
-      const cleanHandle = normalizeHandle(document.getElementById('profileEditUsername').value);
-      const finalPhoto = pendingProfilePhoto || document.getElementById('profileEditPhotoUrl').value.trim() || currentProfile.photoURL || currentUser.photoURL || '';
-      if (!newName) return showToast('يرجى كتابة الاسم الظاهر أولاً');
-      const usernameChanged = cleanHandle !== (currentProfile.username || '');
-      const displayNameChanged = newName !== (currentProfile.displayName || '');
-      if (usernameChanged && cleanHandle.length < 3) return showToast('اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
-      if (usernameChanged && !canChangeUsernameNow().allowed) return showToast('اسم المستخدم مقفول حالياً');
-      if (displayNameChanged && !canChangeDisplayNameNow().allowed) return showToast('الاسم الظاهر مقفول حالياً');
+      const newHandle = normHandle(document.getElementById('profileEditUsername').value);
+      const photoURL = pendingProfilePhoto || document.getElementById('profileEditPhotoUrl').value.trim() || profile.photoURL || '';
+      if (!newName) return toast('اكتب الاسم الظاهر');
+
+      const uChanged = newHandle !== (profile.username || '');
+      const nChanged = newName !== (profile.displayName || '');
+      const payload = { uid: currentUser.uid, email: currentUser.email || '', displayName: newName, username: profile.username || '', photoURL, usernameInitialChangeUsed: !!profile.usernameInitialChangeUsed };
+
       try {
-        let nextHandle = currentProfile.username || '';
-        const payload = { uid: currentUser.uid, email: currentUser.email || '', displayName: newName, username: nextHandle, photoURL: finalPhoto, usernameInitialChangeUsed: !!currentProfile.usernameInitialChangeUsed };
-        if (usernameChanged) {
-          nextHandle = await reserveUniqueUsername(currentUser.uid, cleanHandle, currentProfile.username);
-          payload.username = nextHandle;
+        if (uChanged) {
+          if (!isAdmin && profile.usernameInitialChangeUsed && remDays(profile.lastUsernameChangeMs, USERNAME_LOCK_MS) > 0) return toast('اسم المستخدم مقفول');
+          payload.username = await reserveHandle(currentUser.uid, newHandle, profile.username);
           payload.usernameInitialChangeUsed = true;
-          payload.lastUsernameChangeAt = cloud.fs.serverTimestamp();
-          currentProfile.usernameInitialChangeUsed = true;
-          currentProfile.lastUsernameChangeMs = Date.now();
+          payload.lastUsernameChangeAt = serverTimestamp();
+          profile.usernameInitialChangeUsed = true;
+          profile.lastUsernameChangeMs = Date.now();
         }
-        if (displayNameChanged) {
-          payload.lastDisplayNameChangeAt = cloud.fs.serverTimestamp();
-          currentProfile.lastDisplayNameChangeMs = Date.now();
+        if (nChanged) {
+          if (!isAdmin && remDays(profile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS) > 0) return toast('الاسم الظاهر مقفول');
+          payload.lastDisplayNameChangeAt = serverTimestamp();
+          profile.lastDisplayNameChangeMs = Date.now();
         }
-        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', currentUser.uid), payload, { merge: true });
-        currentProfile.displayName = newName; currentProfile.username = nextHandle; currentProfile.photoURL = finalPhoto;
-        localStorage.setItem('lara_profile_' + currentUser.uid, JSON.stringify(currentProfile));
-        applyUserUI(); closeProfileModal(); showToast('تم تحديث ملفك الشخصي بنجاح');
-      } catch (err) {
-        showToast(err && err.message === 'HANDLE_TAKEN' ? 'اسم المستخدم محجوز بالفعل' : `تعذّر الحفظ (${err?.code || 'rules'})`);
+        await setDoc(doc(db, 'users', currentUser.uid), payload, { merge: true });
+        profile.displayName = newName; profile.username = payload.username; profile.photoURL = photoURL;
+        applyProfileUI();
+        pModal.classList.add('hidden'); pModal.classList.remove('flex');
+        toast('تم حفظ الملف الشخصي');
+      } catch (e) {
+        toast(e?.message === 'HANDLE_TAKEN' ? 'اسم المستخدم محجوز' : `خطأ (${e?.code || e?.message || 'save'})`);
       }
     });
 
-    const postImgInput = document.getElementById('postImgInput');
-    postImgInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 820 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
-        selectedPostImage = c.toDataURL('image/jpeg', 0.78);
+    // Posts & Replies
+    document.getElementById('postImgInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        selectedPostImage = String(r.result || '');
         document.getElementById('postImgPreview').src = selectedPostImage;
         document.getElementById('postImgPreviewWrap').classList.remove('hidden');
       };
-      img.src = URL.createObjectURL(file);
+      r.readAsDataURL(f);
     });
     document.getElementById('removePostImgBtn').addEventListener('click', () => {
-      selectedPostImage = ''; postImgInput.value = ''; document.getElementById('postImgPreviewWrap').classList.add('hidden');
+      selectedPostImage = ''; document.getElementById('postImgInput').value = '';
+      document.getElementById('postImgPreviewWrap').classList.add('hidden');
     });
 
     document.getElementById('newPostForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!cloud || !currentUser) return showToast('سجّل دخولك أولاً');
+      if (!currentUser) return toast('سجّل دخولك أولاً');
       const text = document.getElementById('postText').value.trim();
-      if (!text && !selectedPostImage) return showToast('اكتب كلاماً أو اختر صورة');
+      if (!text && !selectedPostImage) return toast('اكتب شيئاً أو أرفق صورة');
       try {
-        await cloud.fs.addDoc(cloud.fs.collection(cloud.db, 'posts'), {
+        await addDoc(collection(db, 'posts'), {
           uid: currentUser.uid,
-          authorName: currentProfile.displayName || currentUser.displayName || 'مستخدم',
-          authorUsername: currentProfile.username || '',
-          authorPhoto: currentProfile.photoURL || currentUser.photoURL || '',
+          authorName: profile.displayName || currentUser.displayName || 'مستخدم',
+          authorUsername: profile.username || '',
+          authorPhoto: profile.photoURL || currentUser.photoURL || '',
           isAuthorAdmin: currentUser.uid === ADMIN_UID,
           text, image: selectedPostImage || '',
-          createdAt: cloud.fs.serverTimestamp(),
+          createdAt: serverTimestamp(),
           createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
         });
-        document.getElementById('postText').value = ''; selectedPostImage = ''; postImgInput.value = '';
+        document.getElementById('postText').value = '';
+        selectedPostImage = ''; document.getElementById('postImgInput').value = '';
         document.getElementById('postImgPreviewWrap').classList.add('hidden');
-        showToast('تم نشر مشاركتك');
-      } catch (err) { showToast(`تعذّر النشر (${err?.code || 'rules'})`); }
+        toast('تم النشر');
+      } catch (err) { toast(`تعذّر النشر (${err?.code || 'rules'})`); }
     });
 
-    function clearReplySubs() { replyUnsubs.forEach(u => u()); replyUnsubs.clear(); }
+    function clearReplies() { replyUnsubs.forEach(u => u()); replyUnsubs.clear(); }
 
-    function watchRepliesForPost(postId, containerEl) {
-      if (!cloud || !containerEl) return;
+    function watchReplies(postId, el) {
       if (replyUnsubs.has(postId)) { replyUnsubs.get(postId)(); replyUnsubs.delete(postId); }
-      const unsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts', postId, 'replies'), snap => {
-        const replies = []; snap.forEach(d => replies.push({ id: d.id, ...d.data() }));
-        replies.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-        const badge = document.querySelector(`[data-reply-count="${postId}"]`);
-        if (badge) badge.textContent = String(replies.length);
-        containerEl.innerHTML = replies.length ? replies.map(r => `
-          <div class="p-3 rounded-2xl bg-black/50 border border-orange-500/15 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold text-white">${escapeHtml(r.authorName || 'مستخدم')}</span>
-                ${r.authorUsername ? `<span class="text-[11px] font-mono text-orange-300">@${escapeHtml(r.authorUsername)}</span>` : ''}
-                <span class="text-[10px] text-[#c2a999]">${escapeHtml(r.createdAtText || '')}</span>
-              </div>
-              ${(isAdmin || (currentUser && r.uid === currentUser.uid)) ? `<button type="button" data-del-reply="${escapeHtml(r.id)}" class="text-[10px] text-red-300 font-bold">حذف</button>` : ''}
+      const unsub = onSnapshot(collection(db, 'posts', postId, 'replies'), snap => {
+        const items = []; snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+        const badge = document.querySelector(`[data-rc="${postId}"]`);
+        if (badge) badge.textContent = String(items.length);
+        el.innerHTML = items.length ? items.map(r => `
+          <div class="p-3 rounded-xl bg-black/50 border border-orange-500/15 space-y-1">
+            <div class="flex justify-between gap-2 text-xs">
+              <span><b>${esc(r.authorName || 'مستخدم')}</b> ${r.authorUsername ? `<span class="font-mono text-orange-300">@${esc(r.authorUsername)}</span>` : ''}</span>
+              ${(isAdmin || (currentUser && r.uid === currentUser.uid)) ? `<button type="button" data-dr="${esc(r.id)}" class="text-red-300 font-bold">حذف</button>` : ''}
             </div>
-            <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.text || '')}</p>
+            <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${esc(r.text || '')}</p>
           </div>`).join('') : '<p class="text-xs text-[#c2a999]">لا توجد ردود بعد.</p>';
-        containerEl.querySelectorAll('[data-del-reply]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', postId, 'replies', btn.dataset.delReply)); showToast('تم حذف الرد'); }
-            catch (e) { showToast(`تعذّر حذف الرد (${e?.code || 'rules'})`); }
-          });
-        });
-      }, err => { containerEl.innerHTML = `<p class="text-[11px] text-red-300">تعذّر تحميل الردود (${err?.code || 'rules'})</p>`; });
+        el.querySelectorAll('[data-dr]').forEach(b => b.addEventListener('click', () => deleteDoc(doc(db, 'posts', postId, 'replies', b.dataset.dr)).catch(() => {})));
+      }, err => { el.innerHTML = `<p class="text-[11px] text-red-300">تعذّر تحميل الردود (${err?.code || 'rules'})</p>`; });
       replyUnsubs.set(postId, unsub);
     }
 
     function watchPosts() {
-      if (postsUnsub) { postsUnsub(); postsUnsub = null; }
-      clearReplySubs();
-      if (!cloud) return;
-      postsUnsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts'), snap => {
-        clearReplySubs();
-        const listEl = document.getElementById('postsList');
+      if (postsUnsub) postsUnsub();
+      clearReplies();
+      postsUnsub = onSnapshot(collection(db, 'posts'), snap => {
+        clearReplies();
         const posts = []; snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
         posts.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         document.getElementById('postsCount').textContent = `${posts.length} مشاركات`;
-        if (!posts.length) { listEl.innerHTML = '<p class="text-center text-sm text-[#c2a999] py-8">لا توجد مشاركات بعد.</p>'; return; }
-        listEl.innerHTML = '';
-        posts.forEach(post => {
-          const isOpen = openReplyBoxes.has(post.id);
+        const list = document.getElementById('postsList');
+        if (!posts.length) { list.innerHTML = '<p class="text-center text-sm text-[#c2a999] py-6">لا توجد مشاركات بعد.</p>'; return; }
+        list.innerHTML = '';
+        posts.forEach(p => {
+          const isOpen = openReplyBoxes.has(p.id);
           const card = document.createElement('article');
-          card.className = 'post-card p-5 sm:p-6 space-y-4';
+          card.className = 'post-card p-5 space-y-3';
           card.innerHTML = `
-            <div class="flex items-start justify-between gap-3">
+            <div class="flex justify-between gap-2">
               <div>
-                <h4 class="text-sm sm:text-base font-bold text-white">${escapeHtml(post.authorName || 'مستخدم')} ${post.authorUsername ? `<span class="text-xs font-mono text-orange-300">@${escapeHtml(post.authorUsername)}</span>` : ''}</h4>
-                <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
+                <h4 class="text-sm font-bold text-white">${esc(p.authorName || 'مستخدم')} ${p.authorUsername ? `<span class="font-mono text-xs text-orange-300">@${esc(p.authorUsername)}</span>` : ''}</h4>
+                <p class="text-[11px] text-[#c2a999]">${esc(p.createdAtText || '')}</p>
               </div>
-              ${(isAdmin || (currentUser && post.uid === currentUser.uid)) ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 text-red-300">حذف</button>` : ''}
+              ${(isAdmin || (currentUser && p.uid === currentUser.uid)) ? `<button type="button" data-dp="${esc(p.id)}" class="text-xs text-red-300 font-bold">حذف</button>` : ''}
             </div>
-            ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
-            ${post.image ? `<img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain rounded-2xl mx-auto" />` : ''}
-            <div class="pt-2 border-t border-white/10 space-y-3">
-              <button type="button" data-toggle-reply="${escapeHtml(post.id)}" class="text-xs font-bold text-orange-300">ردود <span data-reply-count="${escapeHtml(post.id)}" class="px-1.5 py-0.5 rounded-full bg-orange-500/20">0</span></button>
-              <div data-replies-section="${escapeHtml(post.id)}" class="${isOpen ? '' : 'hidden'} space-y-3">
-                <div data-replies-list="${escapeHtml(post.id)}" class="space-y-2"></div>
-                ${currentUser ? `<form data-reply-form="${escapeHtml(post.id)}" class="flex gap-2"><input type="text" maxlength="500" required placeholder="اكتب ردك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs sm:text-sm text-white" /><button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold">إرسال</button></form>` : '<p class="text-[11px] text-[#c2a999]">سجّل دخولك للرد.</p>'}
+            ${p.text ? `<p class="text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${esc(p.text)}</p>` : ''}
+            ${p.image ? `<img src="${esc(p.image)}" alt="" class="w-full max-h-96 object-contain rounded-xl" />` : ''}
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <button type="button" data-tr="${esc(p.id)}" class="text-xs font-bold text-orange-300">ردود <span data-rc="${esc(p.id)}" class="px-1.5 py-0.5 rounded bg-orange-500/20">0</span></button>
+              <div data-rs="${esc(p.id)}" class="${isOpen ? '' : 'hidden'} space-y-2">
+                <div data-rl="${esc(p.id)}" class="space-y-2"></div>
+                ${currentUser ? `<form data-rf="${esc(p.id)}" class="flex gap-2"><input type="text" maxlength="500" required placeholder="اكتب ردك..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white" /><button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold">إرسال</button></form>` : ''}
               </div>
             </div>`;
-          card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
-            try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast('تم حذف المشاركة'); }
-            catch (e) { showToast(`تعذّر الحذف (${e?.code || 'rules'})`); }
+          card.querySelector('[data-dp]')?.addEventListener('click', () => deleteDoc(doc(db, 'posts', p.id)).catch(() => {}));
+          const rl = card.querySelector(`[data-rl="${p.id}"]`);
+          const rs = card.querySelector(`[data-rs="${p.id}"]`);
+          watchReplies(p.id, rl);
+          card.querySelector('[data-tr]')?.addEventListener('click', () => {
+            if (openReplyBoxes.has(p.id)) { openReplyBoxes.delete(p.id); rs.classList.add('hidden'); }
+            else { openReplyBoxes.add(p.id); rs.classList.remove('hidden'); }
           });
-          const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
-          const repliesSectionEl = card.querySelector(`[data-replies-section="${post.id}"]`);
-          watchRepliesForPost(post.id, repliesListEl);
-          card.querySelector('[data-toggle-reply]')?.addEventListener('click', () => {
-            if (openReplyBoxes.has(post.id)) { openReplyBoxes.delete(post.id); repliesSectionEl.classList.add('hidden'); }
-            else { openReplyBoxes.add(post.id); repliesSectionEl.classList.remove('hidden'); }
-          });
-          card.querySelector('[data-reply-form]')?.addEventListener('submit', async ev => {
+          card.querySelector('[data-rf]')?.addEventListener('submit', async ev => {
             ev.preventDefault();
-            if (!currentUser) return showToast('سجّل دخولك أولاً');
-            const input = ev.target.querySelector('input');
-            const text = (input.value || '').trim();
-            if (!text) return;
+            const inp = ev.target.querySelector('input');
+            const txt = (inp.value || '').trim();
+            if (!txt) return;
             try {
-              await cloud.fs.addDoc(cloud.fs.collection(cloud.db, 'posts', post.id, 'replies'), {
+              await addDoc(collection(db, 'posts', p.id, 'replies'), {
                 uid: currentUser.uid,
-                authorName: currentProfile.displayName || currentUser.displayName || 'مستخدم',
-                authorUsername: currentProfile.username || '',
+                authorName: profile.displayName || currentUser.displayName || 'مستخدم',
+                authorUsername: profile.username || '',
                 isAuthorAdmin: currentUser.uid === ADMIN_UID,
-                text, createdAt: cloud.fs.serverTimestamp(),
+                text: txt, createdAt: serverTimestamp(),
                 createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
               });
-              input.value = ''; openReplyBoxes.add(post.id); repliesSectionEl.classList.remove('hidden'); showToast('تم إرسال ردك');
-            } catch (err) { showToast(`تعذّر إرسال الرد (${err?.code || 'rules'})`); }
+              inp.value = ''; openReplyBoxes.add(p.id); rs.classList.remove('hidden'); toast('تم إرسال ردك');
+            } catch (err) { toast(`تعذّر الرد (${err?.code || 'rules'})`); }
           });
-          listEl.appendChild(card);
+          list.appendChild(card);
         });
       }, () => {});
     }
 
-    function countVisit() {
-      if (!cloud || isAdmin || visitCountedInSession) return;
-      try { if (sessionStorage.getItem('lara_visit_counted') === today()) { visitCountedInSession = true; return; } } catch (e) {}
-      visitCountedInSession = true;
-      try { sessionStorage.setItem('lara_visit_counted', today()); } catch (e) {}
-      const { doc, setDoc, increment } = cloud.fs;
-      ['total', 'day-' + today()].forEach(id => setDoc(doc(cloud.db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {}));
-    }
+    // Auth UI
+    const welcome = document.getElementById('welcome');
+    const loginBox = document.getElementById('loginBox');
+    const setMode = (m) => {
+      authMode = m;
+      const s = m === 'signup';
+      document.getElementById('authTitle').textContent = s ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+      document.getElementById('authSubmitBtn').textContent = s ? 'إنشاء الحساب' : 'دخول';
+      document.getElementById('toggleAuthModeBtn').textContent = s ? 'لديك حساب؟ سجّل الدخول' : 'إنشاء حساب جديد';
+      document.getElementById('signupNameWrap').classList.toggle('hidden', !s);
+      document.getElementById('forgotPassBtn').classList.toggle('hidden', s);
+    };
+    const showAuth = (v) => { loginBox.classList.toggle('hidden', !v); loginBox.classList.toggle('flex', v); };
 
-    const gameModal = document.getElementById('gameModal');
-    function openGameModal(game) {
-      document.getElementById('modalTitle').textContent = game.title;
-      document.getElementById('modalBadge').textContent = game.tag || 'لعبة';
-      document.getElementById('modalNewTab').href = game.url;
-      document.getElementById('gameFrame').src = game.url;
-      gameModal.classList.remove('hidden'); gameModal.classList.add('flex'); document.body.style.overflow = 'hidden';
-    }
-    document.getElementById('closeModalBtn').addEventListener('click', () => {
-      gameModal.classList.add('hidden'); gameModal.classList.remove('flex'); document.getElementById('gameFrame').src = 'about:blank'; document.body.style.overflow = '';
-    });
+    document.getElementById('continueBtn').addEventListener('click', () => { welcome.remove(); countVisitOnce(); });
+    document.getElementById('welcomeLoginBtn').addEventListener('click', () => { welcome.remove(); setMode('login'); showAuth(true); });
+    document.getElementById('postsLoginPromptBtn').addEventListener('click', () => { setMode('login'); showAuth(true); });
+    document.getElementById('openAuthBtn').addEventListener('click', () => { setMode('login'); showAuth(true); });
+    document.getElementById('toggleAuthModeBtn').addEventListener('click', () => setMode(authMode === 'login' ? 'signup' : 'login'));
+    document.getElementById('loginCancel').addEventListener('click', () => showAuth(false));
 
-    const editDrawer = document.getElementById('editDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    function openDrawer() {
-      if (!isAdmin) return;
-      document.getElementById('inBrand').value = config.brand; document.getElementById('inTitle').value = config.heroTitle;
-      document.getElementById('inSubtitle').value = config.heroSubtitle; document.getElementById('inAccent').value = config.accent;
-      document.getElementById('inAvatarUrl').value = config.avatar; renderCategoryControls();
-      drawerBackdrop.classList.remove('hidden'); editDrawer.classList.add('open');
-    }
-    function closeDrawer() { editDrawer.classList.remove('open'); drawerBackdrop.classList.add('hidden'); }
-    document.getElementById('toggleManageBtn').addEventListener('click', openDrawer);
-    document.getElementById('heroManageBtn').addEventListener('click', openDrawer);
-    document.getElementById('quickAddBtn').addEventListener('click', openDrawer);
-    document.getElementById('closeEditBtn').addEventListener('click', closeDrawer);
-    drawerBackdrop.addEventListener('click', closeDrawer);
-    document.querySelectorAll('.preset-color').forEach(b => b.addEventListener('click', () => document.getElementById('inAccent').value = b.dataset.color));
-    document.getElementById('addCatBtn').addEventListener('click', () => {
-      const val = document.getElementById('newCatInput').value.trim();
-      if (!val || config.categories.includes(val)) return;
-      config.categories.push(val); document.getElementById('newCatInput').value = ''; saveConfig(); renderSite();
-    });
-    document.getElementById('saveSiteBtn').addEventListener('click', () => {
-      config.brand = document.getElementById('inBrand').value.trim() || DEFAULT_CONFIG.brand;
-      config.heroTitle = document.getElementById('inTitle').value.trim() || DEFAULT_CONFIG.heroTitle;
-      config.heroSubtitle = document.getElementById('inSubtitle').value.trim() || DEFAULT_CONFIG.heroSubtitle;
-      config.accent = document.getElementById('inAccent').value || DEFAULT_CONFIG.accent;
-      if (document.getElementById('inAvatarUrl').value.trim()) config.avatar = document.getElementById('inAvatarUrl').value.trim();
-      saveConfig(); renderSite(); showToast('تم حفظ إعدادات الموقع');
-    });
-    function startEditGame(g) {
-      openDrawer(); document.getElementById('gEditId').value = g.id; document.getElementById('gTitle').value = g.title;
-      document.getElementById('gTag').value = g.tag || ''; document.getElementById('gDesc').value = g.desc || '';
-      document.getElementById('gUrl').value = g.url || ''; document.getElementById('gCover').value = g.cover || '';
-      document.getElementById('gCategory').value = g.category || config.categories[0]; document.getElementById('gOpenMode').value = g.openMode || 'both';
-    }
-    function deleteGame(idx) { if (config.games.length <= 1) return; config.games.splice(idx, 1); saveConfig(); renderSite(); }
-    document.getElementById('saveGameBtn').addEventListener('click', () => {
-      const title = document.getElementById('gTitle').value.trim(); const url = document.getElementById('gUrl').value.trim();
-      if (!title || !url) return showToast('أدخل الاسم والرابط');
-      const editId = document.getElementById('gEditId').value;
-      const item = { id: editId || ('item-' + Date.now()), title, category: document.getElementById('gCategory').value, openMode: document.getElementById('gOpenMode').value, tag: document.getElementById('gTag').value.trim() || 'جديد', desc: document.getElementById('gDesc').value.trim() || '', url, cover: document.getElementById('gCover').value.trim() };
-      if (editId) { const i = config.games.findIndex(g => g.id === editId); if (i !== -1) config.games[i] = item; } else config.games.push(item);
-      saveConfig(); renderSite(); document.getElementById('gEditId').value = '';
-    });
-    document.getElementById('resetAllBtn').addEventListener('click', () => { config = normalizeConfig(); saveConfig(); renderSite(); closeDrawer(); });
-
-    const welcome = document.getElementById('welcome'), loginBox = document.getElementById('loginBox');
-    function setAuthMode(m) {
-      authMode = m; const isSignup = m === 'signup';
-      document.getElementById('authTitle').textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-      document.getElementById('authSubmitBtn').textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
-      document.getElementById('toggleAuthModeBtn').textContent = isSignup ? 'لديك حساب؟ سجّل الدخول' : 'إنشاء حساب جديد';
-      document.getElementById('signupNameWrap').classList.toggle('hidden', !isSignup);
-      document.getElementById('forgotPassBtn').classList.toggle('hidden', isSignup);
-    }
-    function showLogin(s) { loginBox.classList.toggle('hidden', !s); loginBox.classList.toggle('flex', s); }
-    document.getElementById('continueBtn').addEventListener('click', () => { welcome.remove(); document.body.style.overflow = ''; countVisit(); });
-    document.getElementById('welcomeLoginBtn').addEventListener('click', () => { welcome.remove(); document.body.style.overflow = ''; setAuthMode('login'); showLogin(true); });
-    document.getElementById('openAuthBtn').addEventListener('click', () => { setAuthMode('login'); showLogin(true); });
-    document.getElementById('toggleAuthModeBtn').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
-    document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
-      if (!cloud) return;
-      try { await cloud.auth.signInWithPopup(cloud.authInstance, new cloud.auth.GoogleAuthProvider()); showLogin(false); }
-      catch (e) { showToast('تعذّر الدخول عبر جوجل'); }
+      const provider = new GoogleAuthProvider();
+      try { await signInWithPopup(auth, provider); showAuth(false); }
+      catch (e) {
+        if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, provider).catch(() => toast('تعذّر دخول جوجل'));
+        } else toast(`خطأ جوجل (${e?.code || 'auth'})`);
+      }
     });
-    document.getElementById('loginForm').addEventListener('submit', async e => {
-      e.preventDefault(); if (!cloud) return;
-      const email = document.getElementById('loginEmail').value.trim(); const pass = document.getElementById('loginPass').value;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
       try {
         if (authMode === 'signup') {
-          const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
-          const handle = await ensureUniqueUsernameForUser(res.user, { displayName: document.getElementById('signupName').value.trim() });
-          await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', res.user.uid), { uid: res.user.uid, email, displayName: document.getElementById('signupName').value.trim() || email.split('@')[0], username: handle, usernameInitialChangeUsed: false }, { merge: true });
-          await cloud.auth.sendEmailVerification(res.user).catch(() => {});
-          await cloud.auth.signOut(cloud.authInstance);
-          showToast('تم إرسال رابط التفعيل (تفقّد Spam)'); setAuthMode('login');
+          const name = document.getElementById('signupName').value.trim() || email.split('@')[0];
+          const res = await createUserWithEmailAndPassword(auth, email, pass);
+          const handle = await ensureHandle(res.user, { displayName: name, username: document.getElementById('signupUsername').value });
+          await updateProfile(res.user, { displayName: name }).catch(() => {});
+          await setDoc(doc(db, 'users', res.user.uid), { uid: res.user.uid, email, displayName: name, username: handle, usernameInitialChangeUsed: false }, { merge: true });
+          await sendEmailVerification(res.user).catch(() => {});
+          await signOut(auth);
+          toast('تم إرسال رابط التفعيل (تفقّد Spam)'); setMode('login');
         } else {
-          await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, email, pass);
-          showLogin(false);
+          const res = await signInWithEmailAndPassword(auth, email, pass);
+          if (!res.user.emailVerified && res.user.providerData?.some(p => p.providerId === 'password')) {
+            await signOut(auth);
+            return toast('فعّل بريدك أولاً (تفقّد Spam)');
+          }
+          showAuth(false); toast('تم تسجيل الدخول');
         }
-      } catch (err) { showToast('بيانات الدخول غير صحيحة'); }
+      } catch (err) { toast(`خطأ الدخول (${err?.code || 'auth'})`); }
     });
-    function doLogout() { closeDrawer(); localStorage.removeItem('lara_auth_hint'); if (cloud) cloud.auth.signOut(cloud.authInstance); }
-    document.getElementById('logoutBtn').addEventListener('click', doLogout);
-    document.getElementById('navLogoutBtn').addEventListener('click', doLogout);
 
-    function watchStats() {
+    document.getElementById('forgotPassBtn').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) return toast('اكتب بريدك الإلكتروني أولاً');
+      try { await sendPasswordResetEmail(auth, email); toast('تم إرسال رابط الاستعادة (تفقّد Spam)'); }
+      catch (err) { toast(`خطأ (${err?.code || 'reset'})`); }
+    });
+
+    document.getElementById('resendVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser) return;
+      try { await sendEmailVerification(currentUser); toast('تم إرسال الرابط'); } catch (e) { toast('انتظر قليلاً'); }
+    });
+    document.getElementById('checkVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser) return;
+      await currentUser.reload();
+      const unv = !currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password');
+      document.body.classList.toggle('is-unverified', unv);
+      toast(unv ? 'لم يتم التفعيل بعد' : 'تم التفعيل بنجاح');
+    });
+
+    const logoutAll = () => { localStorage.removeItem('lara_auth_hint'); signOut(auth); };
+    document.getElementById('logoutBtn').addEventListener('click', logoutAll);
+    document.getElementById('navLogoutBtn').addEventListener('click', logoutAll);
+
+    // Admin drawer
+    const drawer = document.getElementById('editDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    document.getElementById('toggleManageBtn').addEventListener('click', () => { drawer.classList.add('open'); backdrop.classList.remove('hidden'); });
+    const closeDrawer = () => { drawer.classList.remove('open'); backdrop.classList.add('hidden'); };
+    document.getElementById('closeEditBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    function watchAdminStats() {
       statUnsubs.forEach(u => u()); statUnsubs = [];
-      if (!isAdmin || !cloud) return;
-      [['total', 'statTotal'], ['day-' + today(), 'statToday']].forEach(([id, el]) => {
-        statUnsubs.push(cloud.fs.onSnapshot(cloud.fs.doc(cloud.db, 'stats', id), snap => { document.getElementById(el).textContent = snap.exists() ? snap.data().count : 0; }, () => {}));
+      if (!isAdmin) return;
+      [['total', 'statTotal'], ['day-' + todayKey(), 'statToday']].forEach(([id, el]) => {
+        statUnsubs.push(onSnapshot(doc(db, 'stats', id), s => { document.getElementById(el).textContent = s.exists() ? s.data().count : 0; }, () => {}));
       });
-      statUnsubs.push(cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'users'), snap => {
-        const users = []; snap.forEach(d => users.push(d.data()));
+      statUnsubs.push(onSnapshot(collection(db, 'users'), s => {
+        const users = []; s.forEach(d => users.push(d.data()));
         document.getElementById('usersCountBadge').textContent = users.length;
-        document.getElementById('usersLogList').innerHTML = users.map(u => `<div class="p-2 rounded-xl bg-black/50 border border-orange-500/20"><b>${escapeHtml(u.displayName || 'مستخدم')}</b> ${u.username ? `<span class="font-mono text-orange-300">@${escapeHtml(u.username)}</span>` : ''}</div>`).join('');
+        document.getElementById('usersLogList').innerHTML = users.map(u => `<div class="p-2 rounded bg-black/50 border border-orange-500/20"><b>${esc(u.displayName || 'مستخدم')}</b> ${u.username ? `<span class="font-mono text-orange-300">@${esc(u.username)}</span>` : ''}</div>`).join('');
       }, () => {}));
     }
 
-    async function initCloud() {
-      try {
-        const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-        const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
-        const instance = app.initializeApp(FIREBASE_CONFIG);
-        cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
-        fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); }, () => {});
-        auth.onAuthStateChanged(cloud.authInstance, async user => {
-          currentUser = user || null;
-          const loggedIn = !!user;
-          isAdmin = loggedIn && user.uid === ADMIN_UID;
-          document.body.classList.toggle('is-logged-in', loggedIn);
-          document.body.classList.toggle('is-admin', isAdmin);
-          document.body.classList.toggle('is-unverified', loggedIn && !user.emailVerified && user.providerData?.some(p => p.providerId === 'password'));
-          if (!initialAuthHandled) { initialAuthHandled = true; countVisit(); }
-          if (loggedIn) {
-            localStorage.setItem('lara_auth_hint', JSON.stringify({ loggedIn: true, isAdmin }));
-            try {
-              const uSnap = await fs.getDoc(fs.doc(cloud.db, 'users', user.uid));
-              const ud = uSnap.exists() ? uSnap.data() : {};
-              const handle = await ensureUniqueUsernameForUser(user, ud);
-              currentProfile = {
-                displayName: ud.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
-                username: handle, photoURL: ud.photoURL || user.photoURL || '',
-                usernameInitialChangeUsed: !!ud.usernameInitialChangeUsed,
-                lastUsernameChangeMs: ud.lastUsernameChangeAt?.toMillis ? ud.lastUsernameChangeAt.toMillis() : 0,
-                lastDisplayNameChangeMs: ud.lastDisplayNameChangeAt?.toMillis ? ud.lastDisplayNameChangeAt.toMillis() : 0
-              };
-              applyUserUI();
-            } catch (e) {}
-            if (welcome.isConnected) { welcome.remove(); document.body.style.overflow = ''; }
-          } else {
-            localStorage.removeItem('lara_auth_hint');
-          }
-          watchStats(); watchPosts();
-        });
-      } catch (e) { cloud = null; }
-    }
+    renderGames();
+    onSnapshot(doc(db, 'site', 'config'), snap => {
+      const d = snap.exists() ? snap.data() : null;
+      if (d?.brand) document.getElementById('navBrand').textContent = d.brand;
+      if (d?.heroTitle) document.getElementById('heroTitle').textContent = d.heroTitle;
+      if (d?.heroSubtitle) document.getElementById('heroSubtitle').textContent = d.heroSubtitle;
+      if (d?.avatar) ['navAvatar', 'heroAvatar'].forEach(id => { document.getElementById(id).src = d.avatar; });
+      if (Array.isArray(d?.games) && d.games.length) renderGames(d.games);
+    }, () => {});
 
-    try { renderSite(); } catch (e) {}
-    document.body.style.overflow = 'hidden';
-    initCloud();
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user || null;
+      const loggedIn = !!user;
+      isAdmin = loggedIn && user.uid === ADMIN_UID;
+      const unverified = loggedIn && !user.emailVerified && user.providerData?.some(p => p.providerId === 'password');
+
+      document.body.classList.toggle('is-logged-in', loggedIn);
+      document.body.classList.toggle('is-admin', isAdmin);
+      document.body.classList.toggle('is-unverified', unverified);
+
+      if (!initialAuthDone) { initialAuthDone = true; countVisitOnce(); }
+
+      if (loggedIn) {
+        localStorage.setItem('lara_auth_hint', JSON.stringify({ loggedIn: true, isAdmin }));
+        if (welcome.isConnected) welcome.remove();
+        try {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          const ud = snap.exists() ? snap.data() : {};
+          const handle = await ensureHandle(user, ud);
+          profile = {
+            displayName: ud.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
+            username: handle,
+            photoURL: ud.photoURL || user.photoURL || '',
+            usernameInitialChangeUsed: !!ud.usernameInitialChangeUsed,
+            lastUsernameChangeMs: ud.lastUsernameChangeAt?.toMillis ? ud.lastUsernameChangeAt.toMillis() : 0,
+            lastDisplayNameChangeMs: ud.lastDisplayNameChangeAt?.toMillis ? ud.lastDisplayNameChangeAt.toMillis() : 0
+          };
+          await setDoc(doc(db, 'users', user.uid), {
+            uid: user.uid, email: user.email || '', displayName: profile.displayName,
+            username: handle, usernameInitialChangeUsed: profile.usernameInitialChangeUsed,
+            lastLogin: serverTimestamp(), loginCount: increment(1)
+          }, { merge: true }).catch(() => {});
+          applyProfileUI();
+        } catch (e) {}
+      } else {
+        localStorage.removeItem('lara_auth_hint');
+      }
+
+      watchAdminStats();
+      watchPosts();
+    });
   </script>
 </body>
 </html>
