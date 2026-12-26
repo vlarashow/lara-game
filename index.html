@@ -169,12 +169,12 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
-          <span class="hidden sm:inline">إدارة وتعديل الألعاب</span>
+          <span class="hidden sm:inline">إدارة وتعديل الموقع</span>
           <span class="sm:hidden">تعديل</span>
         </button>
 
         <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
-          <span>+ إضافة لعبة جديدة</span>
+          <span>+ إضافة عنصر</span>
         </button>
       </div>
     </div>
@@ -207,36 +207,36 @@
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href="#games" class="btn-accent px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
-          <span>استكشف الألعاب</span>
+          <span>استكشف المحتوى</span>
           <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </a>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          إعدادات الموقع والصورة
+          إعدادات الموقع والفئات
         </button>
       </div>
     </section>
 
-    <!-- Games Showcase -->
+    <!-- Games Showcase (Grouped by Categories) -->
     <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
             <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>الألعاب التفاعلية</span>
+            <span>مكتبة لارا شو</span>
           </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">اضغط "العب الآن" للتشغيل بملء الشاشة.</p>
+          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <span id="gamesCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200">
-            2 ألعاب متاحة
+            2 عناصر متاحة
           </span>
         </div>
       </div>
 
-      <!-- Cards Grid -->
-      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"></div>
+      <!-- Categories Container -->
+      <div id="gamesGrid" class="space-y-12"></div>
     </section>
 
   </main>
@@ -344,27 +344,49 @@
         </button>
       </div>
 
+      <!-- Manage Categories -->
+      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">إدارة الفئات / الأقسام</h3>
+        <div class="flex gap-2">
+          <input id="newCatInput" type="text" placeholder="فئة جديدة (مثال: قصص الغموض)" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
+          <button id="addCatBtn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إضافة</button>
+        </div>
+        <div id="catsList" class="flex flex-wrap gap-2"></div>
+      </div>
+
       <!-- Add / Edit Game Form -->
       <div id="gameFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
-          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة لعبة جديدة</h3>
+          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة عنصر / لعبة جديدة</h3>
           <button id="cancelGameEditBtn" type="button" class="hidden text-[11px] font-bold text-red-400 hover:text-red-300">إلغاء التعديل</button>
         </div>
         <input id="gEditId" type="hidden" value="" />
         <div>
-          <label class="block text-xs text-orange-200 mb-1">اسم اللعبة</label>
+          <label class="block text-xs text-orange-200 mb-1">اسم العنصر / اللعبة</label>
           <input id="gTitle" type="text" placeholder="مثال: سر المرآة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">الوسم / التصنيف</label>
-          <input id="gTag" type="text" placeholder="مثال: جديد / ثلاثية الأبعاد" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <label class="block text-xs text-orange-200 mb-1">الفئة / القسم</label>
+          <select id="gCategory" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></select>
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">وصف اللعبة</label>
+          <label class="block text-xs text-orange-200 mb-1">طريقة الفتح للزائر</label>
+          <select id="gOpenMode" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="both">داخل الموقع + زر تبويب جديد (اختياري)</option>
+            <option value="modal">داخل الموقع فقط (ملء الشاشة)</option>
+            <option value="newtab">يفتح مباشرة في تبويب جديد فقط</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">الوسم / التصنيف الصغير</label>
+          <input id="gTag" type="text" placeholder="مثال: جديد / ثلاثية الأبعاد / قصة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">وصف مختصر</label>
           <textarea id="gDesc" rows="2" placeholder="وصف مختصر مشوّق..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">رابط اللعبة أو اسم ملف HTML</label>
+          <label class="block text-xs text-orange-200 mb-1">الرابط أو اسم ملف HTML</label>
           <input id="gUrl" type="text" dir="ltr" placeholder="ElevatorTrap.html أو https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
         <div>
@@ -372,7 +394,7 @@
           <input id="gCover" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
         <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">
-          + إضافة اللعبة
+          + إضافة العنصر
         </button>
       </div>
     </div>
@@ -416,7 +438,7 @@
   </div>
 
   <script>
-    /* ========= إعدادات Firebase: الصق قيم مشروعك هنا ========= */
+    /* ========= إعدادات Firebase ========= */
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
       authDomain: 'lara-show.firebaseapp.com',
@@ -424,7 +446,9 @@
       appId: '1:836765177428:web:99bf00b8d957788e9a3fc1'
     };
     const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
-    /* ========================================================= */
+    /* ==================================== */
+
+    const DEFAULT_CATEGORIES = ['الألعاب التفاعلية', 'قصص الغموض', 'روابط وأعمال أخرى'];
 
     const DEFAULT_CONFIG = {
       brand: 'لارا شو',
@@ -432,10 +456,13 @@
       heroSubtitle: 'ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.',
       accent: '#ff6b00',
       avatar: '1000043105.png',
+      categories: [...DEFAULT_CATEGORIES],
       games: [
         {
           id: 'old-apt',
           title: 'الشقة القديمة',
+          category: 'الألعاب التفاعلية',
+          openMode: 'both',
           tag: 'جديد',
           desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.',
           url: 'الشقة_القديمة__اعربي انجليزيللعبة.html',
@@ -444,6 +471,8 @@
         {
           id: 'elevator-trap',
           title: 'فخ المصعد',
+          category: 'الألعاب التفاعلية',
+          openMode: 'both',
           tag: 'ثلاثية الأبعاد',
           desc: 'لعبة رعب ثلاثية الأبعاد في الطابق الثالث عشر.',
           url: 'ElevatorTrap.html',
@@ -454,12 +483,23 @@
 
     function normalizeConfig(data) {
       const c = Object.assign(structuredClone(DEFAULT_CONFIG), data || {});
-      if (!Array.isArray(c.games) || !c.games.length) c.games = structuredClone(DEFAULT_CONFIG.games);
+      if (!Array.isArray(c.categories) || !c.categories.length) {
+        c.categories = [...DEFAULT_CATEGORIES];
+      }
+      if (!Array.isArray(c.games) || !c.games.length) {
+        c.games = structuredClone(DEFAULT_CONFIG.games);
+      } else {
+        c.games = c.games.map(g => ({
+          ...g,
+          category: g.category || c.categories[0],
+          openMode: g.openMode || 'both'
+        }));
+      }
       return c;
     }
 
     let config = normalizeConfig();
-    let cloud = null;      // اتصال Firebase
+    let cloud = null;
     let isAdmin = false;
 
     async function saveConfig() {
@@ -487,6 +527,43 @@
         .replace(/"/g, '&quot;');
     }
 
+    function renderCategoryControls() {
+      const select = document.getElementById('gCategory');
+      const list = document.getElementById('catsList');
+      if (!select || !list) return;
+
+      const prevVal = select.value;
+      select.innerHTML = '';
+      config.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+      if (config.categories.includes(prevVal)) select.value = prevVal;
+
+      list.innerHTML = '';
+      config.categories.forEach((cat, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 border border-orange-500/35 text-orange-200';
+        chip.innerHTML = `
+          <span>${escapeHtml(cat)}</span>
+          <button type="button" data-del-cat="${i}" class="text-red-400 hover:text-red-300 font-black" title="حذف الفئة">×</button>
+        `;
+        chip.querySelector('[data-del-cat]').addEventListener('click', () => {
+          if (config.categories.length <= 1) {
+            showToast('يجب إبقاء فئة واحدة على الأقل');
+            return;
+          }
+          config.categories.splice(i, 1);
+          saveConfig();
+          renderSite();
+          showToast('تم حذف الفئة');
+        });
+        list.appendChild(chip);
+      });
+    }
+
     function renderSite() {
       document.documentElement.style.setProperty('--accent', config.accent);
       document.title = `${config.brand} | Lara Show`;
@@ -494,87 +571,129 @@
       document.getElementById('heroTitle').textContent = config.heroTitle;
       document.getElementById('heroSubtitle').textContent = config.heroSubtitle;
       document.getElementById('footerText').textContent = `${config.brand} — جميع الحقوق محفوظة © ${new Date().getFullYear()}`;
-      document.getElementById('gamesCount').textContent = `${config.games.length} ألعاب متاحة`;
+      document.getElementById('gamesCount').textContent = `${config.games.length} عناصر متاحة`;
 
       ['navAvatar', 'heroAvatar', 'previewAvatar'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.src = config.avatar || '1000043105.png';
       });
 
-      const grid = document.getElementById('gamesGrid');
-      grid.innerHTML = '';
+      renderCategoryControls();
 
+      const container = document.getElementById('gamesGrid');
+      container.innerHTML = '';
+
+      const grouped = {};
       config.games.forEach((game, idx) => {
-        const card = document.createElement('article');
-        card.className = 'game-card flex flex-col justify-between';
+        const cat = game.category || config.categories[0] || 'الألعاب التفاعلية';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push({ game, idx });
+      });
 
-        const coverHtml = game.cover
-          ? `<div class="h-44 w-full overflow-hidden border-b border-orange-500/20">
-               <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)}" onerror="this.onerror=null;this.parentElement.style.display='none';" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
-             </div>`
-          : '';
+      Object.entries(grouped).forEach(([catName, items]) => {
+        const section = document.createElement('div');
+        section.className = 'space-y-5';
+        section.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-xl sm:text-2xl font-black text-white flex items-center gap-3">
+              <span class="w-1.5 h-7 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
+              <span>${escapeHtml(catName)}</span>
+            </h3>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30">${items.length}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8" data-cat-grid></div>
+        `;
+        const grid = section.querySelector('[data-cat-grid]');
 
-        card.innerHTML = `
-          <div class="card-sheen"></div>
-          ${coverHtml}
-          <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">
-                  ${escapeHtml(game.tag || 'تفاعلية')}
-                </span>
-                <span class="text-xs font-mono text-orange-300/60">#0${idx + 1}</span>
-              </div>
+        items.forEach(({ game, idx }, localIdx) => {
+          const card = document.createElement('article');
+          card.className = 'game-card flex flex-col justify-between';
 
-              <h3 class="text-2xl sm:text-3xl font-black text-white mb-2.5">${escapeHtml(game.title)}</h3>
-              <p class="text-sm sm:text-base text-[#e2cfc2] leading-relaxed">${escapeHtml(game.desc)}</p>
-            </div>
+          const coverHtml = game.cover
+            ? `<div class="h-44 w-full overflow-hidden border-b border-orange-500/20">
+                 <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)}" onerror="this.onerror=null;this.parentElement.style.display='none';" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
+               </div>`
+            : '';
 
-            <div class="space-y-3 pt-2">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" data-play="${idx}" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <span>العب الآن</span>
-                </button>
+          let actionsHtml = '';
+          if (game.openMode === 'newtab') {
+            actionsHtml = `
+              <a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2">
+                <span>فتح الآن</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>`;
+          } else {
+            actionsHtml = `
+              <button type="button" data-play="${idx}" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>العب الآن</span>
+              </button>`;
+            if (game.openMode !== 'modal') {
+              actionsHtml += `
                 <a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition inline-flex items-center gap-1.5">
                   <span>تبويب جديد</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
-                </a>
+                </a>`;
+            }
+          }
+
+          card.innerHTML = `
+            <div class="card-sheen"></div>
+            ${coverHtml}
+            <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                    ${escapeHtml(game.tag || 'تفاعلية')}
+                  </span>
+                  <span class="text-xs font-mono text-orange-300/60">#0${localIdx + 1}</span>
+                </div>
+
+                <h3 class="text-2xl sm:text-3xl font-black text-white mb-2.5">${escapeHtml(game.title)}</h3>
+                <p class="text-sm sm:text-base text-[#e2cfc2] leading-relaxed">${escapeHtml(game.desc)}</p>
               </div>
 
-              <!-- Direct Card Edit & Delete Actions -->
-              <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
-                <button type="button" data-edit="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25 transition">
-                  تعديل
-                </button>
-                <button type="button" data-del="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition">
-                  حذف
-                </button>
+              <div class="space-y-3 pt-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  ${actionsHtml}
+                </div>
+
+                <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
+                  <button type="button" data-edit="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25 transition">
+                    تعديل
+                  </button>
+                  <button type="button" data-del="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition">
+                    حذف
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        `;
+          `;
 
-        // 3D Tilt & Orange Sheen
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const px = (x / rect.width) - 0.5;
-          const py = (y / rect.height) - 0.5;
-          card.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-4px)`;
-          card.style.setProperty('--mx', `${x}px`);
-          card.style.setProperty('--my', `${y}px`);
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const px = (x / rect.width) - 0.5;
+            const py = (y / rect.height) - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-4px)`;
+            card.style.setProperty('--mx', `${x}px`);
+            card.style.setProperty('--my', `${y}px`);
+          });
+          card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+
+          card.querySelector('[data-play]')?.addEventListener('click', () => openGameModal(game));
+          card.querySelector('[data-edit]')?.addEventListener('click', () => startEditGame(game));
+          card.querySelector('[data-del]')?.addEventListener('click', () => deleteGame(idx));
+
+          grid.appendChild(card);
         });
-        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
 
-        card.querySelector('[data-play]').addEventListener('click', () => openGameModal(game));
-        card.querySelector('[data-edit]').addEventListener('click', () => startEditGame(game));
-        card.querySelector('[data-del]').addEventListener('click', () => deleteGame(idx));
-
-        grid.appendChild(card);
+        container.appendChild(section);
       });
     }
 
@@ -585,6 +704,7 @@
       document.getElementById('modalTitle').textContent = game.title;
       document.getElementById('modalBadge').textContent = game.tag || 'لعبة';
       document.getElementById('modalNewTab').href = game.url;
+      document.getElementById('modalNewTab').style.display = game.openMode === 'modal' ? 'none' : '';
       gameFrame.src = game.url;
       gameModal.classList.remove('hidden');
       gameModal.classList.add('flex');
@@ -608,6 +728,7 @@
       document.getElementById('inSubtitle').value = config.heroSubtitle;
       document.getElementById('inAccent').value = config.accent;
       document.getElementById('inAvatarUrl').value = config.avatar;
+      renderCategoryControls();
       drawerBackdrop.classList.remove('hidden');
       editDrawer.classList.add('open');
       if (focusAdd) {
@@ -630,6 +751,21 @@
       btn.addEventListener('click', () => {
         document.getElementById('inAccent').value = btn.dataset.color;
       });
+    });
+
+    // Add Category
+    document.getElementById('addCatBtn').addEventListener('click', () => {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val) return;
+      if (config.categories.includes(val)) {
+        showToast('هذه الفئة موجودة بالفعل');
+        return;
+      }
+      config.categories.push(val);
+      document.getElementById('newCatInput').value = '';
+      saveConfig();
+      renderSite();
+      showToast('تمت إضافة الفئة الجديدة');
     });
 
     // Upload local image for Lara avatar
@@ -673,8 +809,10 @@
       document.getElementById('gDesc').value = '';
       document.getElementById('gUrl').value = '';
       document.getElementById('gCover').value = '';
-      document.getElementById('gameFormTitle').textContent = '+ إضافة لعبة جديدة';
-      document.getElementById('saveGameBtn').textContent = '+ إضافة اللعبة';
+      document.getElementById('gOpenMode').value = 'both';
+      if (config.categories.length) document.getElementById('gCategory').value = config.categories[0];
+      document.getElementById('gameFormTitle').textContent = '+ إضافة عنصر / لعبة جديدة';
+      document.getElementById('saveGameBtn').textContent = '+ إضافة العنصر';
       document.getElementById('cancelGameEditBtn').classList.add('hidden');
     }
 
@@ -686,21 +824,23 @@
       document.getElementById('gDesc').value = game.desc || '';
       document.getElementById('gUrl').value = game.url || '';
       document.getElementById('gCover').value = game.cover || '';
-      document.getElementById('gameFormTitle').textContent = `تعديل اللعبة: ${game.title}`;
-      document.getElementById('saveGameBtn').textContent = 'حفظ تعديلات اللعبة';
+      document.getElementById('gCategory').value = game.category || config.categories[0];
+      document.getElementById('gOpenMode').value = game.openMode || 'both';
+      document.getElementById('gameFormTitle').textContent = `تعديل: ${game.title}`;
+      document.getElementById('saveGameBtn').textContent = 'حفظ التعديلات';
       document.getElementById('cancelGameEditBtn').classList.remove('hidden');
       setTimeout(() => document.getElementById('gameFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
     }
 
     function deleteGame(idx) {
       if (config.games.length <= 1) {
-        showToast('يجب إبقاء لعبة واحدة على الأقل');
+        showToast('يجب إبقاء عنصر واحد على الأقل');
         return;
       }
       config.games.splice(idx, 1);
       saveConfig();
       renderSite();
-      showToast('تم حذف اللعبة');
+      showToast('تم الحذف');
     }
 
     document.getElementById('cancelGameEditBtn').addEventListener('click', resetGameForm);
@@ -710,13 +850,15 @@
       const title = document.getElementById('gTitle').value.trim();
       const url = document.getElementById('gUrl').value.trim();
       if (!title || !url) {
-        showToast('أدخل اسم اللعبة ورابطها أولاً');
+        showToast('أدخل الاسم والرابط أولاً');
         return;
       }
       const data = {
-        id: editId || ('game-' + Date.now()),
+        id: editId || ('item-' + Date.now()),
         title,
-        tag: document.getElementById('gTag').value.trim() || 'لعبة',
+        category: document.getElementById('gCategory').value || config.categories[0],
+        openMode: document.getElementById('gOpenMode').value || 'both',
+        tag: document.getElementById('gTag').value.trim() || 'جديد',
         desc: document.getElementById('gDesc').value.trim() || 'تجربة تفاعلية جديدة داخل عالم لارا شو.',
         url,
         cover: document.getElementById('gCover').value.trim()
@@ -725,10 +867,10 @@
       if (editId) {
         const idx = config.games.findIndex(g => g.id === editId);
         if (idx !== -1) config.games[idx] = data;
-        showToast('تم حفظ تعديلات اللعبة');
+        showToast('تم حفظ التعديلات');
       } else {
         config.games.push(data);
-        showToast('تمت إضافة اللعبة الجديدة');
+        showToast('تمت الإضافة بنجاح');
       }
 
       saveConfig();
@@ -736,8 +878,9 @@
       resetGameForm();
     });
 
-    // Reset Defaults
+    // Reset Defaults (with confirmation)
     document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('هل أنت متأكد من استعادة الإعدادات الافتراضية؟ سيتم حذف جميع الإضافات والتعديلات الحالية.')) return;
       config = structuredClone(DEFAULT_CONFIG);
       saveConfig();
       renderSite();
@@ -801,7 +944,7 @@
 
     async function countVisit() {
       await cloudReady;
-      if (!cloud || isAdmin) return;   // زيارات المشرف لا تُحسب
+      if (!cloud || isAdmin) return;
       const { doc, setDoc, increment } = cloud.fs;
       for (const id of ['total', 'day-' + today()]) {
         setDoc(doc(cloud.db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {});
