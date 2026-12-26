@@ -663,7 +663,8 @@
         <button type="button" class="tv-close" id="tv-close-btn">✕</button>
       </div>
       <div class="tv-player-frame">
-        <iframe id="tv-iframe" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <video id="tv-video" controls playsinline autoplay style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
+        <p id="tv-error" hidden style="position:absolute;top:40%;left:0;right:0;text-align:center;color:#fca5a5;font-weight:800;padding:0 12px">هذه القناة لا تعمل الآن، جرّب قناة أخرى</p>
       </div>
     </div>
   </div>
@@ -987,6 +988,25 @@
     </div>
   </div>
 
+  <!-- Lara.Ai -->
+  <style>
+    #laraBtn { position: fixed; left: 16px; bottom: 18px; z-index: 45; width: 62px; height: 62px; border-radius: 50%; border: 2px solid #fff4ec; font-size: 28px; cursor: pointer; }
+    #laraPanel { position: fixed; left: 12px; right: 12px; bottom: 90px; max-width: 380px; height: min(65vh, 480px); z-index: 46; }
+    #laraBtn[hidden], #laraPanel[hidden] { display: none !important; }
+  </style>
+  <button id="laraBtn" type="button" class="btn-accent" aria-label="Lara.Ai" hidden>🤖</button>
+  <div id="laraPanel" class="flex flex-col rounded-3xl bg-[#120b08] border border-orange-500/50 shadow-2xl overflow-hidden" hidden>
+    <div class="px-4 py-3 flex items-center justify-between border-b border-orange-500/30">
+      <strong class="text-orange-300">Lara.Ai</strong>
+      <button id="laraClose" type="button" class="text-white px-2" aria-label="إغلاق">✕</button>
+    </div>
+    <div id="laraMsgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+    <form id="laraForm" class="p-2 flex gap-2 border-t border-orange-500/30">
+      <input id="laraInput" maxlength="500" autocomplete="off" placeholder="اسأل Lara.Ai..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-white" />
+      <button id="laraSend" type="submit" class="btn-accent px-4 rounded-xl font-bold">إرسال</button>
+    </form>
+  </div>
+
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] text-center px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
     تم الحفظ بنجاح
   </div>
@@ -1022,7 +1042,7 @@
           openMode: 'both',
           tag: 'جديد',
           desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.',
-          url: 'الشقة_القديمة__اعربي انجليزيللعبة.html',
+          url: 'sheqa.html',
           cover: ''
         },
         {
@@ -1045,314 +1065,354 @@
     };
 
     const tvShows = [
-      {
-        channel: 'CH 01',
-        title: 'لارا نيوز — نشرة الغموض والأخبار المباشرة',
-        titleEn: 'Lara News — Live Mystery & Headlines',
-        desc: 'متابعة فورية لأحدث المقاطع، كواليس الطابق الثالث عشر، وتنبيهات الحلقات الجديدة.',
-        descEn: 'Live coverage of new clips, 13th-floor behind-the-scenes, and episode alerts.',
-        category: 'live',
-        tag: 'بث مباشر • أخبار',
-        tagEn: 'LIVE • News',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #991b1b, #1c1917)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCfiwzLy-8yKzIbsmZTzxDgw',
-        headlines: [
-          'عاجل: فتح ملفات الطابق الثالث عشر في مكتبة لارا شو',
-          'تحديث: 20 قناة متاحة عند الضغط على مشاهدة القنوات',
-          'قريباً: فصل جديد من «المرآة التي لا تعكس الغرفة»'
-        ],
-        headlinesEn: [
-          'BREAKING: 13th-floor files opened in Lara Show Library',
-          'UPDATE: 20 channels ready under Watch Channels',
-          'SOON: New chapter of «المرآة التي لا تعكس الغرفة»'
-        ]
-      },
-      {
-        channel: 'CH 02',
-        title: 'الجزيرة — بث مباشر',
-        titleEn: 'Al Jazeera — Live',
-        desc: 'تغطية إخبارية متواصلة على مدار الساعة.',
-        descEn: 'Continuous 24/7 news coverage.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #7f1d1d, #1f2937)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCfiwzLy-8yKzIbsmZTzxDgw'
-      },
-      {
-        channel: 'CH 03',
-        title: 'العربية — بث مباشر',
-        titleEn: 'Al Arabiya — Live',
-        desc: 'أخبار العالم والمنطقة على مدار الساعة.',
-        descEn: 'World and regional news 24/7.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #881337, #0f172a)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCahpxixMCwoANAftn6IxkTg'
-      },
-      {
-        channel: 'CH 04',
-        title: 'سكاي نيوز عربية — مباشر',
-        titleEn: 'Sky News Arabia — Live',
-        desc: 'نشرات إخبارية وتحليلات سياسية واقتصادية.',
-        descEn: 'Live news bulletins and analysis.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #1e3a8a, #111827)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCIJXOvggjKtCagMfxvcCzAA'
-      },
-      {
-        channel: 'CH 05',
-        title: 'فرانس 24 العربية — مباشر',
-        titleEn: 'France 24 Arabic — Live',
-        desc: 'أخبار دولية وثقافية من باريس.',
-        descEn: 'International and cultural news from Paris.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #0c4a6e, #090605)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCdTyaQ3iUJG_An_d796g4Bw'
-      },
-      {
-        channel: 'CH 06',
-        title: 'DW عربية — بث مباشر',
-        titleEn: 'DW Arabic — Live',
-        desc: 'تغطية إخبارية وبرامج علمية ووثائقية.',
-        descEn: 'News, science, and documentary programming.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #7c2d12, #18181b)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC30ditU5ji16o5NbUWKdFFQ'
-      },
-      {
-        channel: 'CH 07',
-        title: 'Al Jazeera English — Live',
-        titleEn: 'Al Jazeera English — Live',
-        desc: 'تغطية إخبارية عالمية باللغة الإنجليزية.',
-        descEn: 'Global news coverage in English.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #312e81, #0f172a)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCNye-wNBqNL5ZzHSJj3l8Bg'
-      },
-      {
-        channel: 'CH 08',
-        title: 'NBC News NOW — Live',
-        titleEn: 'NBC News NOW — Live',
-        desc: 'بث إخباري أمريكي مباشر.',
-        descEn: 'Live American news stream.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #1f2937, #090605)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCeY0bbntWzzVIaj2z3QigXg'
-      },
-      {
-        channel: 'CH 09',
-        title: 'ABC News Live',
-        titleEn: 'ABC News Live',
-        desc: 'أخبار عاجلة وبرامج حوارية مباشرة.',
-        descEn: 'Breaking news and live talk coverage.',
-        category: 'live',
-        tag: 'بث مباشر',
-        tagEn: 'LIVE',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #0f766e, #0f172a)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCBi2mrWuNuyYy4gbM6fU18Q'
-      },
-      {
-        channel: 'CH 10',
-        title: 'NASA Live — الأرض من الفضاء',
-        titleEn: 'NASA Live — Earth from Space',
-        desc: 'مشاهد حية لكوكب الأرض من محطة الفضاء الدولية.',
-        descEn: 'Live views of Earth from the ISS.',
-        category: 'docs',
-        tag: 'وثائقيات',
-        tagEn: 'Documentaries',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #115e59, #1c1917)',
-        embedUrl: 'https://www.youtube.com/embed/P9C25Un7xaM'
-      },
-      {
-        channel: 'CH 11',
-        title: 'الجزيرة الوثائقية — مختارات',
-        titleEn: 'Al Jazeera Documentary',
-        desc: 'أفلام وثائقية تاريخية وثقافية وإنسانية.',
-        descEn: 'History, culture, and human documentaries.',
-        category: 'docs',
-        tag: 'وثائقيات',
-        tagEn: 'Documentaries',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #1d4ed8, #0f172a)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC0f_g5h5s9n2w6Y2g6Z8q9w'
-      },
-      {
-        channel: 'CH 12',
-        title: 'DW Documentary — وثائقيات',
-        titleEn: 'DW Documentary',
-        desc: 'تحقيقات ووثائقيات عالمية عالية الجودة.',
-        descEn: 'High-quality global documentaries.',
-        category: 'docs',
-        tag: 'وثائقيات',
-        tagEn: 'Documentaries',
-        duration: 'HD',
-        isLive: false,
-        bg: 'linear-gradient(135deg, #ca8a04, #1c1917)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCW39zufHfsuGgpLviKh297Q'
-      },
-      {
-        channel: 'CH 13',
-        title: 'National Geographic — الطبيعة',
-        titleEn: 'National Geographic',
-        desc: 'مقاطع ووثائقيات الحياة البرية والعلم.',
-        descEn: 'Wildlife, science, and exploration clips.',
-        category: 'docs',
-        tag: 'وثائقيات',
-        tagEn: 'Documentaries',
-        duration: 'HD',
-        isLive: false,
-        bg: 'linear-gradient(135deg, #166534, #0f172a)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCpVm7bg6pXKo1Pr6k5_mode'
-      },
-      {
-        channel: 'CH 14',
-        title: 'BBC Earth — عجائب الكوكب',
-        titleEn: 'BBC Earth',
-        desc: 'رحلات بصرية داخل الغابات والمحيطات.',
-        descEn: 'Visual journeys through forests and oceans.',
-        category: 'docs',
-        tag: 'وثائقيات',
-        tagEn: 'Documentaries',
-        duration: 'HD',
-        isLive: false,
-        bg: 'linear-gradient(135deg, #0f766e, #111827)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCwmZiChSryoWQCZMIQezgTg'
-      },
-      {
-        channel: 'CH 15',
-        title: 'Lo-Fi Girl — دراسة وهدوء 24/7',
-        titleEn: 'Lo-Fi Girl — 24/7 Chill Radio',
-        desc: 'موسيقى هادئة ومريحة للتصفح والعمل.',
-        descEn: 'Relaxing beats for browsing and study.',
-        category: 'music',
-        tag: 'أجواء وموسيقى',
-        tagEn: 'Ambience & Music',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #6d28d9, #1e1b4b)',
-        embedUrl: 'https://www.youtube.com/embed/jfKfPfyJRdk'
-      },
-      {
-        channel: 'CH 16',
-        title: 'Synthwave Radio — أجواء ليلية',
-        titleEn: 'Synthwave Radio — Night Beats',
-        desc: 'إيقاعات ليلية ريترو مناسبة للتركيز.',
-        descEn: 'Retro night beats for focus and coding.',
-        category: 'music',
-        tag: 'أجواء وموسيقى',
-        tagEn: 'Ambience & Music',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #be185d, #1e1b4b)',
-        embedUrl: 'https://www.youtube.com/embed/4xDzrJKXOOY'
-      },
-      {
-        channel: 'CH 17',
-        title: 'Jazz Radio — مقهى ليلي',
-        titleEn: 'Jazz Radio — Night Café',
-        desc: 'موسيقى جاز هادئة على مدار الساعة.',
-        descEn: 'Smooth 24/7 jazz ambience.',
-        category: 'music',
-        tag: 'أجواء وموسيقى',
-        tagEn: 'Ambience & Music',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #9a3412, #1c1917)',
-        embedUrl: 'https://www.youtube.com/embed/Dx5qFachd3A'
-      },
-      {
-        channel: 'CH 18',
-        title: 'أجواء مطر وليالي غامضة',
-        titleEn: 'Rain & Dark Ambience',
-        desc: 'أصوات مطر وهدوء مثالية لقراءة قصص الغموض.',
-        descEn: 'Rain sounds ideal for reading mystery stories.',
-        category: 'music',
-        tag: 'أجواء وموسيقى',
-        tagEn: 'Ambience & Music',
-        duration: 'LIVE',
-        isLive: true,
-        bg: 'linear-gradient(135deg, #3f1d2e, #090605)',
-        embedUrl: 'https://www.youtube.com/embed/mPZkdNFkNps'
-      },
-      {
-        channel: 'CH 19',
-        title: 'إعلانات أفلام الرعب والتشويق',
-        titleEn: 'Horror & Thriller Trailers',
-        desc: 'مختارات من أحدث التريلرات السينمائية.',
-        descEn: 'Curated picks of latest movie trailers.',
-        category: 'movies',
-        tag: 'أفلام وإعلانات',
-        tagEn: 'Movies & Trailers',
-        duration: '02:35',
-        isLive: false,
-        bg: 'linear-gradient(135deg, #4c1d95, #090605)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCi8e0iOVk1fEOogdfu4YgfA'
-      },
-      {
-        channel: 'CH 20',
-        title: 'أفلام قصيرة ومشاهد سينمائية',
-        titleEn: 'Short & Classic Cinema',
-        desc: 'أعمال سينمائية قصيرة ومقاطع مختارة.',
-        descEn: 'Featured short films and cinema picks.',
-        category: 'movies',
-        tag: 'أفلام وإعلانات',
-        tagEn: 'Movies & Trailers',
-        duration: 'HD',
-        isLive: false,
-        bg: 'linear-gradient(135deg, #b45309, #1c1917)',
-        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCqvdQ0c6q5_5F2k8_1zX1wA'
-      }
-    ];
+ {
+  "channel": "CH 01",
+  "title": "الجزيرة",
+  "titleEn": "Al Jazeera",
+  "desc": "البث المباشر لقناة الجزيرة",
+  "descEn": "Al Jazeera live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live-hls-web-aja.getaj.net/AJA/index.m3u8",
+  "headlines": [
+   "23 قناة مباشرة، اضغط مشاهدة القنوات",
+   "إذا لم تعمل قناة فجرّب غيرها"
+  ],
+  "headlinesEn": [
+   "23 live channels",
+   "If one fails, try another"
+  ]
+ },
+ {
+  "channel": "CH 02",
+  "title": "الجزيرة مباشر",
+  "titleEn": "Al Jazeera Mubasher",
+  "desc": "البث المباشر لقناة الجزيرة مباشر",
+  "descEn": "Al Jazeera Mubasher live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"
+ },
+ {
+  "channel": "CH 03",
+  "title": "العربية",
+  "titleEn": "Al Arabiya",
+  "desc": "البث المباشر لقناة العربية",
+  "descEn": "Al Arabiya live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"
+ },
+ {
+  "channel": "CH 04",
+  "title": "الحدث",
+  "titleEn": "Al Hadath",
+  "desc": "البث المباشر لقناة الحدث",
+  "descEn": "Al Hadath live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8"
+ },
+ {
+  "channel": "CH 05",
+  "title": "سكاي نيوز عربية",
+  "titleEn": "Sky News Arabia",
+  "desc": "البث المباشر لقناة سكاي نيوز عربية",
+  "descEn": "Sky News Arabia live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8"
+ },
+ {
+  "channel": "CH 06",
+  "title": "الشرق للأخبار",
+  "titleEn": "Asharq News",
+  "desc": "البث المباشر لقناة الشرق للأخبار",
+  "descEn": "Asharq News live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live-news.asharq.com/asharq.m3u8"
+ },
+ {
+  "channel": "CH 07",
+  "title": "فرانس 24 عربي",
+  "titleEn": "France 24 Arabic",
+  "desc": "البث المباشر لقناة فرانس 24 عربي",
+  "descEn": "France 24 Arabic live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_2300.m3u8"
+ },
+ {
+  "channel": "CH 08",
+  "title": "DW عربية",
+  "titleEn": "DW Arabic",
+  "desc": "البث المباشر لقناة DW عربية",
+  "descEn": "DW Arabic live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
+ },
+ {
+  "channel": "CH 09",
+  "title": "CGTN العربية",
+  "titleEn": "CGTN Arabic",
+  "desc": "البث المباشر لقناة CGTN العربية",
+  "descEn": "CGTN Arabic live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8"
+ },
+ {
+  "channel": "CH 10",
+  "title": "روداو",
+  "titleEn": "Rudaw TV",
+  "desc": "البث المباشر لقناة روداو",
+  "descEn": "Rudaw TV live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8"
+ },
+ {
+  "channel": "CH 11",
+  "title": "العربية Business",
+  "titleEn": "Al Arabiya Business",
+  "desc": "البث المباشر لقناة العربية Business",
+  "descEn": "Al Arabiya Business live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8"
+ },
+ {
+  "channel": "CH 12",
+  "title": "Al Jazeera English",
+  "titleEn": "Al Jazeera English",
+  "desc": "البث المباشر لقناة Al Jazeera English",
+  "descEn": "Al Jazeera English live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8"
+ },
+ {
+  "channel": "CH 13",
+  "title": "France 24 English",
+  "titleEn": "France 24 English",
+  "desc": "البث المباشر لقناة France 24 English",
+  "descEn": "France 24 English live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8"
+ },
+ {
+  "channel": "CH 14",
+  "title": "DW English",
+  "titleEn": "DW English",
+  "desc": "البث المباشر لقناة DW English",
+  "descEn": "DW English live stream",
+  "category": "live",
+  "tag": "أخبار",
+  "tagEn": "News",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #991b1b, #1c1917)",
+  "streamUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"
+ },
+ {
+  "channel": "CH 15",
+  "title": "الشرق الوثائقية",
+  "titleEn": "Asharq Documentary",
+  "desc": "البث المباشر لقناة الشرق الوثائقية",
+  "descEn": "Asharq Documentary live stream",
+  "category": "docs",
+  "tag": "وثائقيات",
+  "tagEn": "Documentaries",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #115e59, #1c1917)",
+  "streamUrl": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8"
+ },
+ {
+  "channel": "CH 16",
+  "title": "الشرق Discovery",
+  "titleEn": "Asharq Discovery",
+  "desc": "البث المباشر لقناة الشرق Discovery",
+  "descEn": "Asharq Discovery live stream",
+  "category": "docs",
+  "tag": "وثائقيات",
+  "tagEn": "Documentaries",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #115e59, #1c1917)",
+  "streamUrl": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8"
+ },
+ {
+  "channel": "CH 17",
+  "title": "TRT الوثائقية (تركي)",
+  "titleEn": "TRT Belgesel",
+  "desc": "البث المباشر لقناة TRT الوثائقية (تركي)",
+  "descEn": "TRT Belgesel live stream",
+  "category": "docs",
+  "tag": "وثائقيات",
+  "tagEn": "Documentaries",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #115e59, #1c1917)",
+  "streamUrl": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8"
+ },
+ {
+  "channel": "CH 18",
+  "title": "تلفزيون الشارقة",
+  "titleEn": "Sharjah TV",
+  "desc": "البث المباشر لقناة تلفزيون الشارقة",
+  "descEn": "Sharjah TV live stream",
+  "category": "movies",
+  "tag": "منوعات",
+  "tagEn": "Variety",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #5b21b6, #1c1917)",
+  "streamUrl": "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8"
+ },
+ {
+  "channel": "CH 19",
+  "title": "Red Bull TV",
+  "titleEn": "Red Bull TV",
+  "desc": "البث المباشر لقناة Red Bull TV",
+  "descEn": "Red Bull TV live stream",
+  "category": "movies",
+  "tag": "منوعات",
+  "tagEn": "Variety",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #5b21b6, #1c1917)",
+  "streamUrl": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_3360.m3u8"
+ },
+ {
+  "channel": "CH 20",
+  "title": "TRT للأطفال (تركي)",
+  "titleEn": "TRT Cocuk",
+  "desc": "البث المباشر لقناة TRT للأطفال (تركي)",
+  "descEn": "TRT Cocuk live stream",
+  "category": "movies",
+  "tag": "منوعات",
+  "tagEn": "Variety",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #5b21b6, #1c1917)",
+  "streamUrl": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8"
+ },
+ {
+  "channel": "CH 21",
+  "title": "قطر للقرآن الكريم",
+  "titleEn": "Qatar TV Holy Quran",
+  "desc": "البث المباشر لقناة قطر للقرآن الكريم",
+  "descEn": "Qatar TV Holy Quran live stream",
+  "category": "music",
+  "tag": "قرآن وموسيقى",
+  "tagEn": "Quran & Music",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #166534, #1c1917)",
+  "streamUrl": "https://qatartv.akamaized.net/hls/live/20000612/qtvquran/master.m3u8"
+ },
+ {
+  "channel": "CH 22",
+  "title": "إذاعة الشارقة للقرآن",
+  "titleEn": "Sharjah Quran Radio",
+  "desc": "البث المباشر لقناة إذاعة الشارقة للقرآن",
+  "descEn": "Sharjah Quran Radio live stream",
+  "category": "music",
+  "tag": "قرآن وموسيقى",
+  "tagEn": "Quran & Music",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #166534, #1c1917)",
+  "streamUrl": "https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8"
+ },
+ {
+  "channel": "CH 23",
+  "title": "TRT موسيقى",
+  "titleEn": "TRT Muzik",
+  "desc": "البث المباشر لقناة TRT موسيقى",
+  "descEn": "TRT Muzik live stream",
+  "category": "music",
+  "tag": "قرآن وموسيقى",
+  "tagEn": "Quran & Music",
+  "duration": "LIVE",
+  "isLive": true,
+  "bg": "linear-gradient(135deg, #166534, #1c1917)",
+  "streamUrl": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
+ }
+];
 
     const TV_LABELS = {
       ar: {
         badge: 'قنوات وأخبار مباشرة',
         ticker: 'أخبار',
-        chip: '● على الهواء الآن • 20 قناة متاحة',
+        chip: '● على الهواء الآن • 23 قناة متاحة',
         browse: 'مشاهدة القنوات',
         hideChannels: 'إخفاء القنوات',
-        filters: { all: 'الكل (20)', live: 'بث مباشر', movies: 'أفلام وإعلانات', docs: 'وثائقيات', music: 'أجواء وموسيقى' }
+        filters: { all: 'الكل (23)', live: 'أخبار', movies: 'منوعات', docs: 'وثائقيات', music: 'قرآن وموسيقى' }
       },
       en: {
         badge: 'Live Channels & News',
         ticker: 'NEWS',
-        chip: '● ON AIR • 20 Channels',
+        chip: '● ON AIR • 23 Channels',
         browse: 'Watch Channels',
         hideChannels: 'Hide Channels',
-        filters: { all: 'All (20)', live: 'Live', movies: 'Movies & Trailers', docs: 'Docs', music: 'Ambience & Music' }
+        filters: { all: 'All (23)', live: 'News', movies: 'Variety', docs: 'Docs', music: 'Quran & Music' }
       }
     };
 
@@ -1370,6 +1430,7 @@
         categories: [...DEFAULT_CATEGORIES],
         games: DEFAULT_CONFIG.games.map(g => ({ ...g }))
       }, data || {});
+      if (Array.isArray(c.games)) c.games = c.games.map(g => String(g.url || '').startsWith('الشقة_القديمة') ? { ...g, url: 'sheqa.html' } : g);
       if (!Array.isArray(c.categories) || !c.categories.length) c.categories = [...DEFAULT_CATEGORIES];
       if (!Array.isArray(c.games) || !c.games.length) {
         c.games = DEFAULT_CONFIG.games.map(g => ({ ...g }));
@@ -1590,7 +1651,7 @@
             <h4 class="tv-card-title">${escapeHtml(title)}</h4>
             <p class="tv-card-desc">${escapeHtml(desc)}</p>
           </div>`;
-        card.addEventListener('click', () => openTvPlayer(show.embedUrl, title));
+        card.addEventListener('click', () => openTvPlayer(show.streamUrl, title));
         grid.appendChild(card);
       });
     }
@@ -1606,14 +1667,50 @@
       renderTvNewsTicker();
     }
 
-    function openTvPlayer(url, title) {
+    let tvHls = null;
+    let tvRequest = 0;
+    function loadHlsLib() {
+      if (window.Hls) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
+        el.onload = resolve;
+        el.onerror = () => { el.remove(); reject(); };
+        document.head.appendChild(el);
+      });
+    }
+    function stopTv() {
+      if (tvHls) { tvHls.destroy(); tvHls = null; }
+      const v = document.getElementById('tv-video');
+      v.onerror = null;
+      v.pause(); v.removeAttribute('src'); v.load();
+    }
+    async function openTvPlayer(url, title) {
+      const request = ++tvRequest;
+      stopTv();
+      const v = document.getElementById('tv-video');
+      const err = document.getElementById('tv-error');
+      const fail = () => { if (request === tvRequest) err.hidden = false; };
+      err.hidden = true;
       document.getElementById('tv-modal-title').textContent = title;
-      document.getElementById('tv-iframe').src = url + (url.includes('?') ? '&' : '?') + 'autoplay=1';
       document.getElementById('tv-modal').classList.add('open');
+      try { await loadHlsLib(); } catch (e) {}
+      if (request !== tvRequest) return;
+      if (window.Hls && window.Hls.isSupported()) {
+        tvHls = new window.Hls();
+        tvHls.on(window.Hls.Events.ERROR, (_, data) => { if (data.fatal) fail(); });
+        tvHls.loadSource(url);
+        tvHls.attachMedia(v);
+      } else {
+        v.onerror = fail;
+        v.src = url;
+      }
+      v.play().catch(() => {});
     }
     function closeTvPlayer() {
+      tvRequest++;
+      stopTv();
       document.getElementById('tv-modal').classList.remove('open');
-      document.getElementById('tv-iframe').src = '';
     }
     document.getElementById('tv-close-btn').addEventListener('click', closeTvPlayer);
     document.getElementById('tv-modal').addEventListener('click', (e) => { if (e.target.id === 'tv-modal') closeTvPlayer(); });
@@ -2661,6 +2758,78 @@
     try { resizeCanvas(); renderSite(); } catch (e) {}
     document.body.style.overflow = 'hidden';
     initCloud();
+
+    /* ========= Lara.Ai ========= */
+    const RECAPTCHA_SITE_KEY = '';   // مفتاح App Check (reCAPTCHA Enterprise) الصقه هنا لاحقاً
+    const LARA_MODEL = 'gemini-3.5-flash-lite';
+    const laraBtn = document.getElementById('laraBtn');
+    const laraPanel = document.getElementById('laraPanel');
+    const laraMsgs = document.getElementById('laraMsgs');
+    let laraChat = null;
+
+    function laraOverlayOpen() {
+      const shown = id => !document.getElementById(id)?.classList.contains('hidden') && document.getElementById(id)?.isConnected;
+      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar'].some(shown)
+        || document.getElementById('tv-modal').classList.contains('open');
+    }
+    function syncLara() {
+      const show = document.body.classList.contains('is-logged-in') && window.scrollY < 250 && !laraOverlayOpen();
+      laraBtn.hidden = !show;
+      if (!show) laraPanel.hidden = true;
+    }
+    window.addEventListener('scroll', syncLara, { passive: true });
+    new MutationObserver(syncLara).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
+    function laraSay(text, mine) {
+      const el = document.createElement('div');
+      el.className = 'px-3 py-2 rounded-2xl whitespace-pre-wrap break-words ' + (mine ? 'bg-orange-500/25 mr-8' : 'bg-black/50 ml-8');
+      el.textContent = text;
+      laraMsgs.appendChild(el);
+      laraMsgs.scrollTop = laraMsgs.scrollHeight;
+      return el;
+    }
+    async function laraStart() {
+      const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+      const app = await import(base + 'firebase-app.js');
+      const instance = app.getApps()[0] || app.initializeApp(FIREBASE_CONFIG);
+      if (RECAPTCHA_SITE_KEY) {
+        const check = await import(base + 'firebase-app-check.js');
+        check.initializeAppCheck(instance, { provider: new check.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+      }
+      const ai = await import(base + 'firebase-ai.js');
+      const model = ai.getGenerativeModel(ai.getAI(instance, { backend: new ai.GoogleAIBackend() }), {
+        model: LARA_MODEL,
+        systemInstruction: 'أنت Lara.Ai، المساعد الآلي لموقع لارا شو. أجب باختصار ولطف بلغة المستخدم. في الموقع: ألعاب رعب وغموض تفاعلية (الشقة القديمة، فخ المصعد)، وقسم T.V لقنوات البث المباشر، وقسم المشاركات، وزر الدعم لمراسلة المشرف. المحتوى يناسب الجميع.'
+      });
+      return model.startChat();
+    }
+    laraBtn.addEventListener('click', () => {
+      laraPanel.hidden = !laraPanel.hidden;
+      if (!laraMsgs.childElementCount) laraSay('أهلاً! أنا Lara.Ai 👋 كيف أساعدك؟');
+    });
+    document.getElementById('laraClose').addEventListener('click', () => { laraPanel.hidden = true; });
+    document.getElementById('laraForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('laraInput');
+      const send = document.getElementById('laraSend');
+      const text = input.value.trim();
+      if (!text || send.disabled || !document.body.classList.contains('is-logged-in')) return;
+      input.value = '';
+      send.disabled = true;
+      laraSay(text, true);
+      const reply = laraSay('...');
+      try {
+        laraChat = laraChat || await laraStart();
+        const result = await laraChat.sendMessage(text);
+        reply.textContent = result.response.text();
+      } catch (err) {
+        console.error(err);
+        reply.textContent = 'تعذّر الرد الآن. (' + ((err && (err.code || err.message)) || 'خطأ').toString().slice(0, 140) + ')';
+      }
+      send.disabled = false;
+      laraMsgs.scrollTop = laraMsgs.scrollHeight;
+    });
+    syncLara();
   </script>
 </body>
 </html>
