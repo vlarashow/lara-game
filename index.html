@@ -406,11 +406,12 @@
         <div>
           <label class="block text-xs text-orange-200 mb-1">اسم المستخدم الفريد (غير مكرر)</label>
           <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" placeholder="example_user" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
-          <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">يُسمح بتغيير الاسم مرة واحدة كل 14 يوماً (أحرف إنجليزية، أرقام، _).</p>
+          <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم كل 14 يوماً.</p>
         </div>
         <div>
           <label class="block text-xs text-orange-200 mb-1">الاسم الظاهر في الموقع</label>
           <input id="profileEditName" type="text" maxlength="40" placeholder="اكتب اسمك هنا" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <p id="displayNameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.</p>
         </div>
         <div>
           <label class="block text-xs text-orange-200 mb-1">أو رابط صورة شخصية (اختياري)</label>
@@ -649,8 +650,10 @@
       appId: '1:836765177428:web:99bf00b8d957788e9a3fc1'
     };
     const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
-    const NAME_LOCK_DAYS = 14;
-    const NAME_LOCK_MS = NAME_LOCK_DAYS * 24 * 60 * 60 * 1000;
+    const USERNAME_LOCK_DAYS = 14;
+    const USERNAME_LOCK_MS = USERNAME_LOCK_DAYS * 24 * 60 * 60 * 1000;
+    const DISPLAY_NAME_LOCK_DAYS = 7;
+    const DISPLAY_NAME_LOCK_MS = DISPLAY_NAME_LOCK_DAYS * 24 * 60 * 60 * 1000;
 
     const DEFAULT_CATEGORIES = ['الألعاب التفاعلية', 'قصص الغموض', 'روابط وأعمال أخرى'];
     const DEFAULT_CONFIG = {
@@ -699,16 +702,23 @@
       return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
     }
 
-    function getRemainingLockDays(lastChangeMs) {
+    function getRemainingDays(lastChangeMs, lockMs) {
       if (!lastChangeMs) return 0;
-      const diff = (lastChangeMs + NAME_LOCK_MS) - Date.now();
+      const diff = (lastChangeMs + lockMs) - Date.now();
       return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
     }
 
     let config = normalizeConfig();
     let cloud = null;
     let currentUser = null;
-    let currentProfile = { displayName: '', username: '', photoURL: '', lastNameChangeMs: 0 };
+    let currentProfile = {
+      displayName: '',
+      username: '',
+      photoURL: '',
+      usernameInitialChangeUsed: false,
+      lastUsernameChangeMs: 0,
+      lastDisplayNameChangeMs: 0
+    };
     let isAdmin = false;
     let authMode = 'login';
     let selectedPostImage = '';
@@ -907,6 +917,21 @@
       return `${user.uid.slice(0, 8).toLowerCase()}`;
     }
 
+    function canChangeUsernameNow() {
+      if (isAdmin) return { allowed: true, remainingDays: 0, isFirstFreeChange: false };
+      if (!currentProfile.usernameInitialChangeUsed) {
+        return { allowed: true, remainingDays: 0, isFirstFreeChange: true };
+      }
+      const rem = getRemainingDays(currentProfile.lastUsernameChangeMs, USERNAME_LOCK_MS);
+      return { allowed: rem === 0, remainingDays: rem, isFirstFreeChange: false };
+    }
+
+    function canChangeDisplayNameNow() {
+      if (isAdmin) return { allowed: true, remainingDays: 0 };
+      const rem = getRemainingDays(currentProfile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS);
+      return { allowed: rem === 0, remainingDays: rem };
+    }
+
     /* ========= تعديل الملف الشخصي ========= */
     const profileModal = document.getElementById('profileModal');
     function openProfileModal() {
@@ -915,21 +940,32 @@
       document.getElementById('profilePhotoFile').value = '';
       const userInput = document.getElementById('profileEditUsername');
       const nameInput = document.getElementById('profileEditName');
-      const hintEl = document.getElementById('usernameCooldownHint');
+      const userHintEl = document.getElementById('usernameCooldownHint');
+      const nameHintEl = document.getElementById('displayNameCooldownHint');
 
       userInput.value = currentProfile.username || '';
       nameInput.value = currentProfile.displayName || currentUser.displayName || '';
-      const remDays = getRemainingLockDays(currentProfile.lastNameChangeMs);
-      const locked = !isAdmin && remDays > 0 && !!(currentProfile.username || currentProfile.displayName);
 
-      userInput.disabled = locked;
-      nameInput.disabled = locked;
-      if (locked) {
-        hintEl.textContent = `تم قفل تغيير الاسم. يمكنك تغييره بعد ${remDays} يوم.`;
-        hintEl.className = 'mt-1 text-[11px] text-amber-300';
+      const userStatus = canChangeUsernameNow();
+      userInput.disabled = !userStatus.allowed;
+      if (userStatus.allowed) {
+        userHintEl.textContent = userStatus.isFirstFreeChange
+          ? 'متاح لك تغيير اسم المستخدم مرة واحدة الآن مجاناً، ثم يُقفل لمدة 14 يوماً.'
+          : 'يمكنك تغيير اسم المستخدم الآن، ثم يُقفل لمدة 14 يوماً.';
+        userHintEl.className = 'mt-1 text-[11px] text-emerald-300';
       } else {
-        hintEl.textContent = 'يُسمح بتغيير الاسم مرة واحدة كل 14 يوماً (أحرف إنجليزية، أرقام، _).';
-        hintEl.className = 'mt-1 text-[11px] text-[#c2a999]';
+        userHintEl.textContent = `تم قفل تغيير اسم المستخدم. يمكنك تغييره بعد ${userStatus.remainingDays} يوم.`;
+        userHintEl.className = 'mt-1 text-[11px] text-amber-300';
+      }
+
+      const nameStatus = canChangeDisplayNameNow();
+      nameInput.disabled = !nameStatus.allowed;
+      if (nameStatus.allowed) {
+        nameHintEl.textContent = 'يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.';
+        nameHintEl.className = 'mt-1 text-[11px] text-[#c2a999]';
+      } else {
+        nameHintEl.textContent = `تم قفل تغيير الاسم الظاهر. يمكنك تغييره بعد ${nameStatus.remainingDays} يوم.`;
+        nameHintEl.className = 'mt-1 text-[11px] text-amber-300';
       }
 
       const currentPic = currentProfile.photoURL || currentUser.photoURL || 'https://placehold.co/120x120/120b08/ff9e00?text=U';
@@ -969,35 +1005,57 @@
       const btn = document.getElementById('saveProfileBtn');
       const newName = document.getElementById('profileEditName').value.trim();
       const rawHandle = document.getElementById('profileEditUsername').value;
+      const cleanHandle = normalizeHandle(rawHandle);
       const urlVal = document.getElementById('profileEditPhotoUrl').value.trim();
       const finalPhoto = pendingProfilePhoto || urlVal || currentProfile.photoURL || currentUser.photoURL || '';
       if (!newName) return showToast('يرجى كتابة الاسم الظاهر أولاً');
 
-      const nameChanged = (newName !== (currentProfile.displayName || '')) || (normalizeHandle(rawHandle) !== (currentProfile.username || ''));
-      const remDays = getRemainingLockDays(currentProfile.lastNameChangeMs);
-      if (nameChanged && !isAdmin && remDays > 0 && (currentProfile.username || currentProfile.displayName)) {
-        return showToast(`لا يمكنك تغيير الاسم الآن؛ متبقٍ ${remDays} يوم`);
+      const usernameChanged = cleanHandle !== (currentProfile.username || '');
+      const displayNameChanged = newName !== (currentProfile.displayName || '');
+
+      if (usernameChanged) {
+        if (cleanHandle.length < 3) return showToast('اسم المستخدم يجب أن يكون 3 أحرف إنجليزية أو أرقام على الأقل');
+        const userStatus = canChangeUsernameNow();
+        if (!userStatus.allowed) {
+          return showToast(`لا يمكنك تغيير اسم المستخدم الآن؛ متبقٍ ${userStatus.remainingDays} يوم`);
+        }
+      }
+
+      if (displayNameChanged) {
+        const nameStatus = canChangeDisplayNameNow();
+        if (!nameStatus.allowed) {
+          return showToast(`لا يمكنك تغيير الاسم الظاهر الآن؛ متبقٍ ${nameStatus.remainingDays} يوم`);
+        }
       }
 
       btn.disabled = true; btn.textContent = 'جاري الحفظ...';
       try {
         let nextUsername = currentProfile.username || '';
-        let nextLockMs = currentProfile.lastNameChangeMs || 0;
-
-        if (nameChanged) {
-          nextUsername = await reserveUniqueUsername(currentUser.uid, rawHandle || newName, currentProfile.username);
-          nextLockMs = Date.now();
-        }
+        let nextUsernameInitialUsed = !!currentProfile.usernameInitialChangeUsed;
+        let nextUsernameLockMs = currentProfile.lastUsernameChangeMs || 0;
+        let nextDisplayNameLockMs = currentProfile.lastDisplayNameChangeMs || 0;
 
         const payload = {
           uid: currentUser.uid,
           email: currentUser.email || '',
           displayName: newName,
           username: nextUsername,
-          photoURL: finalPhoto
+          photoURL: finalPhoto,
+          usernameInitialChangeUsed: nextUsernameInitialUsed
         };
-        if (nameChanged) {
-          payload.lastNameChangeAt = cloud.fs.serverTimestamp();
+
+        if (usernameChanged) {
+          nextUsername = await reserveUniqueUsername(currentUser.uid, cleanHandle, currentProfile.username);
+          nextUsernameInitialUsed = true;
+          nextUsernameLockMs = Date.now();
+          payload.username = nextUsername;
+          payload.usernameInitialChangeUsed = true;
+          payload.lastUsernameChangeAt = cloud.fs.serverTimestamp();
+        }
+
+        if (displayNameChanged) {
+          nextDisplayNameLockMs = Date.now();
+          payload.lastDisplayNameChangeAt = cloud.fs.serverTimestamp();
         }
 
         await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', currentUser.uid), payload, { merge: true });
@@ -1006,7 +1064,9 @@
           displayName: newName,
           username: nextUsername,
           photoURL: finalPhoto,
-          lastNameChangeMs: nextLockMs
+          usernameInitialChangeUsed: nextUsernameInitialUsed,
+          lastUsernameChangeMs: nextUsernameLockMs,
+          lastDisplayNameChangeMs: nextDisplayNameLockMs
         };
         localStorage.setItem('lara_profile_' + currentUser.uid, JSON.stringify(currentProfile));
         applyUserUI();
@@ -1015,7 +1075,7 @@
       } catch (err) {
         if (err && err.message === 'HANDLE_TAKEN') showToast('اسم المستخدم هذا محجوز بالفعل، اختر اسماً آخر');
         else if (err && err.message === 'SHORT_HANDLE') showToast('اسم المستخدم يجب أن يكون 3 أحرف إنجليزية أو أرقام على الأقل');
-        else showToast('تعذّر الحفظ، تحقق من قفل الـ 14 يوماً وقواعد Firestore');
+        else showToast(`تعذّر الحفظ (${err?.code || 'rules'})`);
       } finally {
         btn.disabled = false; btn.textContent = 'حفظ التغييرات';
       }
@@ -1436,7 +1496,15 @@
         displayName
       });
       const photoURL = oldData.photoURL || cached.photoURL || user.photoURL || '';
-      const lastNameChangeMs = oldData.lastNameChangeAt?.toMillis ? oldData.lastNameChangeAt.toMillis() : (cached.lastNameChangeMs || Date.now());
+      const usernameInitialChangeUsed = (typeof oldData.usernameInitialChangeUsed === 'boolean')
+        ? oldData.usernameInitialChangeUsed
+        : (typeof cached.usernameInitialChangeUsed === 'boolean' ? cached.usernameInitialChangeUsed : false);
+      const lastUsernameChangeMs = oldData.lastUsernameChangeAt?.toMillis
+        ? oldData.lastUsernameChangeAt.toMillis()
+        : (cached.lastUsernameChangeMs || 0);
+      const lastDisplayNameChangeMs = oldData.lastDisplayNameChangeAt?.toMillis
+        ? oldData.lastDisplayNameChangeAt.toMillis()
+        : (cached.lastDisplayNameChangeMs || 0);
 
       try {
         await setDoc(ref, {
@@ -1449,9 +1517,16 @@
           lastLogin: serverTimestamp(),
           lastLoginText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }),
           loginCount: increment(1),
-          lastNameChangeAt: oldData.lastNameChangeAt || serverTimestamp()
+          usernameInitialChangeUsed
         }, { merge: true });
-        currentProfile = { displayName, username, photoURL, lastNameChangeMs };
+        currentProfile = {
+          displayName,
+          username,
+          photoURL,
+          usernameInitialChangeUsed,
+          lastUsernameChangeMs,
+          lastDisplayNameChangeMs
+        };
         localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
         applyUserUI();
       } catch (e) {}
@@ -1567,7 +1642,7 @@
             email: res.user.email || '',
             displayName: customName || email.split('@')[0],
             username: assignedHandle,
-            lastNameChangeAt: cloud.fs.serverTimestamp()
+            usernameInitialChangeUsed: false
           }, { merge: true }).catch(() => {});
           if (cloud.auth.sendEmailVerification) await cloud.auth.sendEmailVerification(res.user).catch(() => {});
           await cloud.auth.signOut(cloud.authInstance);
@@ -1664,7 +1739,9 @@
                 displayName: cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
                 username: normalizeHandle(cached.username || ''),
                 photoURL: cached.photoURL || user.photoURL || '',
-                lastNameChangeMs: cached.lastNameChangeMs || 0
+                usernameInitialChangeUsed: !!cached.usernameInitialChangeUsed,
+                lastUsernameChangeMs: cached.lastUsernameChangeMs || 0,
+                lastDisplayNameChangeMs: cached.lastDisplayNameChangeMs || 0
               };
               applyUserUI();
 
@@ -1673,17 +1750,25 @@
                 let ud = uSnap.exists() ? uSnap.data() : {};
                 if (ud.displayName) currentProfile.displayName = ud.displayName;
                 if (ud.photoURL) currentProfile.photoURL = ud.photoURL;
-                if (ud.lastNameChangeAt?.toMillis) currentProfile.lastNameChangeMs = ud.lastNameChangeAt.toMillis();
+                if (typeof ud.usernameInitialChangeUsed === 'boolean') {
+                  currentProfile.usernameInitialChangeUsed = ud.usernameInitialChangeUsed;
+                }
+                if (ud.lastUsernameChangeAt?.toMillis) {
+                  currentProfile.lastUsernameChangeMs = ud.lastUsernameChangeAt.toMillis();
+                }
+                if (ud.lastDisplayNameChangeAt?.toMillis) {
+                  currentProfile.lastDisplayNameChangeMs = ud.lastDisplayNameChangeAt.toMillis();
+                }
 
                 const assignedHandle = await ensureUniqueUsernameForUser(user, ud);
                 currentProfile.username = assignedHandle;
-                if (!ud.username || !ud.lastNameChangeAt) {
+                if (!ud.username || typeof ud.usernameInitialChangeUsed !== 'boolean') {
                   await fs.setDoc(fs.doc(cloud.db, 'users', user.uid), {
                     uid: user.uid,
                     email: user.email || '',
                     displayName: currentProfile.displayName,
                     username: assignedHandle,
-                    lastNameChangeAt: ud.lastNameChangeAt || fs.serverTimestamp()
+                    usernameInitialChangeUsed: currentProfile.usernameInitialChangeUsed
                   }, { merge: true }).catch(() => {});
                 }
                 localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
@@ -1693,7 +1778,14 @@
               if (welcome.isConnected) { welcome.remove(); document.body.style.overflow = ''; }
             } else {
               localStorage.removeItem('lara_auth_hint');
-              currentProfile = { displayName: '', username: '', photoURL: '', lastNameChangeMs: 0 };
+              currentProfile = {
+                displayName: '',
+                username: '',
+                photoURL: '',
+                usernameInitialChangeUsed: false,
+                lastUsernameChangeMs: 0,
+                lastDisplayNameChangeMs: 0
+              };
             }
             watchStats();
             watchPosts();
