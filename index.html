@@ -134,9 +134,6 @@
       transform: translateX(-100%);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    html[dir="ltr"] #editDrawer {
-      transform: translateX(100%);
-    }
     #editDrawer.open { transform: translateX(0); }
 
     #toast {
@@ -152,7 +149,7 @@
     body:not(.is-logged-in) .user-only { display: none !important; }
     body:not(.is-unverified) .unverified-only { display: none !important; }
 
-    /* قسم Lara Show T.V */
+    /* قسم Lara Show T.V المضاف بدون المساس بباقي النظام */
     .lara-tv {
       --tv-bg: #120b08;
       --tv-card: #19100c;
@@ -224,7 +221,7 @@
       font-size: 0.86rem;
       color: #fff4ec;
     }
-    .tv-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tv-filters { display: flex; gap: 8px; flex-wrap: wrap; }
     .tv-filter {
       background: var(--tv-card);
       color: var(--tv-muted);
@@ -245,7 +242,7 @@
       position: relative;
       border-radius: 16px;
       overflow: hidden;
-      min-height: 220px;
+      min-height: 230px;
       background:
         linear-gradient(90deg, rgba(15, 10, 8, 0.94) 0%, rgba(15, 10, 8, 0.65) 58%, rgba(15, 10, 8, 0.25) 100%),
         radial-gradient(circle at 25% 30%, #6b1d1d, #140d0a 70%);
@@ -272,9 +269,18 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #160900;
       border: none;
-      padding: 10px 22px;
+      padding: 10px 20px;
       border-radius: 10px;
       font-weight: 800;
+      cursor: pointer;
+    }
+    .tv-btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
       cursor: pointer;
     }
     .tv-grid {
@@ -374,7 +380,7 @@
   <canvas id="bgCanvas"></canvas>
   <div class="ambient-glow"></div>
 
-  <!-- الهيدر بجميع أزراره -->
+  <!-- Navbar -->
   <header class="glass-nav sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <a href="#home" class="flex items-center gap-2.5 group min-w-0">
@@ -389,7 +395,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
           </svg>
-          <span class="hidden sm:inline" data-i18n="search">بحث</span>
+          <span class="hidden sm:inline">بحث</span>
         </button>
 
         <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
@@ -400,11 +406,11 @@
           T.V
         </a>
 
-        <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition" data-i18n="posts">
+        <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
           المشاركات
         </a>
 
-        <button id="openSupportBtn" type="button" class="user-only px-2.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="support">
+        <button id="openSupportBtn" type="button" class="user-only px-2.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
           الدعم
         </button>
 
@@ -412,7 +418,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span data-i18n="authBtn">دخول / حساب</span>
+          <span>دخول / حساب</span>
         </button>
 
         <div class="user-only flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-xl border border-orange-500/30 bg-black/50">
@@ -425,7 +431,7 @@
             </span>
           </button>
           <span id="userAdminBadge" class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
-          <button id="navLogoutBtn" type="button" title="تسجيل الخروج" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1.5 py-0.5 rounded hover:bg-red-500/15 transition" data-i18n="logout">
+          <button id="navLogoutBtn" type="button" title="تسجيل الخروج" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1.5 py-0.5 rounded hover:bg-red-500/15 transition">
             خروج
           </button>
         </div>
@@ -434,12 +440,12 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
-          <span class="hidden sm:inline" data-i18n="manage">إدارة الموقع</span>
+          <span class="hidden sm:inline">إدارة الموقع</span>
           <span class="sm:hidden" data-i18n="manageShort">إدارة</span>
         </button>
 
         <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
-          <span data-i18n="addBtn">+ إضافة</span>
+          <span>+ إضافة</span>
         </button>
       </div>
     </div>
@@ -447,15 +453,32 @@
     <div id="siteSearchBar" class="hidden border-t border-orange-500/20 bg-[#0d0806]/95">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2">
         <input id="siteSearchInput" type="search" placeholder="ابحث في الألعاب والقصص والمشاركات..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/70 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
-        <button id="clearSearchBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-orange-500/30 text-orange-200 hover:bg-orange-500/15 transition" data-i18n="clear">
+        <button id="clearSearchBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-orange-500/30 text-orange-200 hover:bg-orange-500/15 transition">
           مسح
         </button>
       </div>
     </div>
   </header>
 
+  <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+      <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+        <strong class="text-amber-300" data-i18n="verifyTitle">يرجى التحقق من بريدك الإلكتروني:</strong>
+        <span data-i18n="verifyBody">أرسلنا لك رابط تفعيل الحساب.</span>
+        <span class="underline decoration-amber-400/70" data-i18n="verifySpam">قد تجد الرسالة في مجلد الرسائل غير المرغوب فيها (Spam)</span>.
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="resendVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-black hover:bg-amber-300 transition" data-i18n="resendVerify">
+          إعادة إرسال الرابط
+        </button>
+        <button id="checkVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300/50 text-amber-100 hover:bg-amber-400/15 transition" data-i18n="verifiedDone">
+          لقد فعّلته
+        </button>
+      </div>
+    </div>
+  </div>
+
   <main class="relative z-10">
-    <!-- Hero -->
     <section id="home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-16 text-center">
       <div class="flex justify-center mb-6">
         <div class="lara-avatar-ring w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-[#120b08] p-1">
@@ -478,7 +501,7 @@
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href="#games" class="btn-accent px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
-          <span data-i18n="explore">استكشف المحتوى</span>
+          <span>استكشف المحتوى</span>
           <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
@@ -489,22 +512,24 @@
         <a href="#posts" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="posts">
           المشاركات
         </a>
+        <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="heroManage">
+          إعدادات الموقع وسجل الدخول
+        </button>
       </div>
     </section>
 
-    <!-- مكتبة لارا شو -->
     <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
             <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span data-i18n="libraryTitle">مكتبة لارا شو</span>
+            <span>مكتبة لارا شو</span>
           </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]" data-i18n="librarySub">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
+          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <span id="gamesCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200">
-            0 عناصر متاحة
+            2 عناصر متاحة
           </span>
         </div>
       </div>
@@ -512,7 +537,7 @@
       <div id="gamesGrid" class="space-y-12"></div>
     </section>
 
-    <!-- قسم Lara Show T.V (زر مشاهدة واحد فقط لإظهار التقسيمات والقنوات الـ 20) -->
+    <!-- قسم T.V المضاف -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       <section id="lara-tv-section" class="lara-tv">
         <div class="tv-header">
@@ -521,7 +546,13 @@
             <h2 id="tv-heading">Lara Show T.V</h2>
             <span class="tv-badge" id="tv-badge-text">قنوات وأخبار مباشرة</span>
           </div>
-          <button type="button" class="tv-btn-primary" id="tv-show-channels-btn">مشاهدة</button>
+          <div class="tv-filters">
+            <button type="button" class="tv-filter active" data-filter="all">الكل</button>
+            <button type="button" class="tv-filter" data-filter="live">بث مباشر</button>
+            <button type="button" class="tv-filter" data-filter="movies">أفلام وإعلانات</button>
+            <button type="button" class="tv-filter" data-filter="docs">وثائقيات</button>
+            <button type="button" class="tv-filter" data-filter="music">أجواء وموسيقى</button>
+          </div>
         </div>
 
         <div class="tv-news-ticker" id="tv-news-ticker" aria-label="شريط الأخبار">
@@ -533,48 +564,82 @@
 
         <div class="tv-hero">
           <div class="tv-hero-overlay">
-            <span class="tv-chip" id="tv-hero-chip">● على الهواء الآن • 20 قناة متاحة</span>
-            <h3 id="hero-title">الجزيرة — بث مباشر</h3>
-            <p id="hero-desc">تغطية إخبارية متواصلة على مدار الساعة.</p>
+            <span class="tv-chip" id="tv-hero-chip">● على الهواء الآن • قناة إخبارية رئيسية</span>
+            <h3 id="hero-title">لارا نيوز — نشرة الغموض والأخبار المباشرة</h3>
+            <p id="hero-desc">
+              متابعة فورية لأحدث المقاطع، كواليس الطابق الثالث عشر، وتنبيهات الحلقات الجديدة.
+            </p>
             <div class="tv-hero-actions">
-              <button type="button" class="tv-btn-primary" id="tv-hero-watch-btn">مشاهدة</button>
+              <button type="button" class="tv-btn-primary" id="tv-hero-play">▶ شاهد البث الآن</button>
+              <button type="button" class="tv-btn-ghost" id="tv-hero-browse">تصفح القنوات</button>
             </div>
           </div>
         </div>
 
-        <div id="tv-channels-panel" style="display: none;">
-          <div class="tv-filters">
-            <button type="button" class="tv-filter active" data-filter="all">الكل (20)</button>
-            <button type="button" class="tv-filter" data-filter="live">أخبار وبث مباشر</button>
-            <button type="button" class="tv-filter" data-filter="docs">وثائقيات وفضاء</button>
-            <button type="button" class="tv-filter" data-filter="music">أجواء وموسيقى</button>
-            <button type="button" class="tv-filter" data-filter="movies">سينما وترفيه</button>
-          </div>
-          <div class="tv-grid" id="tv-grid"></div>
-        </div>
+        <div class="tv-grid" id="tv-grid"></div>
       </section>
     </div>
 
-    <!-- المشاركات -->
     <section id="posts" class="max-w-4xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
             <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span data-i18n="posts">المشاركات</span>
+            <span>المشاركات</span>
           </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]" data-i18n="postsSub">شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.</p>
+          <p class="mt-1.5 text-sm text-[#c2a999]">شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.</p>
         </div>
         <span id="postsCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
           0 مشاركات
         </span>
       </div>
 
-      <form id="postForm" class="user-only post-card p-4 sm:p-5 mb-6 space-y-3">
-        <textarea id="postText" rows="3" placeholder="اكتب مشاركتك هنا..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400"></textarea>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <input id="postImageUrl" type="url" placeholder="رابط صورة اختياري (URL)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
-          <button type="submit" class="btn-accent px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">نشر المشاركة</button>
+      <div class="guest-only mb-8 p-6 rounded-3xl bg-[#120b08]/90 border border-orange-500/30 text-center space-y-3">
+        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold" data-i18n="postsLoginPrompt">سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة أو الرد على المشاركات</p>
+        <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold" data-i18n="loginOrSignup">
+          تسجيل الدخول أو إنشاء حساب
+        </button>
+      </div>
+
+      <form id="newPostForm" class="user-only mb-10 p-5 sm:p-6 rounded-3xl bg-[#120b08]/95 border border-orange-500/35 shadow-xl space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="postFormAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <p id="postFormAuthor" class="text-sm font-bold text-white truncate">مستخدم</p>
+                <span id="postFormBadge"></span>
+                <span id="postFormHandle" class="text-xs font-mono text-orange-300/90 shrink-0"></span>
+              </div>
+              <p class="text-[11px] text-[#c2a999]" data-i18n="postHint">شارك لحظتك أو رأيك مع الجميع</p>
+            </div>
+          </div>
+          <button id="postEditProfileBtn" type="button" class="text-[11px] font-bold text-orange-300 border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 rounded-lg hover:bg-orange-500/20 transition shrink-0" data-i18n="editProfileShort">
+            تعديل ملفي
+          </button>
+        </div>
+
+        <textarea id="postText" rows="3" maxlength="1000" placeholder="اكتب كلامك أو قصتك أو رأيك هنا..." class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-orange-500/25 text-sm sm:text-base text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400 resize-none"></textarea>
+
+        <div id="postImgPreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-orange-500/30 bg-black/60">
+          <img id="postImgPreview" src="" alt="معاينة الصورة" class="w-full max-h-80 object-contain" />
+          <button id="removePostImgBtn" type="button" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/80 text-red-400 hover:bg-red-600 hover:text-white font-black transition flex items-center justify-center" title="إزالة الصورة">
+            ×
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span data-i18n="attachPhoto">إرفاق صورة</span>
+            <input id="postImgInput" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <button id="publishPostBtn" type="submit" class="btn-accent px-7 py-2.5 rounded-xl text-sm font-extrabold">
+            نشر المشاركة
+          </button>
         </div>
       </form>
 
@@ -591,92 +656,6 @@
     </div>
   </footer>
 
-  <!-- درج إدارة الموقع (للمشرف) -->
-  <aside id="editDrawer" class="fixed top-0 bottom-0 start-0 w-full max-w-md z-50 bg-[#120b08]/98 border-e border-orange-500/30 shadow-2xl overflow-y-auto p-5 space-y-5">
-    <div class="flex items-center justify-between border-b border-orange-500/20 pb-3">
-      <h3 class="text-lg font-black text-white">إدارة الموقع</h3>
-      <button id="closeDrawerBtn" type="button" class="text-orange-200 hover:text-white text-lg">✕</button>
-    </div>
-    <div class="space-y-3">
-      <label class="block text-xs font-bold text-orange-200">عنوان الصفحة الرئيسي</label>
-      <input id="adminHeroTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-      <label class="block text-xs font-bold text-orange-200">الوصف الرئيسي</label>
-      <textarea id="adminHeroSub" rows="3" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white"></textarea>
-      <label class="block text-xs font-bold text-orange-200">اللون الرئيسي (Accent)</label>
-      <input id="adminAccent" type="color" value="#ff6b00" class="w-full h-10 rounded-xl bg-black/60 border border-orange-500/30 p-1" />
-      <button id="saveAdminSettingsBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl text-sm font-extrabold">حفظ الإعدادات</button>
-    </div>
-  </aside>
-
-  <!-- نافذة تسجيل الدخول / الحساب -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-[#140d0a] border border-orange-500/35 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">تسجيل الدخول / حساب</h3>
-        <button type="button" data-close-modal="authModal" class="text-orange-200 hover:text-white">✕</button>
-      </div>
-      <form id="authForm" class="space-y-3">
-        <input id="authName" type="text" required placeholder="الاسم الظاهر" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <input id="authHandle" type="text" placeholder="@handle" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <label class="flex items-center gap-2 text-xs text-orange-200">
-          <input id="authIsAdmin" type="checkbox" class="rounded border-orange-500" />
-          <span>تفعيل صلاحية مشرف (محلياً)</span>
-        </label>
-        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl text-sm font-extrabold">دخول</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة الملف الشخصي -->
-  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-[#140d0a] border border-orange-500/35 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">الملف الشخصي</h3>
-        <button type="button" data-close-modal="profileModal" class="text-orange-200 hover:text-white">✕</button>
-      </div>
-      <form id="profileForm" class="space-y-3">
-        <input id="profileNameInput" type="text" placeholder="الاسم" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <input id="profileHandleInput" type="text" placeholder="@handle" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <input id="profileAvatarInput" type="url" placeholder="رابط الصورة الرمزية" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl text-sm font-extrabold">حفظ الملف</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة الدعم -->
-  <div id="supportModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-[#140d0a] border border-orange-500/35 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">الدعم الفني</h3>
-        <button type="button" data-close-modal="supportModal" class="text-orange-200 hover:text-white">✕</button>
-      </div>
-      <form id="supportForm" class="space-y-3">
-        <textarea id="supportMsg" rows="4" required placeholder="اكتب رسالتك أو ملاحظتك..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white"></textarea>
-        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl text-sm font-extrabold">إرسال</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة إضافة عنصر للمكتبة -->
-  <div id="addItemModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-[#140d0a] border border-orange-500/35 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">إضافة عنصر إلى المكتبة</h3>
-        <button type="button" data-close-modal="addItemModal" class="text-orange-200 hover:text-white">✕</button>
-      </div>
-      <form id="addItemForm" class="space-y-3">
-        <input id="itemTitle" type="text" required placeholder="العنوان" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <select id="itemSection" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white">
-          <option value="games">ألعاب تفاعلية</option>
-          <option value="stories">قصص وملفات</option>
-        </select>
-        <textarea id="itemDesc" rows="2" placeholder="وصف مختصر" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white"></textarea>
-        <input id="itemUrl" type="url" placeholder="رابط التشغيل أو الفتح" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white" />
-        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl text-sm font-extrabold">إضافة</button>
-      </form>
-    </div>
-  </div>
-
   <!-- مشغّل T.V -->
   <div id="tv-modal" class="tv-modal">
     <div class="tv-modal-box">
@@ -690,170 +669,680 @@
     </div>
   </div>
 
+  <!-- Fullscreen Game Modal -->
+  <div id="gameModal" class="fixed inset-0 z-50 hidden bg-black/95 flex-col">
+    <div class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-orange-500/30 bg-[#090605]">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="modalBadge" class="text-[11px] font-black px-2.5 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40">جديد</span>
+        <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-white truncate">عنوان اللعبة</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="modalNewTab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="newTab">
+          فتح في تبويب جديد
+        </a>
+        <button id="closeModalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition" data-i18n="close">
+          إغلاق
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 relative bg-black">
+      <iframe id="gameFrame" title="مشغل اللعبة" class="w-full h-full border-0" allow="fullscreen; autoplay"></iframe>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="supportModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-orange-300" data-i18n="supportTitle">الدعم (طلب للمشرف)</h2>
+        <button id="closeSupportModalBtn" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="reqType">نوع الطلب</label>
+          <select id="supportReqType" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="display_name" data-i18n="reqDisplayName">طلب تغيير الاسم الظاهر</option>
+            <option value="username" data-i18n="reqUsername">طلب تغيير اسم المستخدم</option>
+            <option value="verify" data-i18n="reqVerify">طلب توثيق الحساب (العلامة البرتقالية)</option>
+          </select>
+        </div>
+        <div id="supportDisplayNameWrap">
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="newDisplayName">الاسم الظاهر الجديد المطلوب</label>
+          <input id="supportReqDisplayName" type="text" maxlength="40" placeholder="اكتب الاسم الجديد هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div id="supportHandleWrap" class="hidden">
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="newUsername">اسم المستخدم الجديد المطلوب</label>
+          <input id="supportReqHandle" type="text" dir="ltr" maxlength="20" placeholder="new_username" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="reqReason">سبب الطلب (اختياري)</label>
+          <textarea id="supportReqReason" rows="2" maxlength="300" placeholder="اكتب رسالتك للمشرف هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none focus:outline-none focus:border-orange-400"></textarea>
+        </div>
+      </div>
+      <button id="sendSupportBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm" data-i18n="sendReq">إرسال الطلب للمشرف</button>
+    </div>
+  </div>
+
+  <!-- Profile Edit Modal -->
+  <div id="profileModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-orange-300" data-i18n="editProfile">تعديل الملف الشخصي</h2>
+        <button id="closeProfileModalBtn" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+      </div>
+
+      <div class="flex flex-col items-center gap-3">
+        <img id="profileEditPreview" src="https://placehold.co/120x120/120b08/ff9e00?text=U" class="w-24 h-24 rounded-full object-cover border-2 border-orange-400 shadow-lg" alt="صورتك الشخصية" />
+        <label class="px-4 py-1.5 rounded-xl text-xs font-bold border border-orange-500/40 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 cursor-pointer transition">
+          <span data-i18n="pickPhoto">اختيار صورة من الجهاز</span>
+          <input id="profilePhotoFile" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="uniqueUsername">اسم المستخدم الفريد (غير مكرر)</label>
+          <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" placeholder="example_user" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
+          <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم كل 14 يوماً.</p>
+          <button id="profileSupportShortcutBtn" type="button" class="mt-1.5 text-[11px] font-bold text-orange-300 hover:underline" data-i18n="supportShortcut">
+            اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←
+          </button>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="displayNameLabel">الاسم الظاهر في الموقع</label>
+          <input id="profileEditName" type="text" maxlength="40" placeholder="اكتب اسمك هنا" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <p id="displayNameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.</p>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="avatarUrlLabel">أو رابط صورة شخصية (اختياري)</label>
+          <input id="profileEditPhotoUrl" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
+        </div>
+      </div>
+
+      <button id="saveProfileBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm" data-i18n="saveChanges">
+        حفظ التغييرات
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Edit Side Drawer (Admin Only) -->
+  <div id="drawerBackdrop" class="admin-only fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
+  <aside id="editDrawer" class="admin-only fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-[#120b08] border-r border-orange-500/30 shadow-2xl flex flex-col">
+    <div class="px-5 py-4 border-b border-orange-500/20 flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-orange-300" data-i18n="adminTitle">لوحة تحكم المشرف</h2>
+        <p class="text-xs text-[#c2a999]" data-i18n="adminSub">تُنشر التعديلات لجميع الزوار فور حفظها</p>
+      </div>
+      <button id="closeEditBtn" type="button" class="p-2 rounded-lg text-orange-200 hover:bg-orange-500/15 transition" aria-label="إغلاق">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-black/40 border border-orange-500/30">
+          <p class="text-xs text-[#c2a999]" data-i18n="totalVisits">إجمالي الدخول</p>
+          <p id="statTotal" class="text-2xl font-black text-orange-300">—</p>
+        </div>
+        <div class="p-3 rounded-xl bg-black/40 border border-orange-500/30">
+          <p class="text-xs text-[#c2a999]" data-i18n="todayVisits">دخول اليوم</p>
+          <p id="statToday" class="text-2xl font-black text-orange-300">—</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-orange-300" data-i18n="supportQueue">طلبات الدعم (الاسم، اسم المستخدم، التوثيق)</h3>
+          <span id="supportCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
+        </div>
+        <div id="supportRequestsList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+          <p class="text-[#c2a999] text-center py-2" data-i18n="noPendingReqs">لا توجد طلبات معلّقة</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-orange-300" data-i18n="usersLog">سجل من سجّل الدخول والتوثيق</h3>
+          <span id="usersCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
+        </div>
+        <div id="usersLogList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+          <p class="text-[#c2a999] text-center py-2" data-i18n="noLogins">لا توجد تسجيلات دخول بعد...</p>
+        </div>
+      </div>
+
+      <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition" data-i18n="adminLogout">تسجيل خروج المشرف</button>
+
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-white border-b border-orange-500/20 pb-1.5" data-i18n="identitySec">هوية الموقع وصورة لارا</h3>
+
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-black/40 border border-orange-500/20">
+          <img id="previewAvatar" src="1000043105.png" onerror="this.onerror=null;this.src='https://placehold.co/120x120/120b08/ff9e00?text=LARA';" class="w-14 h-14 rounded-full object-cover border-2 border-orange-400 shrink-0" alt="معاينة الصورة" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <label class="block text-[11px] text-orange-200 font-bold" data-i18n="uploadDevice">رفع صورة من الجهاز</label>
+            <input id="inAvatarFile" type="file" accept="image/*" class="block w-full text-[11px] text-[#c2a999] file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-500/20 file:text-orange-200 hover:file:bg-orange-500/30 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="avatarUrlField">أو رابط صورة لارا (URL / اسم الملف)</label>
+          <input id="inAvatarUrl" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" placeholder="1000043105.png" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="siteNameField">اسم الموقع</label>
+          <input id="inBrand" type="text" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="heroTitleField">العنوان الرئيسي</label>
+          <input id="inTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="heroSubField">الوصف الرئيسي</label>
+          <textarea id="inSubtitle" rows="2" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <label class="text-xs text-orange-200" data-i18n="accentColor">درجة اللون البرتقالي</label>
+          <div class="flex items-center gap-2">
+            <input id="inAccent" type="color" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0" />
+            <button type="button" data-color="#ff6b00" class="preset-color w-6 h-6 rounded-full bg-[#ff6b00] border border-white/40"></button>
+            <button type="button" data-color="#ff9e00" class="preset-color w-6 h-6 rounded-full bg-[#ff9e00] border border-white/40"></button>
+            <button type="button" data-color="#ff4500" class="preset-color w-6 h-6 rounded-full bg-[#ff4500] border border-white/40"></button>
+          </div>
+        </div>
+
+        <button id="saveSiteBtn" type="button" class="w-full py-2.5 rounded-xl font-bold text-sm btn-accent" data-i18n="saveSite">
+          حفظ إعدادات الموقع
+        </button>
+      </div>
+
+      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300" data-i18n="catsSec">إدارة الفئات / الأقسام</h3>
+        <div class="flex gap-2">
+          <input id="newCatInput" type="text" placeholder="فئة جديدة (مثال: قصص الغموض)" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
+          <button id="addCatBtn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0" data-i18n="addBtn">إضافة</button>
+        </div>
+        <div id="catsList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="gameFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <div class="flex items-center justify-between">
+          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة عنصر / لعبة جديدة</h3>
+          <button id="cancelGameEditBtn" type="button" class="hidden text-[11px] font-bold text-red-400 hover:text-red-300" data-i18n="cancelEdit">إلغاء التعديل</button>
+        </div>
+        <input id="gEditId" type="hidden" value="" />
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="itemTitleLabel">اسم العنصر / اللعبة</label>
+          <input id="gTitle" type="text" placeholder="مثال: سر المرآة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="itemCatLabel">الفئة / القسم</label>
+          <select id="gCategory" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="openModeLabel">طريقة الفتح للزائر</label>
+          <select id="gOpenMode" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="both" data-i18n="modeBoth">داخل الموقع + زر تبويب جديد (اختياري)</option>
+            <option value="modal" data-i18n="modeModal">داخل الموقع فقط (ملء الشاشة)</option>
+            <option value="newtab" data-i18n="modeNewTab">يفتح مباشرة في تبويب جديد فقط</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="tagLabel">الوسم / التصنيف الصغير</label>
+          <input id="gTag" type="text" placeholder="مثال: جديد / ثلاثية الأبعاد / قصة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="descLabel">وصف مختصر</label>
+          <textarea id="gDesc" rows="2" placeholder="وصف مختصر مشوّق..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="urlLabel">الرابط أو اسم ملف HTML</label>
+          <input id="gUrl" type="text" dir="ltr" placeholder="ElevatorTrap.html أو https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1" data-i18n="coverLabel">رابط صورة الغلاف (اختياري)</label>
+          <input id="gCover" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">
+          + إضافة العنصر
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-orange-500/20 bg-black/40 space-y-2">
+      <button id="resetAllBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-red-500/40 text-red-300 hover:bg-red-500/15 transition" data-i18n="resetDefaults">
+        استعادة الإعدادات الافتراضية
+      </button>
+    </div>
+  </aside>
+
+  <!-- Welcome Screen -->
+  <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" class="fixed inset-0 z-[55] flex overflow-y-auto bg-black/90 backdrop-blur-sm p-4">
+    <div class="m-auto w-full max-w-md rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 text-center">
+      <h2 id="welcomeTitle" class="font-display text-3xl text-white mb-2">أهلاً بك في لارا شو 👋</h2>
+      <p class="text-sm text-[#e2cfc2] mb-4" data-i18n="welcomeSub">سعداء بزيارتك! هذا ما ينتظرك:</p>
+      <ul class="space-y-2 text-right text-sm text-[#e8d5c8] mb-6">
+        <li data-i18n="w1">🎭 قصص تفاعلية، قراراتك فيها تغيّر النهاية</li>
+        <li data-i18n="w2">👻 ألعاب رعب وغموض، منها ثلاثية الأبعاد</li>
+        <li data-i18n="w3">💬 قسم المشاركات لنشر الصور والردود</li>
+        <li data-i18n="w4">▶️ اللعب مباشرة من المتصفح دون تحميل</li>
+      </ul>
+      <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold mb-2.5" data-i18n="continueGuest">استمرار كزائر</button>
+      <button id="welcomeLoginBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition" data-i18n="loginOrSignup">
+        تسجيل الدخول أو إنشاء حساب
+      </button>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+      <div class="text-center">
+        <h2 id="authTitle" class="text-xl font-black text-orange-300">تسجيل الدخول</h2>
+        <p id="authSubtitle" class="text-xs text-[#c2a999] mt-1" data-i18n="authSub">سجّل دخولك بحسابك أو عبر جوجل مباشرة</p>
+      </div>
+
+      <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm flex items-center justify-center gap-2.5 hover:bg-gray-100 transition shadow">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/>
+        </svg>
+        <span data-i18n="googleSignIn">المتابعة بحساب جوجل</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] text-[#c2a999]">
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+        <span data-i18n="orEmail">أو بالبريد الإلكتروني</span>
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed text-center" data-i18n="spamNote">
+        ملاحظة: رسائل تأكيد الحساب وإعادة تعيين كلمة السر قد تصل في مجلد الرسائل غير المرغوب فيها (Spam).
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div id="signupNameWrap" class="hidden space-y-2">
+          <input id="signupName" type="text" placeholder="الاسم الظاهر في الموقع" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <input id="signupUsername" type="text" dir="ltr" maxlength="20" placeholder="اسم المستخدم الفريد (مثال: ali_99)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <input id="loginEmail" type="email" dir="ltr" required autocomplete="username" placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+
+        <div class="flex justify-end">
+          <button id="forgotPassBtn" type="button" class="text-[11px] font-bold text-orange-300/90 hover:text-orange-200 hover:underline" data-i18n="forgotPass">
+            نسيت كلمة المرور؟
+          </button>
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">دخول</button>
+      </form>
+
+      <div class="flex items-center justify-between text-xs pt-1">
+        <button id="toggleAuthModeBtn" type="button" class="text-orange-300 font-bold hover:underline">إنشاء حساب جديد</button>
+        <button id="loginCancel" type="button" class="text-[#c2a999] hover:text-white" data-i18n="cancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] text-center px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
     تم الحفظ بنجاح
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      user: 'lara_user_v1',
-      items: 'lara_library_v1',
-      posts: 'lara_posts_v1',
-      settings: 'lara_settings_v1'
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
+      authDomain: 'lara-show.firebaseapp.com',
+      projectId: 'lara-show',
+      appId: '1:836765177428:web:99bf00b8d957788e9a3fc1'
+    };
+    const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
+    const USERNAME_LOCK_DAYS = 14;
+    const USERNAME_LOCK_MS = USERNAME_LOCK_DAYS * 24 * 60 * 60 * 1000;
+    const DISPLAY_NAME_LOCK_DAYS = 7;
+    const DISPLAY_NAME_LOCK_MS = DISPLAY_NAME_LOCK_DAYS * 24 * 60 * 60 * 1000;
+
+    const VERIFIED_BADGE_SVG = `<svg class="inline-block w-4 h-4 text-[#ff7a00] shrink-0 align-middle" viewBox="0 0 24 24" fill="currentColor" title="Verified"><path d="M12 2l2.4 2.2 3.2-.4 1 3.1 2.9 1.6-1 3.1 1 3.1-2.9 1.6-1 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-1-3.1-2.9-1.6 1-3.1-1-3.1 2.9-1.6 1-3.1 3.2.4L12 2zm-1.1 13.6l5.4-5.4-1.4-1.4-4 4-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`;
+
+    const DEFAULT_CATEGORIES = ['الألعاب التفاعلية', 'قصص الغموض', 'روابط وأعمال أخرى'];
+    const DEFAULT_CONFIG = {
+      brand: 'لارا شو',
+      heroTitle: 'لارا شو',
+      heroSubtitle: 'ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.',
+      accent: '#ff6b00',
+      avatar: '1000043105.png',
+      categories: [...DEFAULT_CATEGORIES],
+      games: [
+        {
+          id: 'old-apt',
+          title: 'الشقة القديمة',
+          category: 'الألعاب التفاعلية',
+          openMode: 'both',
+          tag: 'جديد',
+          desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.',
+          url: 'الشقة_القديمة__اعربي انجليزيللعبة.html',
+          cover: ''
+        },
+        {
+          id: 'elevator-trap',
+          title: 'فخ المصعد',
+          category: 'الألعاب التفاعلية',
+          openMode: 'both',
+          tag: 'ثلاثية الأبعاد',
+          desc: 'لعبة رعب ثلاثية الأبعاد في الطابق الثالث عشر.',
+          url: 'ElevatorTrap.html',
+          cover: ''
+        }
+      ]
     };
 
-    const defaultItems = [
-      { id: 'g1', section: 'games', title: 'صدى لارا', titleEn: 'Echoes of Lara', desc: 'مغامرة وسرد قصصي بين الحاضر والماضي في بلدة ساحلية.', descEn: 'Narrative mystery adventure across time.', url: '#lara-tv-section' },
-      { id: 's1', section: 'stories', title: 'المرآة التي لا تعكس الغرفة', titleEn: 'The Mirror That Shows No Room', desc: 'ملف صوتي وقصصي من الطابق الثالث عشر.', descEn: '13th-floor mystery archive.', url: '#posts' }
-    ];
+    const CATEGORY_TRANSLATIONS = {
+      'الألعاب التفاعلية': 'Interactive Games',
+      'قصص الغموض': 'Mystery Stories',
+      'روابط وأعمال أخرى': 'Links & Other Works'
+    };
 
     const tvShows = [
-      { channel: 'CH 01', title: 'الجزيرة — بث مباشر', titleEn: 'Al Jazeera — Live', desc: 'تغطية إخبارية متواصلة على مدار الساعة.', descEn: 'Continuous 24/7 news coverage.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #991b1b, #1c1917)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCfiwzLy-8yKzIbsmZTzxDgw', headlines: ['عاجل: فتح ملفات الطابق الثالث عشر في مكتبة لارا شو', 'تحديث: 20 قناة تلفزيونية جاهزة عند الضغط على مشاهدة', 'قريباً: فصل جديد من «المرآة التي لا تعكس الغرفة»'], headlinesEn: ['BREAKING: 13th-floor files opened in Lara Show Library', 'UPDATE: 20 TV channels ready under Watch', 'SOON: New chapter of «المرآة التي لا تعكس الغرفة»'] },
-      { channel: 'CH 02', title: 'العربية — بث مباشر', titleEn: 'Al Arabiya — Live', desc: 'أخبار العالم والمنطقة على مدار الساعة.', descEn: 'World and regional news 24/7.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #7f1d1d, #1f2937)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCahpxixMCwoANAftn6IxkTg' },
-      { channel: 'CH 03', title: 'سكاي نيوز عربية — مباشر', titleEn: 'Sky News Arabia — Live', desc: 'نشرات إخبارية وتحليلات سياسية واقتصادية.', descEn: 'Live news bulletins and analysis.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #881337, #0f172a)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCIJXOvggjKtCagMfxvcCzAA' },
-      { channel: 'CH 04', title: 'فرانس 24 العربية — مباشر', titleEn: 'France 24 Arabic — Live', desc: 'أخبار دولية وثقافية من باريس.', descEn: 'International and cultural news from Paris.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #1e3a8a, #111827)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCdTyaQ3iUJG_An_d796g4Bw' },
-      { channel: 'CH 05', title: 'DW عربية — بث مباشر', titleEn: 'DW Arabic — Live', desc: 'تغطية إخبارية وبرامج علمية ووثائقية.', descEn: 'News, science, and documentary programming.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #0c4a6e, #090605)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC30ditU5ji16o5NbUWKdFFQ' },
-      { channel: 'CH 06', title: 'Al Jazeera English — Live', titleEn: 'Al Jazeera English — Live', desc: 'تغطية إخبارية عالمية باللغة الإنجليزية.', descEn: 'Global news coverage in English.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #7c2d12, #18181b)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCNye-wNBqNL5ZzHSJj3l8Bg' },
-      { channel: 'CH 07', title: 'NBC News NOW — Live', titleEn: 'NBC News NOW — Live', desc: 'بث إخباري أمريكي مباشر.', descEn: 'Live American news stream.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #312e81, #0f172a)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCeY0bbntWzzVIaj2z3QigXg' },
-      { channel: 'CH 08', title: 'ABC News Live', titleEn: 'ABC News Live', desc: 'أخبار عاجلة وبرامج حوارية مباشرة.', descEn: 'Breaking news and live talk coverage.', category: 'live', tag: 'أخبار • مباشر', tagEn: 'News • LIVE', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #1f2937, #090605)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCBi2mrWuNuyYy4gbM6fU18Q' },
-      { channel: 'CH 09', title: 'NASA Live — الأرض من الفضاء', titleEn: 'NASA Live — Earth from Space', desc: 'مشاهد حية لكوكب الأرض من محطة الفضاء الدولية.', descEn: 'Live views of Earth from the ISS.', category: 'docs', tag: 'وثائقيات • فضاء', tagEn: 'Docs • Space', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #0f766e, #0f172a)', embedUrl: 'https://www.youtube.com/embed/P9C25Un7xaM' },
-      { channel: 'CH 10', title: 'الجزيرة الوثائقية — مختارات', titleEn: 'Al Jazeera Documentary', desc: 'أفلام وثائقية تاريخية وثقافية وإنسانية.', descEn: 'History, culture, and human documentaries.', category: 'docs', tag: 'وثائقيات', tagEn: 'Documentaries', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #115e59, #1c1917)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC0f_g5h5s9n2w6Y2g6Z8q9w' },
-      { channel: 'CH 11', title: 'DW Documentary — وثائقيات', titleEn: 'DW Documentary', desc: 'تحقيقات ووثائقيات عالمية عالية الجودة.', descEn: 'High-quality global documentaries.', category: 'docs', tag: 'وثائقيات', tagEn: 'Documentaries', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #1d4ed8, #0f172a)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCW39zufHfsuGgpLviKh297Q' },
-      { channel: 'CH 12', title: 'National Geographic — الطبيعة', titleEn: 'National Geographic', desc: 'مقاطع ووثائقيات الحياة البرية والعلم.', descEn: 'Wildlife, science, and exploration clips.', category: 'docs', tag: 'وثائقيات', tagEn: 'Documentaries', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #ca8a04, #1c1917)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCpVm7bg6pXKo1Pr6k5_mode' },
-      { channel: 'CH 13', title: 'BBC Earth — عجائب الكوكب', titleEn: 'BBC Earth', desc: 'رحلات بصرية داخل الغابات والمحيطات.', descEn: 'Visual journeys through forests and oceans.', category: 'docs', tag: 'وثائقيات', tagEn: 'Documentaries', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #166534, #0f172a)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCwmZiChSryoWQCZMIQezgTg' },
-      { channel: 'CH 14', title: 'Lo-Fi Girl — دراسة وهدوء 24/7', titleEn: 'Lo-Fi Girl — 24/7 Chill Radio', desc: 'موسيقى هادئة ومريحة للتصفح والعمل.', descEn: 'Relaxing beats for browsing and study.', category: 'music', tag: 'أجواء وموسيقى', tagEn: 'Ambience & Music', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #6d28d9, #1e1b4b)', embedUrl: 'https://www.youtube.com/embed/jfKfPfyJRdk' },
-      { channel: 'CH 15', title: 'Synthwave Radio — أجواء ليلية', titleEn: 'Synthwave Radio — Night Beats', desc: 'إيقاعات ليلية ريترو مناسبة للتركيز.', descEn: 'Retro night beats for focus and coding.', category: 'music', tag: 'أجواء وموسيقى', tagEn: 'Ambience & Music', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #be185d, #1e1b4b)', embedUrl: 'https://www.youtube.com/embed/4xDzrJKXOOY' },
-      { channel: 'CH 16', title: 'Jazz Radio — مقهى ليلي', titleEn: 'Jazz Radio — Night Café', desc: 'موسيقى جاز هادئة على مدار الساعة.', descEn: 'Smooth 24/7 jazz ambience.', category: 'music', tag: 'أجواء وموسيقى', tagEn: 'Ambience & Music', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #9a3412, #1c1917)', embedUrl: 'https://www.youtube.com/embed/Dx5qFachd3A' },
-      { channel: 'CH 17', title: 'أجواء مطر وليالي غامضة', titleEn: 'Rain & Dark Ambience', desc: 'أصوات مطر وهدوء مثالية لقراءة قصص الغموض.', descEn: 'Rain sounds ideal for reading mystery stories.', category: 'music', tag: 'أجواء وموسيقى', tagEn: 'Ambience & Music', duration: 'LIVE', isLive: true, bg: 'linear-gradient(135deg, #3f1d2e, #090605)', embedUrl: 'https://www.youtube.com/embed/mPZkdNFkNps' },
-      { channel: 'CH 18', title: 'إعلانات أفلام الرعب والتشويق', titleEn: 'Horror & Thriller Trailers', desc: 'مختارات من أحدث التريلرات السينمائية.', descEn: 'Curated picks of latest movie trailers.', category: 'movies', tag: 'سينما وترفيه', tagEn: 'Cinema & Trailers', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #4c1d95, #090605)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCi8e0iOVk1fEOogdfu4YgfA' },
-      { channel: 'CH 19', title: 'أفلام قصيرة مستقلة', titleEn: 'Independent Short Films', desc: 'أعمال سينمائية قصيرة ومميزة.', descEn: 'Featured short films from indie creators.', category: 'movies', tag: 'سينما وترفيه', tagEn: 'Cinema & Trailers', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #b45309, #1c1917)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCqvdQ0c6q5_5F2k8_1zX1wA' },
-      { channel: 'CH 20', title: 'أفلام كلاسيكية ومشاهد سينمائية', titleEn: 'Classic Cinema Channel', desc: 'رحلة في تاريخ السينما والمقاطع الخالدة.', descEn: 'A journey through classic cinema moments.', category: 'movies', tag: 'سينما وترفيه', tagEn: 'Cinema & Trailers', duration: 'HD', isLive: false, bg: 'linear-gradient(135deg, #334155, #090605)', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCx9bOY1gZ2d5L9k3k9w9q8g' }
+      {
+        channel: 'CH 07',
+        title: 'لارا نيوز — نشرة الغموض والأخبار المباشرة',
+        titleEn: 'Lara News — Live Mystery & Headlines',
+        desc: 'متابعة فورية لأحدث المقاطع، كواليس الطابق الثالث عشر، وتنبيهات الحلقات الجديدة.',
+        descEn: 'Live coverage of new clips, 13th-floor behind-the-scenes, and episode alerts.',
+        category: 'live',
+        tag: 'بث مباشر • أخبار',
+        tagEn: 'LIVE • News',
+        duration: 'LIVE',
+        isLive: true,
+        bg: 'linear-gradient(135deg, #991b1b, #1c1917)',
+        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC_YOUR_CHANNEL_ID',
+        headlines: [
+          'عاجل: فتح ملفات الطابق الثالث عشر في مكتبة لارا شو',
+          'تحديث: إضافة فلاتر البحث والمشاركات الفورية للزوار',
+          'قريباً: فصل جديد من «المرآة التي لا تعكس الغرفة»'
+        ],
+        headlinesEn: [
+          'BREAKING: 13th-floor files opened in Lara Show Library',
+          'UPDATE: Live search and community replies are now active',
+          'SOON: New chapter of «المرآة التي لا تعكس الغرفة»'
+        ]
+      },
+      {
+        channel: 'CH 01',
+        title: 'الأخبار العالمية - بث مباشر',
+        titleEn: 'World News - Live',
+        desc: 'تغطية إخبارية متواصلة على مدار الساعة.',
+        descEn: 'Continuous 24/7 news coverage.',
+        category: 'live',
+        tag: 'بث مباشر',
+        tagEn: 'LIVE',
+        duration: 'LIVE',
+        isLive: true,
+        bg: 'linear-gradient(135deg, #7f1d1d, #1f2937)',
+        embedUrl: 'https://www.youtube.com/embed/YOUR_NEWS_LIVE_ID'
+      },
+      {
+        channel: 'CH 02',
+        title: 'أحدث إعلانات أفلام الرعب والتشويق',
+        titleEn: 'Horror & Thriller Trailers',
+        desc: 'مجموعة مختارة من التريلرات الرسمية لأقوى أفلام الإثارة.',
+        descEn: 'Curated trailers from top suspense films.',
+        category: 'movies',
+        tag: 'أفلام وإعلانات',
+        tagEn: 'Movies & Trailers',
+        duration: '02:35',
+        isLive: false,
+        bg: 'linear-gradient(135deg, #312e81, #0f172a)',
+        embedUrl: 'https://www.youtube.com/embed/YOUR_MOVIE_TRAILER_ID'
+      },
+      {
+        channel: 'CH 03',
+        title: 'وثائقي: أسرار الفضاء والكون',
+        titleEn: 'Doc: Secrets of Space',
+        desc: 'رحلة بصرية هادئة تستعرض عجائب المجرات والكواكب.',
+        descEn: 'A calm visual journey through galaxies and planets.',
+        category: 'docs',
+        tag: 'وثائقيات',
+        tagEn: 'Documentaries',
+        duration: '14:20',
+        isLive: false,
+        bg: 'linear-gradient(135deg, #0f766e, #111827)',
+        embedUrl: 'https://www.youtube.com/embed/YOUR_DOC_VIDEO_ID'
+      },
+      {
+        channel: 'CH 04',
+        title: 'Lo-Fi Radio - أجواء هادئة 24/7',
+        titleEn: 'Lo-Fi Radio - 24/7 Chill',
+        desc: 'موسيقى خلفية مريحة للتصفح والدراسة والعمل.',
+        descEn: 'Relaxing background music for browsing and study.',
+        category: 'music',
+        tag: 'أجواء وموسيقى',
+        tagEn: 'Ambience & Music',
+        duration: 'LIVE',
+        isLive: true,
+        bg: 'linear-gradient(135deg, #6d28d9, #1e1b4b)',
+        embedUrl: 'https://www.youtube.com/embed/YOUR_MUSIC_LIVE_ID'
+      }
     ];
 
     const TV_LABELS = {
       ar: {
         badge: 'قنوات وأخبار مباشرة',
         ticker: 'أخبار',
-        chip: '● على الهواء الآن • 20 قناة متاحة',
-        watchBtn: 'مشاهدة',
-        hideBtn: 'إخفاء القنوات',
-        filters: { all: 'الكل (20)', live: 'أخبار وبث مباشر', docs: 'وثائقيات وفضاء', music: 'أجواء وموسيقى', movies: 'سينما وترفيه' }
+        chip: '● على الهواء الآن • قناة إخبارية رئيسية',
+        playHero: '▶ شاهد البث الآن',
+        browse: 'تصفح القنوات',
+        filters: { all: 'الكل', live: 'بث مباشر', movies: 'أفلام وإعلانات', docs: 'وثائقيات', music: 'أجواء وموسيقى' }
       },
       en: {
         badge: 'Live Channels & News',
         ticker: 'NEWS',
-        chip: '● ON AIR • 20 Channels',
-        watchBtn: 'Watch',
-        hideBtn: 'Hide Channels',
-        filters: { all: 'All (20)', live: 'News & Live', docs: 'Docs & Space', music: 'Ambience & Music', movies: 'Cinema & Fun' }
+        chip: '● ON AIR • Main News Channel',
+        playHero: '▶ Watch Live Now',
+        browse: 'Browse Channels',
+        filters: { all: 'All', live: 'Live', movies: 'Movies & Trailers', docs: 'Docs', music: 'Ambience & Music' }
       }
     };
 
-    const currentLang = () => (document.documentElement.lang === 'en' ? 'en' : 'ar');
-    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function translateCategory(cat) {
+      return document.documentElement.lang === 'en' ? (CATEGORY_TRANSLATIONS[cat] || cat) : cat;
+    }
 
+    function normalizeConfig(data) {
+      const c = Object.assign({
+        brand: DEFAULT_CONFIG.brand,
+        heroTitle: DEFAULT_CONFIG.heroTitle,
+        heroSubtitle: DEFAULT_CONFIG.heroSubtitle,
+        accent: DEFAULT_CONFIG.accent,
+        avatar: DEFAULT_CONFIG.avatar,
+        categories: [...DEFAULT_CATEGORIES],
+        games: DEFAULT_CONFIG.games.map(g => ({ ...g }))
+      }, data || {});
+      if (!Array.isArray(c.categories) || !c.categories.length) c.categories = [...DEFAULT_CATEGORIES];
+      if (!Array.isArray(c.games) || !c.games.length) {
+        c.games = DEFAULT_CONFIG.games.map(g => ({ ...g }));
+      } else {
+        c.games = c.games.map(g => ({ ...g, category: g.category || c.categories[0], openMode: g.openMode || 'both' }));
+      }
+      return c;
+    }
+
+    function normalizeHandle(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    }
+
+    function getRemainingDays(lastChangeMs, lockMs) {
+      if (!lastChangeMs) return 0;
+      const diff = (lastChangeMs + lockMs) - Date.now();
+      return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
+    }
+
+    function badgeHtml(flag) {
+      return flag ? VERIFIED_BADGE_SVG : '';
+    }
+
+    let config = normalizeConfig();
+    let cloud = null;
+    let currentUser = null;
+    let currentProfile = {
+      displayName: '',
+      username: '',
+      photoURL: '',
+      isVerified: false,
+      usernameInitialChangeUsed: false,
+      lastUsernameChangeMs: 0,
+      lastDisplayNameChangeMs: 0
+    };
+    let isAdmin = false;
+    let authMode = 'login';
+    let selectedPostImage = '';
+    let pendingProfilePhoto = '';
+    let searchQuery = '';
+    let latestPostsCache = [];
+    const openReplyBoxes = new Set();
+    const replyUnsubs = new Map();
+    let visitCountedInSession = false;
+    let initialAuthHandled = false;
+
+    async function saveConfig() {
+      if (!cloud || !isAdmin) return;
+      try {
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), config);
+      } catch (e) {
+        showToast(langText('saveFailed', 'تعذّر الحفظ، تحقق من الاتصال والصلاحيات'));
+      }
+    }
+
+    const I18N = {
+      en: {
+        btn: 'AR', search: 'Search', searchPh: 'Search games, stories, and posts...', clear: 'Clear',
+        posts: 'Posts', support: 'Support', auth: 'Sign In', logout: 'Logout', manage: 'Manage', manageShort: 'Manage',
+        add: '+ Add', explore: 'Explore Content', heroBadge: 'Interactive Mystery & Horror World',
+        heroTitleDefault: 'Lara Show',
+        heroSubtitleDefault: 'Step behind the scenes of mystery and interactive stories. Test your choices on sleepless nights and uncover what hides behind the 13th-floor elevator doors.',
+        heroManage: 'Site Settings & Login Log', library: 'Lara Show Library', librarySub: 'Browse sections and launch directly.',
+        itemsAvailable: (n) => `${n} items available`, postsTitle: 'Community Posts', postsSub: 'Share a photo, opinion, or story and reply to others.',
+        postsCount: (n) => `${n} posts`, postsLoginPrompt: 'Sign in with a verified account to publish posts or reply',
+        loginOrSignup: 'Sign In or Create Account', postHint: 'Share your moment or opinion with everyone', editProfileShort: 'Edit Profile',
+        postTextPh: 'Write your thoughts, story, or opinion here...', attachPhoto: 'Attach Photo', publish: 'Publish',
+        loadingPosts: 'Loading posts...', noPosts: 'No posts yet. Be the first to share!', noSearchPosts: 'No posts match your search.',
+        noSearchGames: 'No results match your search.', footer: (brand, year) => `${brand} — All rights reserved © ${year}`,
+        verifyTitle: 'Verify your email:', verifyBody: 'We sent you an activation link.', verifySpam: 'It may be in your Spam folder',
+        resendVerify: 'Resend Link', verifiedDone: 'I Verified It', welcomeTitle: 'Welcome to Lara Show 👋',
+        welcomeSub: 'Glad you are here! Here is what awaits:', w1: '🎭 Interactive stories where choices shape the ending',
+        w2: '👻 Horror & mystery games, including 3D', w3: '💬 Community posts for photos and replies', w4: '▶️ Play directly in your browser without downloads',
+        continueGuest: 'Continue as Guest', authTitleLogin: 'Sign In', authTitleSignup: 'Create Account',
+        authSub: 'Sign in with your account or Google', googleSignIn: 'Continue with Google', orEmail: 'or with email',
+        spamNote: 'Note: Verification and password-reset emails may arrive in Spam.', emailPh: 'Email address',
+        passPh: 'Password (at least 6 characters)', signupNamePh: 'Display name on site', signupUserPh: 'Unique username (e.g. ali_99)',
+        forgotPass: 'Forgot password?', authSubmitLogin: 'Sign In', authSubmitSignup: 'Create Account',
+        toggleToSignup: 'Create a new account', toggleToLogin: 'Already have an account? Sign in', cancel: 'Cancel',
+        playNow: 'Play Now', openNow: 'Open Now', newTab: 'New Tab', openNewTabFull: 'Open in New Tab', close: 'Close',
+        edit: 'Edit', delete: 'Delete', replies: 'Replies', noReplies: 'No replies yet.', replyPh: 'Write your reply...',
+        send: 'Send', replyLoginNote: 'Sign in to reply to this post.', adminBadge: 'Admin', userDefault: 'User',
+        supportTitle: 'Support (Request to Admin)', reqType: 'Request Type', reqDisplayName: 'Change display name',
+        reqUsername: 'Change username', reqVerify: 'Verify account (orange badge)', newDisplayName: 'Requested display name',
+        newDisplayNamePh: 'Enter new display name...', newUsername: 'Requested username', reqReason: 'Reason (optional)',
+        reqReasonPh: 'Write your message to the admin...', sendReq: 'Send Request to Admin', editProfile: 'Edit Profile',
+        pickPhoto: 'Choose Photo from Device', uniqueUsername: 'Unique username (not taken)',
+        usernameHintFree: 'You can change your username once now, then locked for 14 days.',
+        usernameHintLocked: (d) => `Username change locked. Available in ${d} day(s).`,
+        displayNameHint: 'Display name can be changed once every 7 days.',
+        displayNameHintLocked: (d) => `Display name locked. Available in ${d} day(s).`,
+        supportShortcut: 'Request name, username, or verification from admin ←', displayNameLabel: 'Display name on site',
+        displayNamePh: 'Enter your name...', avatarUrlLabel: 'Or profile photo URL (optional)', saveChanges: 'Save Changes',
+        adminTitle: 'Admin Control Panel', adminSub: 'Changes publish to all visitors immediately', totalVisits: 'Total Visits',
+        todayVisits: 'Today Visits', supportQueue: 'Support Requests (Name, Username, Verify)', noPendingReqs: 'No pending requests',
+        usersLog: 'Sign-in & Verification Log', noLogins: 'No sign-ins yet...', adminLogout: 'Admin Sign Out',
+        identitySec: 'Site Identity & Lara Avatar', uploadDevice: 'Upload from device', avatarUrlField: 'Or Lara avatar URL / file name',
+        siteNameField: 'Site Name', heroTitleField: 'Main Title', heroSubField: 'Main Description', accentColor: 'Orange Accent Shade',
+        saveSite: 'Save Site Settings', catsSec: 'Categories / Sections', newCatPh: 'New category (e.g. Mystery Stories)', addBtn: 'Add',
+        addItemTitle: '+ Add Item / Game', editItemTitle: (t) => `Edit: ${t}`, cancelEdit: 'Cancel Edit', itemTitleLabel: 'Item / Game Name',
+        itemTitlePh: 'e.g. Mirror Secret', itemCatLabel: 'Category / Section', openModeLabel: 'Visitor Open Mode',
+        modeBoth: 'In-site + optional New Tab button', modeModal: 'In-site only (fullscreen)', modeNewTab: 'Opens directly in New Tab',
+        tagLabel: 'Small Badge / Tag', tagPh: 'e.g. New / 3D / Story', descLabel: 'Short Description', descPh: 'Short engaging description...',
+        urlLabel: 'URL or HTML file name', coverLabel: 'Cover image URL (optional)', addItemBtn: '+ Add Item', saveItemBtn: 'Save Changes',
+        resetDefaults: 'Restore Default Settings', approve: 'Approve', reject: 'Reject', verifyBtn: 'Verify', unverifyBtn: 'Revoke',
+        reqVerifyLabel: 'Verify Request', reqNameLabel: 'Name Change', reqUserLabel: 'Username Change',
+        saveFailed: 'Could not save. Check connection and permissions.', savedOk: 'Saved successfully'
+      },
+      ar: {
+        btn: 'EN', search: 'بحث', searchPh: 'ابحث في الألعاب والقصص والمشاركات...', clear: 'مسح',
+        posts: 'المشاركات', support: 'الدعم', auth: 'دخول / حساب', logout: 'خروج', manage: 'إدارة الموقع', manageShort: 'إدارة',
+        add: '+ إضافة', explore: 'استكشف المحتوى', heroBadge: 'عالم الغموض والرعب التفاعلي',
+        heroTitleDefault: 'لارا شو',
+        heroSubtitleDefault: 'ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.',
+        heroManage: 'إعدادات الموقع وسجل الدخول', library: 'مكتبة لارا شو', librarySub: 'تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.',
+        itemsAvailable: (n) => `${n} عناصر متاحة`, postsTitle: 'المشاركات', postsSub: 'شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.',
+        postsCount: (n) => `${n} مشاركات`, postsLoginPrompt: 'سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة أو الرد على المشاركات',
+        loginOrSignup: 'تسجيل الدخول أو إنشاء حساب', postHint: 'شارك لحظتك أو رأيك مع الجميع', editProfileShort: 'تعديل ملفي',
+        postTextPh: 'اكتب كلامك أو قصتك أو رأيك هنا...', attachPhoto: 'إرفاق صورة', publish: 'نشر المشاركة',
+        loadingPosts: 'جاري تحميل المشاركات...', noPosts: 'لا توجد مشاركات بعد. كن أول من يشارك!', noSearchPosts: 'لا توجد مشاركات مطابقة للبحث.',
+        noSearchGames: 'لا توجد نتائج مطابقة للبحث.', footer: (brand, year) => `${brand} — جميع الحقوق محفوظة © ${year}`,
+        verifyTitle: 'يرجى التحقق من بريدك الإلكتروني:', verifyBody: 'أرسلنا لك رابط تفعيل الحساب.', verifySpam: 'قد تجد الرسالة في مجلد الرسائل غير المرغوب فيها (Spam)',
+        resendVerify: 'إعادة إرسال الرابط', verifiedDone: 'لقد فعّلته', welcomeTitle: 'أهلاً بك في لارا شو 👋',
+        welcomeSub: 'سعداء بزيارتك! هذا ما ينتظرك:', w1: '🎭 قصص تفاعلية، قراراتك فيها تغيّر النهاية',
+        w2: '👻 ألعاب رعب وغموض، منها ثلاثية الأبعاد', w3: '💬 قسم المشاركات لنشر الصور والردود', w4: '▶️ اللعب مباشرة من المتصفح دون تحميل',
+        continueGuest: 'استمرار كزائر', authTitleLogin: 'تسجيل الدخول', authTitleSignup: 'إنشاء حساب جديد',
+        authSub: 'سجّل دخولك بحسابك أو عبر جوجل مباشرة', googleSignIn: 'المتابعة بحساب جوجل', orEmail: 'أو بالبريد الإلكتروني',
+        spamNote: 'ملاحظة: رسائل تأكيد الحساب وإعادة تعيين كلمة السر قد تصل في مجلد الرسائل غير المرغوب فيها (Spam).', emailPh: 'البريد الإلكتروني',
+        passPh: 'كلمة المرور (6 أحرف على الأقل)', signupNamePh: 'الاسم الظاهر في الموقع', signupUserPh: 'اسم المستخدم الفريد (مثال: ali_99)',
+        forgotPass: 'نسيت كلمة المرور؟', authSubmitLogin: 'دخول', authSubmitSignup: 'إنشاء الحساب',
+        toggleToSignup: 'إنشاء حساب جديد', toggleToLogin: 'لديك حساب بالفعل؟ سجّل الدخول', cancel: 'إلغاء',
+        playNow: 'العب الآن', openNow: 'فتح الآن', newTab: 'تبويب جديد', openNewTabFull: 'فتح في تبويب جديد', close: 'إغلاق',
+        edit: 'تعديل', delete: 'حذف', replies: 'ردود', noReplies: 'لا توجد ردود بعد.', replyPh: 'اكتب ردك هنا...',
+        send: 'إرسال', replyLoginNote: 'سجّل دخولك للرد على هذه المشاركة.', adminBadge: 'مشرف', userDefault: 'مستخدم',
+        supportTitle: 'الدعم (طلب للمشرف)', reqType: 'نوع الطلب', reqDisplayName: 'طلب تغيير الاسم الظاهر',
+        reqUsername: 'طلب تغيير اسم المستخدم', reqVerify: 'طلب توثيق الحساب (العلامة البرتقالية)', newDisplayName: 'الاسم الظاهر الجديد المطلوب',
+        newDisplayNamePh: 'اكتب الاسم الجديد هنا...', newUsername: 'اسم المستخدم الجديد المطلوب', reqReason: 'سبب الطلب (اختياري)',
+        reqReasonPh: 'اكتب رسالتك للمشرف هنا...', sendReq: 'إرسال الطلب للمشرف', editProfile: 'تعديل الملف الشخصي',
+        pickPhoto: 'اختيار صورة من الجهاز', uniqueUsername: 'اسم المستخدم الفريد (غير مكرر)',
+        usernameHintFree: 'متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم يُقفل لمدة 14 يوماً.',
+        usernameHintLocked: (d) => `تم قفل تغيير اسم المستخدم. يمكنك تغييره بعد ${d} يوم.`,
+        displayNameHint: 'يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.',
+        displayNameHintLocked: (d) => `تم قفل تغيير الاسم الظاهر. يمكنك تغييره بعد ${d} يوم.`,
+        supportShortcut: 'اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←', displayNameLabel: 'الاسم الظاهر في الموقع',
+        displayNamePh: 'اكتب اسمك هنا', avatarUrlLabel: 'أو رابط صورة شخصية (اختياري)', saveChanges: 'حفظ التغييرات',
+        adminTitle: 'لوحة تحكم المشرف', adminSub: 'تُنشر التعديلات لجميع الزوار فور حفظها', totalVisits: 'إجمالي الدخول',
+        todayVisits: 'دخول اليوم', supportQueue: 'طلبات الدعم (الاسم، اسم المستخدم، التوثيق)', noPendingReqs: 'لا توجد طلبات معلّقة',
+        usersLog: 'سجل من سجّل الدخول والتوثيق', noLogins: 'لا توجد تسجيلات دخول بعد...', adminLogout: 'تسجيل خروج المشرف',
+        identitySec: 'هوية الموقع وصورة لارا', uploadDevice: 'رفع صورة من الجهاز', avatarUrlField: 'أو رابط صورة لارا (URL / اسم الملف)',
+        siteNameField: 'اسم الموقع', heroTitleField: 'العنوان الرئيسي', heroSubField: 'الوصف الرئيسي', accentColor: 'درجة اللون البرتقالي',
+        saveSite: 'حفظ إعدادات الموقع', catsSec: 'إدارة الفئات / الأقسام', newCatPh: 'فئة جديدة (مثال: قصص الغموض)', addBtn: 'إضافة',
+        addItemTitle: '+ إضافة عنصر / لعبة جديدة', editItemTitle: (t) => `تعديل: ${t}`, cancelEdit: 'إلغاء التعديل', itemTitleLabel: 'اسم العنصر / اللعبة',
+        itemTitlePh: 'مثال: سر المرآة', itemCatLabel: 'الفئة / القسم', openModeLabel: 'طريقة الفتح للزائر',
+        modeBoth: 'داخل الموقع + زر تبويب جديد (اختياري)', modeModal: 'داخل الموقع فقط (ملء الشاشة)', modeNewTab: 'يفتح مباشرة في تبويب جديد فقط',
+        tagLabel: 'الوسم / التصنيف الصغير', tagPh: 'مثال: جديد / ثلاثية الأبعاد / قصة', descLabel: 'وصف مختصر', descPh: 'وصف مختصر مشوّق...',
+        urlLabel: 'الرابط أو اسم ملف HTML', coverLabel: 'رابط صورة الغلاف (اختياري)', addItemBtn: '+ إضافة العنصر', saveItemBtn: 'حفظ التعديلات',
+        resetDefaults: 'استعادة الإعدادات الافتراضية', approve: 'موافقة', reject: 'رفض', verifyBtn: 'توثيق', unverifyBtn: 'إلغاء',
+        reqVerifyLabel: 'طلب توثيق', reqNameLabel: 'تغيير الاسم', reqUserLabel: 'تغيير اسم المستخدم',
+        saveFailed: 'تعذّر الحفظ، تحقق من الاتصال والصلاحيات', savedOk: 'تم الحفظ بنجاح'
+      }
+    };
+
+    function currentLang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
+    function langText(key, fallback = '') { const val = I18N[currentLang()]?.[key]; return typeof val === 'string' ? val : fallback; }
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
-    }
-
-    function readJson(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-    }
-    function writeJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
-    }
-
-    function syncUserUi() {
-      const user = readJson(STORAGE_KEYS.user, null);
-      document.body.classList.toggle('is-logged-in', Boolean(user));
-      document.body.classList.toggle('is-admin', Boolean(user && user.isAdmin));
-      writeJson('lara_auth_hint', user ? { loggedIn: true, isAdmin: Boolean(user.isAdmin) } : null);
-      if (user) {
-        document.getElementById('userChipName').textContent = user.name || 'مستخدم';
-        document.getElementById('userChipHandle').textContent = user.handle ? (user.handle.startsWith('@') ? user.handle : '@' + user.handle) : '';
-        if (user.avatar) document.getElementById('userChipAvatar').src = user.avatar;
-      }
-    }
-
-    function renderLibrary(query = '') {
-      const q = query.trim().toLowerCase();
-      const items = readJson(STORAGE_KEYS.items, defaultItems).filter(it =>
-        !q || (it.title || '').toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q)
-      );
-      const isEn = currentLang() === 'en';
-      document.getElementById('gamesCount').textContent = isEn ? `${items.length} items` : `${items.length} عناصر متاحة`;
-      const grid = document.getElementById('gamesGrid');
-      const sections = [
-        { key: 'games', label: isEn ? 'Interactive Games' : 'ألعاب تفاعلية' },
-        { key: 'stories', label: isEn ? 'Stories & Files' : 'قصص وملفات' }
-      ];
-      grid.innerHTML = sections.map(sec => {
-        const list = items.filter(i => i.section === sec.key);
-        if (!list.length) return '';
-        return `
-          <div>
-            <h3 class="text-lg font-black text-orange-200 mb-4">${sec.label}</h3>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${list.map(it => `
-                <article class="game-card p-5">
-                  <div class="card-sheen"></div>
-                  <h4 class="text-lg font-black text-white">${escapeHtml(isEn ? (it.titleEn || it.title) : it.title)}</h4>
-                  <p class="text-sm text-[#c2a999] mt-2">${escapeHtml(isEn ? (it.descEn || it.desc) : it.desc)}</p>
-                  <a href="${escapeHtml(it.url || '#home')}" class="inline-block mt-4 text-xs font-extrabold text-orange-300 hover:underline">${isEn ? 'Open →' : 'فتح ←'}</a>
-                </article>
-              `).join('')}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renderPosts(query = '') {
-      const q = query.trim().toLowerCase();
-      const posts = readJson(STORAGE_KEYS.posts, []).filter(p => !q || (p.text || '').toLowerCase().includes(q));
-      const isEn = currentLang() === 'en';
-      document.getElementById('postsCount').textContent = isEn ? `${posts.length} posts` : `${posts.length} مشاركات`;
-      const list = document.getElementById('postsList');
-      if (!posts.length) {
-        list.innerHTML = `<p class="text-center text-sm text-[#c2a999] py-8">${isEn ? 'No posts yet.' : 'لا توجد مشاركات بعد.'}</p>`;
-        return;
-      }
-      list.innerHTML = posts.map(p => `
-        <article class="post-card p-5 space-y-3">
-          <div class="flex items-center justify-between text-xs text-orange-300">
-            <span class="font-bold">${escapeHtml(p.author || 'مستخدم')}</span>
-            <span>${escapeHtml(p.date || '')}</span>
-          </div>
-          <p class="text-sm text-white leading-relaxed">${escapeHtml(p.text)}</p>
-          ${p.image ? `<img src="${escapeHtml(p.image)}" alt="" class="rounded-xl max-h-72 object-cover border border-orange-500/20" />` : ''}
-        </article>
-      `).join('');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
     }
 
     function renderTvNewsTicker() {
       const lang = currentLang();
       const isEn = lang === 'en';
       const lbl = TV_LABELS[lang];
-      const lead = tvShows[0];
-      const panelVisible = document.getElementById('tv-channels-panel').style.display !== 'none';
+      const lead = tvShows.find(s => Array.isArray(s.headlines) && s.headlines.length) || tvShows[0];
 
       document.getElementById('tv-badge-text').textContent = lbl.badge;
       document.getElementById('tv-ticker-label').textContent = lbl.ticker;
       document.getElementById('tv-hero-chip').textContent = lbl.chip;
-      document.getElementById('tv-show-channels-btn').textContent = panelVisible ? lbl.hideBtn : lbl.watchBtn;
-      document.getElementById('tv-hero-watch-btn').textContent = panelVisible ? lbl.hideBtn : lbl.watchBtn;
+      document.getElementById('tv-hero-play').textContent = lbl.playHero;
+      document.getElementById('tv-hero-browse').textContent = lbl.browse;
 
       document.querySelectorAll('.tv-filter').forEach(btn => {
         const key = btn.dataset.filter;
@@ -862,8 +1351,12 @@
 
       const list = isEn ? (lead.headlinesEn || lead.headlines || []) : (lead.headlines || []);
       document.getElementById('tv-ticker-items').innerHTML = list.map(h => `<span>• ${escapeHtml(h)}</span>`).join('');
-      document.getElementById('hero-title').textContent = isEn ? (lead.titleEn || lead.title) : lead.title;
-      document.getElementById('hero-desc').textContent = isEn ? (lead.descEn || lead.desc) : lead.desc;
+
+      const heroTitle = isEn ? (lead.titleEn || lead.title) : lead.title;
+      const heroDesc = isEn ? (lead.descEn || lead.desc) : lead.desc;
+      document.getElementById('hero-title').textContent = heroTitle;
+      document.getElementById('hero-desc').textContent = heroDesc;
+      document.getElementById('tv-hero-play').onclick = () => openTvPlayer(lead.embedUrl, heroTitle);
     }
 
     function renderTvGrid(filter = 'all') {
@@ -875,6 +1368,7 @@
         const title = isEn ? (show.titleEn || show.title) : show.title;
         const desc = isEn ? (show.descEn || show.desc) : show.desc;
         const tag = isEn ? (show.tagEn || show.tag) : show.tag;
+
         const card = document.createElement('div');
         card.className = 'tv-card';
         card.innerHTML = `
@@ -893,18 +1387,6 @@
       });
     }
 
-    function toggleTvChannelsPanel() {
-      const panel = document.getElementById('tv-channels-panel');
-      const willShow = panel.style.display === 'none';
-      panel.style.display = willShow ? 'block' : 'none';
-      renderTvNewsTicker();
-      if (willShow) {
-        renderTvGrid('all');
-        document.querySelectorAll('.tv-filter').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
     function openTvPlayer(url, title) {
       document.getElementById('tv-modal-title').textContent = title;
       document.getElementById('tv-iframe').src = url + (url.includes('?') ? '&' : '?') + 'autoplay=1';
@@ -914,12 +1396,9 @@
       document.getElementById('tv-modal').classList.remove('open');
       document.getElementById('tv-iframe').src = '';
     }
-
-    // أحداث الأزرار والنوافذ
-    document.getElementById('tv-show-channels-btn').addEventListener('click', toggleTvChannelsPanel);
-    document.getElementById('tv-hero-watch-btn').addEventListener('click', toggleTvChannelsPanel);
     document.getElementById('tv-close-btn').addEventListener('click', closeTvPlayer);
     document.getElementById('tv-modal').addEventListener('click', (e) => { if (e.target.id === 'tv-modal') closeTvPlayer(); });
+    document.getElementById('tv-hero-browse').addEventListener('click', () => document.getElementById('tv-grid').scrollIntoView({ behavior: 'smooth' }));
     document.querySelectorAll('.tv-filter').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tv-filter').forEach(b => b.classList.remove('active'));
@@ -928,153 +1407,1039 @@
       });
     });
 
-    document.getElementById('searchToggleBtn').addEventListener('click', () => {
-      const bar = document.getElementById('siteSearchBar');
-      bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden')) document.getElementById('siteSearchInput').focus();
-    });
-    document.getElementById('siteSearchInput').addEventListener('input', (e) => {
-      renderLibrary(e.target.value);
-      renderPosts(e.target.value);
-    });
-    document.getElementById('clearSearchBtn').addEventListener('click', () => {
-      document.getElementById('siteSearchInput').value = '';
-      renderLibrary('');
-      renderPosts('');
-    });
+    function applyLang(lang) {
+      const l = lang === 'en' ? 'en' : 'ar';
+      const t = I18N[l];
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      try { localStorage.setItem('lara_lang', l); } catch (e) {}
 
-    document.getElementById('langToggleBtn').addEventListener('click', () => {
-      const next = currentLang() === 'ar' ? 'en' : 'ar';
-      document.documentElement.lang = next;
-      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('langToggleBtn').textContent = next === 'ar' ? 'EN' : 'AR';
-      renderTvNewsTicker();
-      if (document.getElementById('tv-channels-panel').style.display !== 'none') {
-        renderTvGrid(document.querySelector('.tv-filter.active')?.dataset.filter || 'all');
+      const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+      const setPh = (sel, val) => { const el = document.querySelector(sel); if (el) el.placeholder = val; };
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (typeof t[k] === 'string') el.textContent = t[k];
+      });
+
+      setTxt('#langToggleBtn', t.btn);
+      setTxt('#searchToggleBtn span', t.search);
+      setTxt('#clearSearchBtn', t.clear);
+      setPh('#siteSearchInput', t.searchPh);
+      setTxt('header a[href="#posts"]', t.posts);
+      setTxt('#openSupportBtn', t.support);
+      setTxt('#openAuthBtn span', t.auth);
+      setTxt('#navLogoutBtn', t.logout);
+      setTxt('#userAdminBadge', t.adminBadge);
+      setTxt('#toggleManageBtn .hidden.sm\\:inline', t.manage);
+      setTxt('#quickAddBtn span', t.add);
+      setTxt('a[href="#games"] span', t.explore);
+      setTxt('#games h2 span:last-child', t.library);
+      setTxt('#games > div > div > p', t.librarySub);
+      setTxt('#posts h2 span:last-child', t.postsTitle);
+      setTxt('#posts > div > div > p', t.postsSub);
+      setTxt('#publishPostBtn', t.publish);
+      setPh('#postText', t.postTextPh);
+      setPh('#supportReqDisplayName', t.newDisplayNamePh);
+      setPh('#supportReqReason', t.reqReasonPh);
+      setPh('#profileEditName', t.displayNamePh);
+      setPh('#newCatInput', t.newCatPh);
+      setPh('#gTitle', t.itemTitlePh);
+      setPh('#gTag', t.tagPh);
+      setPh('#gDesc', t.descPh);
+      setPh('#loginEmail', t.emailPh);
+      setPh('#loginPass', t.passPh);
+      setPh('#signupName', t.signupNamePh);
+      setPh('#signupUsername', t.signupUserPh);
+
+      setAuthMode(authMode);
+      if (!document.getElementById('gEditId').value) {
+        setTxt('#gameFormTitle', t.addItemTitle);
+        setTxt('#saveGameBtn', t.addItemBtn);
       }
-      renderLibrary(document.getElementById('siteSearchInput').value);
-      renderPosts(document.getElementById('siteSearchInput').value);
-    });
 
-    document.getElementById('openAuthBtn').addEventListener('click', () => openModal('authModal'));
-    document.getElementById('openProfileBtn').addEventListener('click', () => {
-      const u = readJson(STORAGE_KEYS.user, {});
-      document.getElementById('profileNameInput').value = u.name || '';
-      document.getElementById('profileHandleInput').value = u.handle || '';
-      document.getElementById('profileAvatarInput').value = u.avatar || '';
-      openModal('profileModal');
-    });
-    document.getElementById('openSupportBtn').addEventListener('click', () => openModal('supportModal'));
-    document.getElementById('quickAddBtn').addEventListener('click', () => openModal('addItemModal'));
-    document.getElementById('toggleManageBtn').addEventListener('click', () => {
-      const s = readJson(STORAGE_KEYS.settings, {});
-      document.getElementById('adminHeroTitle').value = document.getElementById('heroTitle').textContent.trim();
-      document.getElementById('adminHeroSub').value = document.getElementById('heroSubtitle').textContent.trim();
-      if (s.accent) document.getElementById('adminAccent').value = s.accent;
-      document.getElementById('editDrawer').classList.add('open');
-    });
-    document.getElementById('closeDrawerBtn').addEventListener('click', () => document.getElementById('editDrawer').classList.remove('open'));
-    document.getElementById('navLogoutBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEYS.user);
-      syncUserUi();
-      showToast('تم تسجيل الخروج');
-    });
-
-    document.querySelectorAll('[data-close-modal]').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-    });
-
-    document.getElementById('authForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      writeJson(STORAGE_KEYS.user, {
-        name: document.getElementById('authName').value.trim(),
-        handle: document.getElementById('authHandle').value.trim(),
-        isAdmin: document.getElementById('authIsAdmin').checked
-      });
-      syncUserUi();
-      closeModal('authModal');
-      showToast('تم تسجيل الدخول');
-    });
-
-    document.getElementById('profileForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const prev = readJson(STORAGE_KEYS.user, {});
-      writeJson(STORAGE_KEYS.user, {
-        ...prev,
-        name: document.getElementById('profileNameInput').value.trim() || prev.name,
-        handle: document.getElementById('profileHandleInput').value.trim(),
-        avatar: document.getElementById('profileAvatarInput').value.trim()
-      });
-      syncUserUi();
-      closeModal('profileModal');
-      showToast('تم حفظ الملف الشخصي');
-    });
-
-    document.getElementById('supportForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      document.getElementById('supportMsg').value = '';
-      closeModal('supportModal');
-      showToast('تم إرسال رسالتك إلى الدعم');
-    });
-
-    document.getElementById('addItemForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const items = readJson(STORAGE_KEYS.items, defaultItems);
-      items.unshift({
-        id: 'i_' + Date.now(),
-        title: document.getElementById('itemTitle').value.trim(),
-        section: document.getElementById('itemSection').value,
-        desc: document.getElementById('itemDesc').value.trim(),
-        url: document.getElementById('itemUrl').value.trim() || '#home'
-      });
-      writeJson(STORAGE_KEYS.items, items);
-      renderLibrary(document.getElementById('siteSearchInput').value);
-      closeModal('addItemModal');
-      showToast('تمت الإضافة');
-    });
-
-    document.getElementById('saveAdminSettingsBtn').addEventListener('click', () => {
-      const title = document.getElementById('adminHeroTitle').value.trim();
-      const sub = document.getElementById('adminHeroSub').value.trim();
-      const accent = document.getElementById('adminAccent').value;
-      if (title) document.getElementById('heroTitle').textContent = title;
-      if (sub) document.getElementById('heroSubtitle').textContent = sub;
-      document.documentElement.style.setProperty('--accent', accent);
-      writeJson(STORAGE_KEYS.settings, { title, sub, accent });
-      document.getElementById('editDrawer').classList.remove('open');
-      showToast('تم حفظ الإعدادات');
-    });
-
-    document.getElementById('postForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = document.getElementById('postText').value.trim();
-      if (!text) return;
-      const user = readJson(STORAGE_KEYS.user, { name: 'مستخدم' });
-      const posts = readJson(STORAGE_KEYS.posts, []);
-      posts.unshift({
-        author: user.name || 'مستخدم',
-        text,
-        image: document.getElementById('postImageUrl').value.trim(),
-        date: new Date().toLocaleDateString('ar-IQ')
-      });
-      writeJson(STORAGE_KEYS.posts, posts);
-      document.getElementById('postText').value = '';
-      document.getElementById('postImageUrl').value = '';
-      renderPosts(document.getElementById('siteSearchInput').value);
-      showToast('تم نشر المشاركة');
-    });
-
-    // تهيئة أولية
-    const savedSettings = readJson(STORAGE_KEYS.settings, null);
-    if (savedSettings) {
-      if (savedSettings.title) document.getElementById('heroTitle').textContent = savedSettings.title;
-      if (savedSettings.sub) document.getElementById('heroSubtitle').textContent = savedSettings.sub;
-      if (savedSettings.accent) document.documentElement.style.setProperty('--accent', savedSettings.accent);
+      renderSite();
+      renderPostsList(latestPostsCache);
+      applyUserUI();
+      renderTvNewsTicker();
+      renderTvGrid(document.querySelector('.tv-filter.active')?.dataset.filter || 'all');
     }
-    syncUserUi();
-    renderLibrary();
-    renderPosts();
-    renderTvNewsTicker();
+
+    document.getElementById('langToggleBtn')?.addEventListener('click', () => applyLang(document.documentElement.lang === 'en' ? 'ar' : 'en'));
+
+    const siteSearchBar = document.getElementById('siteSearchBar');
+    const siteSearchInput = document.getElementById('siteSearchInput');
+    document.getElementById('searchToggleBtn')?.addEventListener('click', () => {
+      const isHidden = siteSearchBar.classList.toggle('hidden');
+      if (!isHidden) siteSearchInput?.focus();
+    });
+    siteSearchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target.value || '').trim().toLowerCase();
+      renderSite();
+      renderPostsList(latestPostsCache);
+    });
+    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+      searchQuery = '';
+      if (siteSearchInput) siteSearchInput.value = '';
+      renderSite();
+      renderPostsList(latestPostsCache);
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function applyUserUI() {
+      if (!currentUser) return;
+      const t = I18N[currentLang()];
+      const name = currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : t.userDefault);
+      const handleText = currentProfile.username ? `@${currentProfile.username}` : '';
+      const pic = currentProfile.photoURL || currentUser.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
+      const showVerified = isAdmin || !!currentProfile.isVerified;
+      document.getElementById('userChipName').textContent = name;
+      document.getElementById('userChipBadge').innerHTML = badgeHtml(showVerified);
+      document.getElementById('userChipHandle').textContent = handleText;
+      document.getElementById('userChipAvatar').src = pic;
+      document.getElementById('postFormAuthor').textContent = name;
+      document.getElementById('postFormBadge').innerHTML = badgeHtml(showVerified);
+      document.getElementById('postFormHandle').textContent = handleText;
+      document.getElementById('postFormAvatar').src = pic;
+    }
+
+    function renderCategoryControls() {
+      const select = document.getElementById('gCategory');
+      const list = document.getElementById('catsList');
+      if (!select || !list) return;
+      const prevVal = select.value;
+      select.innerHTML = '';
+      config.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat; opt.textContent = translateCategory(cat);
+        select.appendChild(opt);
+      });
+      if (config.categories.includes(prevVal)) select.value = prevVal;
+
+      list.innerHTML = '';
+      config.categories.forEach((cat, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 border border-orange-500/35 text-orange-200';
+        chip.innerHTML = `<span>${escapeHtml(translateCategory(cat))}</span><button type="button" data-del-cat="${i}" class="text-red-400 hover:text-red-300 font-black">×</button>`;
+        chip.querySelector('[data-del-cat]').addEventListener('click', () => {
+          if (config.categories.length <= 1) return showToast(currentLang() === 'en' ? 'At least one category is required' : 'يجب إبقاء فئة واحدة على الأقل');
+          config.categories.splice(i, 1); saveConfig(); renderSite(); showToast(langText('savedOk'));
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    function renderSite() {
+      const t = I18N[currentLang()];
+      const isEn = currentLang() === 'en';
+      document.documentElement.style.setProperty('--accent', config.accent);
+      document.title = `${isEn ? t.heroTitleDefault : config.brand} | Lara Show`;
+      document.getElementById('navBrand').textContent = isEn ? t.heroTitleDefault : config.brand;
+      document.getElementById('heroSubtitle').textContent = isEn ? t.heroSubtitleDefault : config.heroSubtitle;
+      document.getElementById('footerText').textContent = t.footer(isEn ? t.heroTitleDefault : config.brand, new Date().getFullYear());
+
+      const filteredGames = config.games
+        .map((game, idx) => ({ game, idx }))
+        .filter(({ game }) => {
+          if (!searchQuery) return true;
+          const hay = `${game.title || ''} ${game.desc || ''} ${game.tag || ''} ${game.category || ''} ${translateCategory(game.category || '')}`.toLowerCase();
+          return hay.includes(searchQuery);
+        });
+
+      document.getElementById('gamesCount').textContent = t.itemsAvailable(filteredGames.length);
+
+      ['navAvatar', 'heroAvatar', 'previewAvatar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = config.avatar || '1000043105.png';
+      });
+
+      renderCategoryControls();
+      const container = document.getElementById('gamesGrid');
+      container.innerHTML = '';
+
+      if (!filteredGames.length) {
+        container.innerHTML = `<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">${escapeHtml(t.noSearchGames)}</p>`;
+        return;
+      }
+
+      const grouped = {};
+      filteredGames.forEach(({ game, idx }) => {
+        const cat = game.category || config.categories[0] || 'الألعاب التفاعلية';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push({ game, idx });
+      });
+
+      Object.entries(grouped).forEach(([catName, items]) => {
+        const section = document.createElement('div');
+        section.className = 'space-y-5';
+        section.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-xl sm:text-2xl font-black text-white flex items-center gap-3">
+              <span class="w-1.5 h-7 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
+              <span>${escapeHtml(translateCategory(catName))}</span>
+            </h3>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30">${items.length}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8" data-cat-grid></div>`;
+        const grid = section.querySelector('[data-cat-grid]');
+
+        items.forEach(({ game, idx }, localIdx) => {
+          const card = document.createElement('article');
+          card.className = 'game-card flex flex-col justify-between';
+          const coverHtml = game.cover
+            ? `<div class="h-44 w-full overflow-hidden border-b border-orange-500/20"><img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)}" onerror="this.onerror=null;this.parentElement.style.display='none';" class="w-full h-full object-cover transition duration-500 hover:scale-105" /></div>` : '';
+
+          let actionsHtml = '';
+          if (game.openMode === 'newtab') {
+            actionsHtml = `<a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2"><span>${escapeHtml(t.openNow)}</span></a>`;
+          } else {
+            actionsHtml = `<button type="button" data-play="${idx}" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2"><span>${escapeHtml(t.playNow)}</span></button>`;
+            if (game.openMode !== 'modal') {
+              actionsHtml += `<a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition inline-flex items-center gap-1.5"><span>${escapeHtml(t.newTab)}</span></a>`;
+            }
+          }
+
+          card.innerHTML = `
+            <div class="card-sheen"></div>
+            ${coverHtml}
+            <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">${escapeHtml(game.tag || (isEn ? 'Interactive' : 'تفاعلية'))}</span>
+                  <span class="text-xs font-mono text-orange-300/60">#0${localIdx + 1}</span>
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-black text-white mb-2.5">${escapeHtml(game.title)}</h3>
+                <p class="text-sm sm:text-base text-[#e2cfc2] leading-relaxed">${escapeHtml(game.desc)}</p>
+              </div>
+              <div class="space-y-3 pt-2">
+                <div class="flex flex-wrap items-center gap-2.5">${actionsHtml}</div>
+                <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
+                  <button type="button" data-edit="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25 transition">${escapeHtml(t.edit)}</button>
+                  <button type="button" data-del="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition">${escapeHtml(t.delete)}</button>
+                </div>
+              </div>
+            </div>`;
+          card.querySelector('[data-play]')?.addEventListener('click', () => openGameModal(game));
+          card.querySelector('[data-edit]')?.addEventListener('click', () => startEditGame(game));
+          card.querySelector('[data-del]')?.addEventListener('click', () => deleteGame(idx));
+          grid.appendChild(card);
+        });
+        container.appendChild(section);
+      });
+    }
+
+    async function reserveUniqueUsername(uid, newHandle, oldHandle) {
+      const { doc, runTransaction, serverTimestamp } = cloud.fs;
+      const cleanNew = normalizeHandle(newHandle);
+      const cleanOld = normalizeHandle(oldHandle);
+      if (cleanNew.length < 3) throw new Error('SHORT_HANDLE');
+      await runTransaction(cloud.db, async (tx) => {
+        const newRef = doc(cloud.db, 'usernames', cleanNew);
+        const newSnap = await tx.get(newRef);
+        if (newSnap.exists() && newSnap.data().uid !== uid) throw new Error('HANDLE_TAKEN');
+        if (cleanOld && cleanOld !== cleanNew) {
+          const oldRef = doc(cloud.db, 'usernames', cleanOld);
+          const oldSnap = await tx.get(oldRef);
+          if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
+        }
+        tx.set(newRef, { uid, updatedAt: serverTimestamp() });
+      });
+      return cleanNew;
+    }
+
+    async function ensureUniqueUsernameForUser(user, existingData = {}) {
+      let handle = normalizeHandle(existingData.username || '');
+      if (handle.length >= 3) {
+        try { return await reserveUniqueUsername(user.uid, handle, ''); }
+        catch (e) { if (e && e.message !== 'HANDLE_TAKEN') return handle; }
+      }
+      const base = normalizeHandle((existingData.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'user')) || 'user') || 'user';
+      const prefix = base.slice(0, 12);
+      for (let i = 0; i < 6; i++) {
+        const suffix = String(Math.floor(1000 + Math.random() * 9000));
+        const candidate = `${prefix}_${suffix}`.slice(0, 20);
+        try { return await reserveUniqueUsername(user.uid, candidate, ''); }
+        catch (e) { if (!e || e.message !== 'HANDLE_TAKEN') break; }
+      }
+      return `${user.uid.slice(0, 8).toLowerCase()}`;
+    }
+
+    function canChangeUsernameNow() {
+      if (isAdmin) return { allowed: true, remainingDays: 0, isFirstFreeChange: false };
+      if (!currentProfile.usernameInitialChangeUsed) return { allowed: true, remainingDays: 0, isFirstFreeChange: true };
+      const rem = getRemainingDays(currentProfile.lastUsernameChangeMs, USERNAME_LOCK_MS);
+      return { allowed: rem === 0, remainingDays: rem, isFirstFreeChange: false };
+    }
+
+    function canChangeDisplayNameNow() {
+      if (isAdmin) return { allowed: true, remainingDays: 0 };
+      const rem = getRemainingDays(currentProfile.lastDisplayNameChangeMs, DISPLAY_NAME_LOCK_MS);
+      return { allowed: rem === 0, remainingDays: rem };
+    }
+
+    const supportModal = document.getElementById('supportModal');
+    const supportReqType = document.getElementById('supportReqType');
+    const supportDisplayNameWrap = document.getElementById('supportDisplayNameWrap');
+    const supportHandleWrap = document.getElementById('supportHandleWrap');
+
+    function syncSupportFields() {
+      const t = supportReqType.value;
+      supportDisplayNameWrap.classList.toggle('hidden', t !== 'display_name');
+      supportHandleWrap.classList.toggle('hidden', t !== 'username');
+    }
+    supportReqType.addEventListener('change', syncSupportFields);
+
+    function openSupportModal(defaultType = 'display_name') {
+      if (!currentUser) return showToast(currentLang() === 'en' ? 'Sign in first to send a request' : 'سجّل دخولك أولاً لإرسال طلب للمشرف');
+      supportReqType.value = defaultType; syncSupportFields();
+      document.getElementById('supportReqDisplayName').value = '';
+      document.getElementById('supportReqHandle').value = '';
+      document.getElementById('supportReqReason').value = '';
+      supportModal.classList.remove('hidden'); supportModal.classList.add('flex');
+    }
+    function closeSupportModal() { supportModal.classList.add('hidden'); supportModal.classList.remove('flex'); }
+    document.getElementById('openSupportBtn').addEventListener('click', () => openSupportModal('display_name'));
+    document.getElementById('closeSupportModalBtn').addEventListener('click', closeSupportModal);
+    document.getElementById('profileSupportShortcutBtn').addEventListener('click', () => { closeProfileModal(); openSupportModal('display_name'); });
+
+    document.getElementById('sendSupportBtn').addEventListener('click', async () => {
+      if (!cloud || !currentUser) return;
+      const type = supportReqType.value;
+      const requestedDisplayName = document.getElementById('supportReqDisplayName').value.trim();
+      const desired = normalizeHandle(document.getElementById('supportReqHandle').value);
+      const reason = document.getElementById('supportReqReason').value.trim();
+      if (type === 'display_name' && requestedDisplayName.length < 2) return showToast(currentLang() === 'en' ? 'Enter at least 2 characters for the display name' : 'اكتب الاسم الظاهر الجديد المطلوب (حرفين على الأقل)');
+      if (type === 'username' && desired.length < 3) return showToast(currentLang() === 'en' ? 'Enter a valid username (at least 3 chars)' : 'اكتب اسم مستخدم صحيح (3 أحرف إنجليزية أو أرقام على الأقل)');
+      try {
+        await cloud.fs.addDoc(cloud.fs.collection(cloud.db, 'support_requests'), {
+          uid: currentUser.uid, type, email: currentUser.email || '',
+          displayName: currentProfile.displayName || currentUser.displayName || 'مستخدم',
+          requestedDisplayName: type === 'display_name' ? requestedDisplayName : '',
+          currentUsername: currentProfile.username || '',
+          requestedUsername: type === 'username' ? desired : '',
+          reason, status: 'pending', createdAt: cloud.fs.serverTimestamp(),
+          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+        });
+        closeSupportModal();
+        showToast(currentLang() === 'en' ? 'Request sent to admin' : 'تم إرسال طلبك للمشرف بنجاح');
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    });
+
+    const profileModal = document.getElementById('profileModal');
+    function openProfileModal() {
+      if (!currentUser) return;
+      const t = I18N[currentLang()];
+      pendingProfilePhoto = '';
+      document.getElementById('profilePhotoFile').value = '';
+      const userInput = document.getElementById('profileEditUsername');
+      const nameInput = document.getElementById('profileEditName');
+      const userHintEl = document.getElementById('usernameCooldownHint');
+      const nameHintEl = document.getElementById('displayNameCooldownHint');
+      userInput.value = currentProfile.username || '';
+      nameInput.value = currentProfile.displayName || currentUser.displayName || '';
+      const userStatus = canChangeUsernameNow();
+      userInput.disabled = !userStatus.allowed;
+      userHintEl.textContent = userStatus.allowed ? t.usernameHintFree : t.usernameHintLocked(userStatus.remainingDays);
+      userHintEl.className = `mt-1 text-[11px] ${userStatus.allowed ? 'text-emerald-300' : 'text-amber-300'}`;
+      const nameStatus = canChangeDisplayNameNow();
+      nameInput.disabled = !nameStatus.allowed;
+      nameHintEl.textContent = nameStatus.allowed ? t.displayNameHint : t.displayNameHintLocked(nameStatus.remainingDays);
+      nameHintEl.className = `mt-1 text-[11px] ${nameStatus.allowed ? 'text-[#c2a999]' : 'text-amber-300'}`;
+      const currentPic = currentProfile.photoURL || currentUser.photoURL || 'https://placehold.co/120x120/120b08/ff9e00?text=U';
+      document.getElementById('profileEditPreview').src = currentPic;
+      document.getElementById('profileEditPhotoUrl').value = (currentPic.startsWith('data:') || currentPic.includes('placehold.co')) ? '' : currentPic;
+      profileModal.classList.remove('hidden'); profileModal.classList.add('flex');
+    }
+    function closeProfileModal() { profileModal.classList.add('hidden'); profileModal.classList.remove('flex'); }
+    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('postEditProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfileModal);
+
+    document.getElementById('profilePhotoFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 260 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+        pendingProfilePhoto = c.toDataURL('image/jpeg', 0.75);
+        document.getElementById('profileEditPreview').src = pendingProfilePhoto;
+        document.getElementById('profileEditPhotoUrl').value = '';
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      if (!cloud || !currentUser) return;
+      const t = I18N[currentLang()];
+      const btn = document.getElementById('saveProfileBtn');
+      const newName = document.getElementById('profileEditName').value.trim();
+      const cleanHandle = normalizeHandle(document.getElementById('profileEditUsername').value);
+      const urlVal = document.getElementById('profileEditPhotoUrl').value.trim();
+      const finalPhoto = pendingProfilePhoto || urlVal || currentProfile.photoURL || currentUser.photoURL || '';
+      if (!newName) return showToast(currentLang() === 'en' ? 'Enter a display name first' : 'يرجى كتابة الاسم الظاهر أولاً');
+      const usernameChanged = cleanHandle !== (currentProfile.username || '');
+      const displayNameChanged = newName !== (currentProfile.displayName || '');
+      if (usernameChanged && cleanHandle.length < 3) return showToast(currentLang() === 'en' ? 'Username must be at least 3 chars' : 'اسم المستخدم يجب أن يكون 3 أحرف إنجليزية أو أرقام على الأقل');
+      if (usernameChanged && !canChangeUsernameNow().allowed) return showToast(t.usernameHintLocked(canChangeUsernameNow().remainingDays));
+      if (displayNameChanged && !canChangeDisplayNameNow().allowed) return showToast(t.displayNameHintLocked(canChangeDisplayNameNow().remainingDays));
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        let nextUsername = currentProfile.username || '';
+        let nextUsernameInitialUsed = !!currentProfile.usernameInitialChangeUsed;
+        let nextUsernameLockMs = currentProfile.lastUsernameChangeMs || 0;
+        let nextDisplayNameLockMs = currentProfile.lastDisplayNameChangeMs || 0;
+        const payload = { uid: currentUser.uid, email: currentUser.email || '', displayName: newName, username: nextUsername, photoURL: finalPhoto, usernameInitialChangeUsed: nextUsernameInitialUsed };
+        if (usernameChanged) {
+          nextUsername = await reserveUniqueUsername(currentUser.uid, cleanHandle, currentProfile.username);
+          nextUsernameInitialUsed = true; nextUsernameLockMs = Date.now();
+          payload.username = nextUsername; payload.usernameInitialChangeUsed = true; payload.lastUsernameChangeAt = cloud.fs.serverTimestamp();
+        }
+        if (displayNameChanged) { nextDisplayNameLockMs = Date.now(); payload.lastDisplayNameChangeAt = cloud.fs.serverTimestamp(); }
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', currentUser.uid), payload, { merge: true });
+        currentProfile = { ...currentProfile, displayName: newName, username: nextUsername, photoURL: finalPhoto, usernameInitialChangeUsed: nextUsernameInitialUsed, lastUsernameChangeMs: nextUsernameLockMs, lastDisplayNameChangeMs: nextDisplayNameLockMs };
+        localStorage.setItem('lara_profile_' + currentUser.uid, JSON.stringify(currentProfile));
+        applyUserUI(); closeProfileModal(); showToast(t.savedOk);
+      } catch (err) {
+        if (err && err.message === 'HANDLE_TAKEN') showToast(currentLang() === 'en' ? 'Username is already taken' : 'اسم المستخدم هذا محجوز بالفعل، اختر اسماً آخر');
+        else showToast(`Error (${err?.code || 'rules'})`);
+      } finally { btn.disabled = false; btn.textContent = t.saveChanges; }
+    });
+
+    const postImgInput = document.getElementById('postImgInput');
+    const postImgPreviewWrap = document.getElementById('postImgPreviewWrap');
+    const postImgPreview = document.getElementById('postImgPreview');
+
+    postImgInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 820 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+        selectedPostImage = c.toDataURL('image/jpeg', 0.78);
+        postImgPreview.src = selectedPostImage; postImgPreviewWrap.classList.remove('hidden');
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById('removePostImgBtn').addEventListener('click', () => {
+      selectedPostImage = ''; postImgInput.value = ''; postImgPreview.src = ''; postImgPreviewWrap.classList.add('hidden');
+    });
+
+    document.getElementById('postsLoginPromptBtn').addEventListener('click', () => { setAuthMode('login'); showLogin(true); });
+
+    document.getElementById('newPostForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cloud || !currentUser) return showToast(currentLang() === 'en' ? 'Sign in first' : 'سجّل دخولك أولاً لنشر مشاركة');
+      if (!currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password')) return showToast(currentLang() === 'en' ? 'Verify your email first (check Spam)' : 'يرجى تفعيل بريدك الإلكتروني أولاً لتتمكن من النشر (تفقّد مجلد Spam)');
+      const text = document.getElementById('postText').value.trim();
+      if (!text && !selectedPostImage) return showToast(currentLang() === 'en' ? 'Write text or pick an image' : 'اكتب كلاماً أو اختر صورة قبل النشر');
+      const t = I18N[currentLang()];
+      const btn = document.getElementById('publishPostBtn');
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const { collection, addDoc, serverTimestamp } = cloud.fs;
+        const authorName = currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : t.userDefault);
+        await addDoc(collection(cloud.db, 'posts'), {
+          uid: currentUser.uid, authorName, authorUsername: currentProfile.username || '',
+          authorPhoto: currentProfile.photoURL || currentUser.photoURL || '',
+          isAuthorAdmin: currentUser.uid === ADMIN_UID,
+          isAuthorVerified: currentUser.uid === ADMIN_UID || !!currentProfile.isVerified,
+          text, image: selectedPostImage || '', createdAt: serverTimestamp(),
+          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+        });
+        document.getElementById('postText').value = ''; selectedPostImage = ''; postImgInput.value = ''; postImgPreview.src = '';
+        postImgPreviewWrap.classList.add('hidden'); showToast(t.savedOk);
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+      finally { btn.disabled = false; btn.textContent = t.publish; }
+    });
+
+    function clearReplySubs() { replyUnsubs.forEach(unsub => unsub()); replyUnsubs.clear(); }
+
+    function watchRepliesForPost(postId, containerEl) {
+      if (!cloud || !containerEl) return;
+      if (replyUnsubs.has(postId)) { replyUnsubs.get(postId)(); replyUnsubs.delete(postId); }
+      const t = I18N[currentLang()];
+      const { collection, onSnapshot, deleteDoc, doc } = cloud.fs;
+      const unsub = onSnapshot(collection(cloud.db, 'posts', postId, 'replies'), snap => {
+        const replies = [];
+        snap.forEach(d => replies.push({ id: d.id, ...d.data() }));
+        replies.sort((a, b) => ((a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)));
+        const countBadge = document.querySelector(`[data-reply-count="${postId}"]`);
+        if (countBadge) countBadge.textContent = String(replies.length);
+        if (!replies.length) { containerEl.innerHTML = `<p class="text-xs text-[#c2a999]">${escapeHtml(t.noReplies)}</p>`; return; }
+        containerEl.innerHTML = '';
+        replies.forEach(r => {
+          const canDelReply = isAdmin || (currentUser && r.uid === currentUser.uid);
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-2xl bg-black/50 border border-orange-500/15 space-y-1';
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(r.authorName || t.userDefault)}</span>
+                ${badgeHtml(r.isAuthorAdmin || r.isAuthorVerified)}
+                ${r.authorUsername ? `<span class="text-[11px] font-mono text-orange-300/90">@${escapeHtml(r.authorUsername)}</span>` : ''}
+                ${r.isAuthorAdmin ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
+                <span class="text-[10px] text-[#c2a999]">${escapeHtml(r.createdAtText || '')}</span>
+              </div>
+              ${canDelReply ? `<button type="button" data-del-reply="${escapeHtml(r.id)}" class="text-[10px] font-bold text-red-300 hover:text-red-200">${escapeHtml(t.delete)}</button>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.text || '')}</p>`;
+          item.querySelector('[data-del-reply]')?.addEventListener('click', async () => {
+            try { await deleteDoc(doc(cloud.db, 'posts', postId, 'replies', r.id)); showToast(t.savedOk); }
+            catch (e) { showToast(`Error (${e?.code || 'rules'})`); }
+          });
+          containerEl.appendChild(item);
+        });
+      }, () => {});
+      replyUnsubs.set(postId, unsub);
+    }
+
+    function renderPostsList(posts) {
+      const t = I18N[currentLang()];
+      clearReplySubs();
+      const listEl = document.getElementById('postsList');
+      const countEl = document.getElementById('postsCount');
+      const filteredPosts = posts.filter(p => {
+        if (!searchQuery) return true;
+        return `${p.text || ''} ${p.authorName || ''} ${p.authorUsername || ''}`.toLowerCase().includes(searchQuery);
+      });
+      countEl.textContent = t.postsCount(filteredPosts.length);
+      if (!filteredPosts.length) {
+        listEl.innerHTML = `<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">${escapeHtml(searchQuery ? t.noSearchPosts : t.noPosts)}</p>`;
+        return;
+      }
+      listEl.innerHTML = '';
+      filteredPosts.forEach(post => {
+        const canDelete = isAdmin || (currentUser && post.uid === currentUser.uid);
+        const isOwnPost = currentUser && post.uid === currentUser.uid;
+        const livePhoto = (isOwnPost && currentProfile.photoURL) ? currentProfile.photoURL : post.authorPhoto;
+        const liveName = (isOwnPost && currentProfile.displayName) ? currentProfile.displayName : (post.authorName || t.userDefault);
+        const liveHandle = (isOwnPost && currentProfile.username) ? `@${currentProfile.username}` : (post.authorUsername ? `@${post.authorUsername}` : '');
+        const isVerifiedPost = post.isAuthorAdmin || post.isAuthorVerified || (isOwnPost && (isAdmin || currentProfile.isVerified));
+        const isReplyBoxOpen = openReplyBoxes.has(post.id);
+        const avatarHtml = livePhoto
+          ? `<img src="${escapeHtml(livePhoto)}" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />`
+          : `<div class="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-400/50 flex items-center justify-center font-black text-orange-200 shrink-0">${escapeHtml(liveName.charAt(0).toUpperCase())}</div>`;
+        const card = document.createElement('article');
+        card.className = 'post-card p-5 sm:p-6 space-y-4';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(liveName)}</h4>
+                  ${badgeHtml(isVerifiedPost)}
+                  ${liveHandle ? `<span class="text-xs font-mono text-orange-300/90">${escapeHtml(liveHandle)}</span>` : ''}
+                  ${post.isAuthorAdmin ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
+              </div>
+            </div>
+            ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">${escapeHtml(t.delete)}</button>` : ''}
+          </div>
+          ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
+          ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="Post image" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
+          <div class="pt-2 border-t border-white/10 space-y-3">
+            <button type="button" data-toggle-reply="${escapeHtml(post.id)}" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-300 hover:text-orange-200">
+              <span>${escapeHtml(t.replies)}</span>
+              <span data-reply-count="${escapeHtml(post.id)}" class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-[10px]">0</span>
+            </button>
+            <div data-replies-section="${escapeHtml(post.id)}" class="${isReplyBoxOpen ? '' : 'hidden'} space-y-3">
+              <div data-replies-list="${escapeHtml(post.id)}" class="space-y-2"></div>
+              ${currentUser ? `
+                <form data-reply-form="${escapeHtml(post.id)}" class="flex gap-2">
+                  <input type="text" maxlength="500" required placeholder="${escapeHtml(t.replyPh)}" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-400" />
+                  <button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">${escapeHtml(t.send)}</button>
+                </form>
+              ` : `<p class="text-[11px] text-[#c2a999]">${escapeHtml(t.replyLoginNote)}</p>`}
+            </div>
+          </div>`;
+        card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
+          if (!confirm(currentLang() === 'en' ? 'Delete this post?' : 'هل تريد حذف هذه المشاركة؟')) return;
+          try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast(t.savedOk); }
+          catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+        });
+        const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
+        const repliesSectionEl = card.querySelector(`[data-replies-section="${post.id}"]`);
+        watchRepliesForPost(post.id, repliesListEl);
+        card.querySelector('[data-toggle-reply]')?.addEventListener('click', () => {
+          if (openReplyBoxes.has(post.id)) { openReplyBoxes.delete(post.id); repliesSectionEl.classList.add('hidden'); }
+          else { openReplyBoxes.add(post.id); repliesSectionEl.classList.remove('hidden'); }
+        });
+        card.querySelector('[data-reply-form]')?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (!currentUser) return showToast(currentLang() === 'en' ? 'Sign in first' : 'سجّل دخولك أولاً');
+          const input = ev.target.querySelector('input');
+          const submitBtn = ev.target.querySelector('button[type="submit"]');
+          const replyText = (input.value || '').trim();
+          if (!replyText) return;
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
+          try {
+            const { collection, addDoc, serverTimestamp } = cloud.fs;
+            await addDoc(collection(cloud.db, 'posts', post.id, 'replies'), {
+              uid: currentUser.uid, authorName: currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : t.userDefault),
+              authorUsername: currentProfile.username || '', isAuthorAdmin: currentUser.uid === ADMIN_UID,
+              isAuthorVerified: currentUser.uid === ADMIN_UID || !!currentProfile.isVerified,
+              text: replyText, createdAt: serverTimestamp(), createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+            });
+            input.value = ''; openReplyBoxes.add(post.id); repliesSectionEl.classList.remove('hidden'); showToast(t.savedOk);
+          } catch (err) { showToast(`Error (${err?.code || 'unknown'})`); }
+          finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t.send; } }
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    let postsUnsub = null;
+    function watchPosts() {
+      if (postsUnsub) { postsUnsub(); postsUnsub = null; }
+      clearReplySubs();
+      if (!cloud) return;
+      postsUnsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts'), snap => {
+        const posts = [];
+        snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+        posts.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+        latestPostsCache = posts;
+        renderPostsList(posts);
+      }, () => {});
+    }
+
+    const gameModal = document.getElementById('gameModal');
+    const gameFrame = document.getElementById('gameFrame');
+    function openGameModal(game) {
+      document.getElementById('modalTitle').textContent = game.title;
+      document.getElementById('modalBadge').textContent = game.tag || (currentLang() === 'en' ? 'Game' : 'لعبة');
+      document.getElementById('modalNewTab').href = game.url;
+      document.getElementById('modalNewTab').textContent = langText('openNewTabFull');
+      document.getElementById('modalNewTab').style.display = game.openMode === 'modal' ? 'none' : '';
+      gameFrame.src = game.url;
+      gameModal.classList.remove('hidden'); gameModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      gameModal.classList.add('hidden'); gameModal.classList.remove('flex');
+      gameFrame.src = 'about:blank'; document.body.style.overflow = '';
+    });
+
+    const editDrawer = document.getElementById('editDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    function openDrawer(focusAdd = false) {
+      if (!isAdmin) return;
+      document.getElementById('inBrand').value = config.brand;
+      document.getElementById('inTitle').value = config.heroTitle;
+      document.getElementById('inSubtitle').value = config.heroSubtitle;
+      document.getElementById('inAccent').value = config.accent;
+      document.getElementById('inAvatarUrl').value = config.avatar;
+      renderCategoryControls();
+      drawerBackdrop.classList.remove('hidden'); editDrawer.classList.add('open');
+      if (focusAdd) { resetGameForm(); setTimeout(() => document.getElementById('gameFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200); }
+    }
+    function closeDrawer() { editDrawer.classList.remove('open'); drawerBackdrop.classList.add('hidden'); }
+    document.getElementById('toggleManageBtn').addEventListener('click', () => openDrawer(false));
+    document.getElementById('heroManageBtn').addEventListener('click', () => openDrawer(false));
+    document.getElementById('quickAddBtn').addEventListener('click', () => openDrawer(true));
+    document.getElementById('closeEditBtn').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+    document.querySelectorAll('.preset-color').forEach(b => b.addEventListener('click', () => document.getElementById('inAccent').value = b.dataset.color));
+
+    document.getElementById('addCatBtn').addEventListener('click', () => {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val || config.categories.includes(val)) return;
+      config.categories.push(val); document.getElementById('newCatInput').value = '';
+      saveConfig(); renderSite(); showToast(langText('savedOk'));
+    });
+
+    document.getElementById('inAvatarFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 400 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+        config.avatar = c.toDataURL('image/jpeg', 0.85); document.getElementById('inAvatarUrl').value = '';
+        saveConfig(); renderSite(); showToast(langText('savedOk'));
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById('saveSiteBtn').addEventListener('click', () => {
+      config.brand = document.getElementById('inBrand').value.trim() || DEFAULT_CONFIG.brand;
+      config.heroTitle = document.getElementById('inTitle').value.trim() || DEFAULT_CONFIG.heroTitle;
+      config.heroSubtitle = document.getElementById('inSubtitle').value.trim() || DEFAULT_CONFIG.heroSubtitle;
+      config.accent = document.getElementById('inAccent').value || DEFAULT_CONFIG.accent;
+      const urlVal = document.getElementById('inAvatarUrl').value.trim();
+      if (urlVal) config.avatar = urlVal;
+      saveConfig(); renderSite(); showToast(langText('savedOk'));
+    });
+
+    function resetGameForm() {
+      const t = I18N[currentLang()];
+      ['gEditId','gTitle','gTag','gDesc','gUrl','gCover'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('gOpenMode').value = 'both';
+      document.getElementById('gameFormTitle').textContent = t.addItemTitle;
+      document.getElementById('saveGameBtn').textContent = t.addItemBtn;
+      document.getElementById('cancelGameEditBtn').classList.add('hidden');
+    }
+    function startEditGame(game) {
+      const t = I18N[currentLang()];
+      openDrawer(false);
+      document.getElementById('gEditId').value = game.id; document.getElementById('gTitle').value = game.title;
+      document.getElementById('gTag').value = game.tag || ''; document.getElementById('gDesc').value = game.desc || '';
+      document.getElementById('gUrl').value = game.url || ''; document.getElementById('gCover').value = game.cover || '';
+      document.getElementById('gCategory').value = game.category || config.categories[0];
+      document.getElementById('gOpenMode').value = game.openMode || 'both';
+      document.getElementById('gameFormTitle').textContent = t.editItemTitle(game.title);
+      document.getElementById('saveGameBtn').textContent = t.saveItemBtn;
+      document.getElementById('cancelGameEditBtn').classList.remove('hidden');
+    }
+    function deleteGame(idx) {
+      if (config.games.length <= 1) return showToast(currentLang() === 'en' ? 'At least one item is required' : 'يجب إبقاء عنصر واحد على الأقل');
+      config.games.splice(idx, 1); saveConfig(); renderSite(); showToast(langText('savedOk'));
+    }
+    document.getElementById('cancelGameEditBtn').addEventListener('click', resetGameForm);
+    document.getElementById('saveGameBtn').addEventListener('click', () => {
+      const editId = document.getElementById('gEditId').value;
+      const title = document.getElementById('gTitle').value.trim();
+      const url = document.getElementById('gUrl').value.trim();
+      if (!title || !url) return showToast(currentLang() === 'en' ? 'Enter title and URL first' : 'أدخل الاسم والرابط أولاً');
+      const data = {
+        id: editId || ('item-' + Date.now()), title,
+        category: document.getElementById('gCategory').value || config.categories[0],
+        openMode: document.getElementById('gOpenMode').value || 'both',
+        tag: document.getElementById('gTag').value.trim() || (currentLang() === 'en' ? 'New' : 'جديد'),
+        desc: document.getElementById('gDesc').value.trim() || DEFAULT_CONFIG.games[0].desc,
+        url, cover: document.getElementById('gCover').value.trim()
+      };
+      if (editId) { const i = config.games.findIndex(g => g.id === editId); if (i !== -1) config.games[i] = data; }
+      else { config.games.push(data); }
+      saveConfig(); renderSite(); resetGameForm(); showToast(langText('savedOk'));
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm(currentLang() === 'en' ? 'Restore default settings?' : 'هل أنت متأكد من استعادة الإعدادات الافتراضية؟')) return;
+      config = normalizeConfig(); saveConfig(); renderSite(); resetGameForm(); closeDrawer();
+    });
+
+    const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d');
+    let w = 0, h = 0, particles = [];
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
+      particles = Array.from({ length: Math.min(60, Math.floor((w * h) / 20000)) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25, vy: -Math.random() * 0.45 - 0.1, a: Math.random() * 0.55 + 0.18
+      }));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    (function animate() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 130, 20, ${p.a})`; ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    })();
+
+    const welcome = document.getElementById('welcome'), loginBox = document.getElementById('loginBox');
+    function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date()); }
+
+    async function countVisit() {
+      if (!cloud || isAdmin || visitCountedInSession) return;
+      const dayKey = today();
+      try { if (sessionStorage.getItem('lara_visit_counted') === dayKey) { visitCountedInSession = true; return; } } catch (e) {}
+      visitCountedInSession = true;
+      try { sessionStorage.setItem('lara_visit_counted', dayKey); } catch (e) {}
+      const { doc, setDoc, increment } = cloud.fs;
+      for (const id of ['total', 'day-' + dayKey]) {
+        setDoc(doc(cloud.db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {});
+      }
+    }
+
+    async function recordUserLogin(user, customName = '', customHandle = '') {
+      if (!cloud || !user) return;
+      const { doc, getDoc, setDoc, increment, serverTimestamp } = cloud.fs;
+      const ref = doc(cloud.db, 'users', user.uid);
+      const existing = await getDoc(ref).catch(() => null);
+      const oldData = existing && existing.exists() ? existing.data() : {};
+      let cached = {};
+      try { cached = JSON.parse(localStorage.getItem('lara_profile_' + user.uid) || '{}'); } catch (e) {}
+      const provider = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'password';
+      const displayName = customName || oldData.displayName || cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      const username = await ensureUniqueUsernameForUser(user, { username: customHandle || oldData.username || cached.username || '', displayName });
+      const photoURL = oldData.photoURL || cached.photoURL || user.photoURL || '';
+      const isVerified = user.uid === ADMIN_UID || !!oldData.isVerified;
+      const usernameInitialChangeUsed = typeof oldData.usernameInitialChangeUsed === 'boolean' ? oldData.usernameInitialChangeUsed : !!cached.usernameInitialChangeUsed;
+      const lastUsernameChangeMs = oldData.lastUsernameChangeAt?.toMillis ? oldData.lastUsernameChangeAt.toMillis() : (cached.lastUsernameChangeMs || 0);
+      const lastDisplayNameChangeMs = oldData.lastDisplayNameChangeAt?.toMillis ? oldData.lastDisplayNameChangeAt.toMillis() : (cached.lastDisplayNameChangeMs || 0);
+      try {
+        await setDoc(ref, {
+          uid: user.uid, email: user.email || '', displayName, username, photoURL, isVerified,
+          provider: provider === 'google.com' ? 'Google' : 'Email',
+          lastLogin: serverTimestamp(), lastLoginText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }),
+          loginCount: increment(1), usernameInitialChangeUsed
+        }, { merge: true });
+        currentProfile = { displayName, username, photoURL, isVerified, usernameInitialChangeUsed, lastUsernameChangeMs, lastDisplayNameChangeMs };
+        localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
+        applyUserUI();
+      } catch (e) {}
+    }
+
+    document.getElementById('continueBtn').addEventListener('click', () => { welcome.remove(); document.body.style.overflow = ''; countVisit(); });
+    document.getElementById('welcomeLoginBtn').addEventListener('click', () => { welcome.remove(); document.body.style.overflow = ''; setAuthMode('login'); showLogin(true); });
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const t = I18N[currentLang()];
+      const isSignup = mode === 'signup';
+      document.getElementById('authTitle').textContent = isSignup ? t.authTitleSignup : t.authTitleLogin;
+      document.getElementById('authSubmitBtn').textContent = isSignup ? t.authSubmitSignup : t.authSubmitLogin;
+      document.getElementById('toggleAuthModeBtn').textContent = isSignup ? t.toggleToLogin : t.toggleToSignup;
+      document.getElementById('signupNameWrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('forgotPassBtn').classList.toggle('hidden', isSignup);
+    }
+    function showLogin(show) { loginBox.classList.toggle('hidden', !show); loginBox.classList.toggle('flex', show); }
+    document.getElementById('openAuthBtn').addEventListener('click', () => { setAuthMode('login'); showLogin(true); });
+    document.getElementById('toggleAuthModeBtn').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+    document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
+
+    document.getElementById('resendVerifyBtn').addEventListener('click', async () => {
+      if (!cloud || !currentUser || !cloud.auth.sendEmailVerification) return;
+      const btn = document.getElementById('resendVerifyBtn');
+      btn.disabled = true; btn.textContent = '...';
+      try { await cloud.auth.sendEmailVerification(currentUser); showToast(langText('verifySpam')); }
+      catch (e) { showToast('Wait a moment'); }
+      finally { btn.disabled = false; btn.textContent = langText('resendVerify'); }
+    });
+
+    document.getElementById('checkVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser || !currentUser.reload) return;
+      try {
+        await currentUser.reload();
+        const isUnverified = !currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password');
+        document.body.classList.toggle('is-unverified', isUnverified);
+        showToast(!isUnverified ? langText('savedOk') : langText('verifySpam'));
+      } catch (e) { showToast('Retry later'); }
+    });
+
+    document.getElementById('forgotPassBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) return showToast(currentLang() === 'en' ? 'Enter your email first' : 'اكتب بريدك الإلكتروني في الخانة أولاً');
+      try { await cloud.auth.sendPasswordResetEmail(cloud.authInstance, email); showToast(langText('spamNote')); }
+      catch (err) { showToast('Error'); }
+    });
+
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      const provider = new cloud.auth.GoogleAuthProvider();
+      try {
+        const res = await cloud.auth.signInWithPopup(cloud.authInstance, provider);
+        await recordUserLogin(res.user); showLogin(false); showToast(langText('savedOk'));
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/popup-closed-by-user') {
+          try { await cloud.auth.signInWithRedirect(cloud.authInstance, provider); } catch (e2) {}
+        }
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cloud) return;
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const customName = document.getElementById('signupName').value.trim();
+      const customHandle = normalizeHandle(document.getElementById('signupUsername').value);
+      try {
+        if (authMode === 'signup') {
+          if (customHandle && customHandle.length < 3) return showToast(currentLang() === 'en' ? 'Username must be at least 3 chars' : 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
+          const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
+          let assignedHandle = customHandle;
+          if (customHandle) {
+            try { assignedHandle = await reserveUniqueUsername(res.user.uid, customHandle, ''); }
+            catch (uErr) { await cloud.auth.signOut(cloud.authInstance); return showToast(currentLang() === 'en' ? 'Username taken' : 'اسم المستخدم محجوز'); }
+          } else { assignedHandle = await ensureUniqueUsernameForUser(res.user, { displayName: customName }); }
+          if (customName && cloud.auth.updateProfile) await cloud.auth.updateProfile(res.user, { displayName: customName }).catch(() => {});
+          await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', res.user.uid), { uid: res.user.uid, email: res.user.email || '', displayName: customName || email.split('@')[0], username: assignedHandle, isVerified: false, usernameInitialChangeUsed: false }, { merge: true }).catch(() => {});
+          if (cloud.auth.sendEmailVerification) await cloud.auth.sendEmailVerification(res.user).catch(() => {});
+          await cloud.auth.signOut(cloud.authInstance);
+          showToast(langText('spamNote')); document.getElementById('loginPass').value = ''; setAuthMode('login'); return;
+        } else {
+          const res = await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, email, pass);
+          if (!res.user.emailVerified && res.user.providerData?.some(p => p.providerId === 'password')) {
+            await cloud.auth.signOut(cloud.authInstance);
+            return showToast(langText('verifySpam'));
+          }
+          await recordUserLogin(res.user); showToast(langText('savedOk'));
+        }
+        document.getElementById('loginPass').value = ''; showLogin(false);
+      } catch (err) { showToast(currentLang() === 'en' ? 'Invalid credentials' : 'بيانات الدخول غير صحيحة'); }
+    });
+
+    function doLogout() { closeDrawer(); localStorage.removeItem('lara_auth_hint'); if (cloud) cloud.auth.signOut(cloud.authInstance); showToast(langText('logout')); }
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    document.getElementById('navLogoutBtn').addEventListener('click', doLogout);
+
+    let statUnsubs = [];
+    function watchStats() {
+      statUnsubs.forEach(u => u()); statUnsubs = [];
+      if (!isAdmin) return;
+      const { doc, collection, onSnapshot, setDoc, deleteDoc, serverTimestamp } = cloud.fs;
+      [['total', 'statTotal'], ['day-' + today(), 'statToday']].forEach(([id, el]) => {
+        statUnsubs.push(onSnapshot(doc(cloud.db, 'stats', id), snap => { document.getElementById(el).textContent = snap.exists() ? snap.data().count : 0; }, () => {}));
+      });
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'support_requests'), snap => {
+        const t = I18N[currentLang()];
+        const listEl = document.getElementById('supportRequestsList'), badgeEl = document.getElementById('supportCountBadge');
+        const reqs = []; snap.forEach(d => reqs.push({ id: d.id, ...d.data() }));
+        reqs.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+        badgeEl.textContent = reqs.length;
+        if (!reqs.length) { listEl.innerHTML = `<p class="text-[#c2a999] text-center py-2">${escapeHtml(t.noPendingReqs)}</p>`; return; }
+        listEl.innerHTML = reqs.map(r => {
+          const isVerifyReq = r.type === 'verify';
+          const isNameReq = r.type === 'display_name';
+          const typeLabel = isVerifyReq ? t.reqVerifyLabel : (isNameReq ? t.reqNameLabel : t.reqUserLabel);
+          return `
+            <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-white truncate">${escapeHtml(r.displayName || t.userDefault)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0">${escapeHtml(typeLabel)}</span>
+              </div>
+              ${isNameReq ? `<p class="text-[11px] text-orange-300">${escapeHtml(r.displayName || '')} ← ${escapeHtml(r.requestedDisplayName || '')}</p>` : ''}
+              ${!isVerifyReq && !isNameReq ? `<p class="font-mono text-[10px] text-orange-300">@${escapeHtml(r.currentUsername || '')} ← @${escapeHtml(r.requestedUsername || '')}</p>` : ''}
+              ${r.reason ? `<p class="text-[11px] text-[#e2cfc2]">${escapeHtml(r.reason)}</p>` : ''}
+              <div class="flex gap-2 pt-1">
+                <button type="button" data-approve-req="${escapeHtml(r.id)}" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold">${escapeHtml(t.approve)}</button>
+                <button type="button" data-reject-req="${escapeHtml(r.id)}" class="flex-1 py-1 rounded-lg bg-red-600/80 text-white font-bold">${escapeHtml(t.reject)}</button>
+              </div>
+            </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-approve-req]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const req = reqs.find(x => x.id === btn.dataset.approveReq);
+            if (!req) return;
+            try {
+              if (req.type === 'verify') { await setDoc(doc(cloud.db, 'users', req.uid), { isVerified: true }, { merge: true }); await deleteDoc(doc(cloud.db, 'support_requests', req.id)); }
+              else if (req.type === 'display_name') { await setDoc(doc(cloud.db, 'users', req.uid), { displayName: (req.requestedDisplayName || '').trim(), lastDisplayNameChangeAt: serverTimestamp() }, { merge: true }); await deleteDoc(doc(cloud.db, 'support_requests', req.id)); }
+              else { const newH = await reserveUniqueUsername(req.uid, req.requestedUsername, req.currentUsername || ''); await setDoc(doc(cloud.db, 'users', req.uid), { username: newH, usernameInitialChangeUsed: false }, { merge: true }); await deleteDoc(doc(cloud.db, 'support_requests', req.id)); }
+              showToast(langText('savedOk'));
+            } catch (e) { showToast(`Error (${e?.code || 'approve'})`); }
+          });
+        });
+        listEl.querySelectorAll('[data-reject-req]').forEach(btn => {
+          btn.addEventListener('click', async () => { await deleteDoc(doc(cloud.db, 'support_requests', btn.dataset.rejectReq)).catch(() => {}); showToast(langText('savedOk')); });
+        });
+      }, () => {}));
+
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'users'), snap => {
+        const t = I18N[currentLang()];
+        const listEl = document.getElementById('usersLogList'), badgeEl = document.getElementById('usersCountBadge');
+        const users = []; snap.forEach(d => users.push(d.data()));
+        users.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
+        badgeEl.textContent = users.length;
+        if (!users.length) { listEl.innerHTML = `<p class="text-[#c2a999] text-center py-2">${escapeHtml(t.noLogins)}</p>`; return; }
+        listEl.innerHTML = users.map(u => {
+          const isMe = u.uid === ADMIN_UID;
+          const isVer = isMe || !!u.isVerified;
+          const avatar = u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" class="w-8 h-8 rounded-full object-cover border border-orange-400/50 shrink-0" alt="" />`
+            : `<div class="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-400/40 flex items-center justify-center font-bold text-orange-200 shrink-0">${escapeHtml((u.displayName || u.email || 'U').charAt(0).toUpperCase())}</div>`;
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-black/50 border border-orange-500/20">
+              ${avatar}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="font-bold text-white truncate">${escapeHtml(u.displayName || t.userDefault)}</span>
+                  ${badgeHtml(isVer)}
+                  ${u.username ? `<span class="text-[10px] font-mono text-orange-300">@${escapeHtml(u.username)}</span>` : ''}
+                  ${isMe ? `<span class="text-[9px] font-black px-1 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
+                </div>
+                <p class="text-[10px] text-[#c2a999] truncate" dir="ltr">${escapeHtml(u.email || '')}</p>
+                <p class="text-[10px] text-orange-300/80">${escapeHtml(u.lastLoginText || '')} • (${u.loginCount || 1})</p>
+              </div>
+              ${!isMe ? `<button type="button" data-toggle-verify="${escapeHtml(u.uid)}" data-current="${u.isVerified ? '1' : '0'}" class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 ${u.isVerified ? 'border border-orange-400/50 text-orange-200' : 'btn-accent'}">${escapeHtml(u.isVerified ? t.unverifyBtn : t.verifyBtn)}</button>` : ''}
+            </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-toggle-verify]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try { await setDoc(doc(cloud.db, 'users', btn.dataset.toggleVerify), { isVerified: btn.dataset.current !== '1' }, { merge: true }); showToast(langText('savedOk')); }
+            catch (e) { showToast('Error'); }
+          });
+        });
+      }, () => {}));
+    }
+
+    async function initCloud() {
+      try {
+        const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+        const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+        const instance = app.initializeApp(FIREBASE_CONFIG);
+        cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
+        if (auth.setPersistence && auth.browserLocalPersistence) await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
+        fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); }, () => {});
+        auth.onAuthStateChanged(cloud.authInstance, async user => {
+          currentUser = user || null;
+          const loggedIn = !!user;
+          isAdmin = loggedIn && user.uid === ADMIN_UID;
+          const isUnverified = loggedIn && !user.emailVerified && user.providerData?.some(p => p.providerId === 'password');
+          document.body.classList.toggle('is-logged-in', loggedIn);
+          document.body.classList.toggle('is-admin', isAdmin);
+          document.body.classList.toggle('is-unverified', isUnverified);
+          if (!initialAuthHandled) { initialAuthHandled = true; countVisit(); }
+          if (loggedIn) {
+            localStorage.setItem('lara_auth_hint', JSON.stringify({ loggedIn: true, isAdmin }));
+            let cached = {};
+            try { cached = JSON.parse(localStorage.getItem('lara_profile_' + user.uid) || '{}'); } catch (e) {}
+            currentProfile = {
+              displayName: cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
+              username: normalizeHandle(cached.username || ''),
+              photoURL: cached.photoURL || user.photoURL || '',
+              isVerified: isAdmin || !!cached.isVerified,
+              usernameInitialChangeUsed: !!cached.usernameInitialChangeUsed,
+              lastUsernameChangeMs: cached.lastUsernameChangeMs || 0,
+              lastDisplayNameChangeMs: cached.lastDisplayNameChangeMs || 0
+            };
+            applyUserUI();
+            try {
+              const uSnap = await fs.getDoc(fs.doc(cloud.db, 'users', user.uid));
+              const ud = uSnap.exists() ? uSnap.data() : {};
+              if (ud.displayName) currentProfile.displayName = ud.displayName;
+              if (ud.photoURL) currentProfile.photoURL = ud.photoURL;
+              currentProfile.isVerified = isAdmin || !!ud.isVerified;
+              if (typeof ud.usernameInitialChangeUsed === 'boolean') currentProfile.usernameInitialChangeUsed = ud.usernameInitialChangeUsed;
+              if (ud.lastUsernameChangeAt?.toMillis) currentProfile.lastUsernameChangeMs = ud.lastUsernameChangeAt.toMillis();
+              if (ud.lastDisplayNameChangeAt?.toMillis) currentProfile.lastDisplayNameChangeMs = ud.lastDisplayNameChangeAt.toMillis();
+              const assignedHandle = await ensureUniqueUsernameForUser(user, ud);
+              currentProfile.username = assignedHandle;
+              if (!ud.username || typeof ud.usernameInitialChangeUsed !== 'boolean') {
+                await fs.setDoc(fs.doc(cloud.db, 'users', user.uid), { uid: user.uid, email: user.email || '', displayName: currentProfile.displayName, username: assignedHandle, usernameInitialChangeUsed: currentProfile.usernameInitialChangeUsed }, { merge: true }).catch(() => {});
+              }
+              localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
+              applyUserUI();
+            } catch (e) {}
+            if (welcome.isConnected) { welcome.remove(); document.body.style.overflow = ''; }
+          } else {
+            localStorage.removeItem('lara_auth_hint');
+            currentProfile = { displayName: '', username: '', photoURL: '', isVerified: false, usernameInitialChangeUsed: false, lastUsernameChangeMs: 0, lastDisplayNameChangeMs: 0 };
+          }
+          watchStats(); watchPosts();
+        });
+      } catch (e) { cloud = null; }
+    }
+
+    applyLang((() => { try { return localStorage.getItem('lara_lang') || 'ar'; } catch (e) { return 'ar'; } })());
+    try { resizeCanvas(); renderSite(); } catch (e) {}
+    document.body.style.overflow = 'hidden';
+    initCloud();
   </script>
 </body>
 </html>
