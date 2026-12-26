@@ -191,7 +191,7 @@
         <div class="user-only flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-xl border border-orange-500/30 bg-black/50">
           <button id="openProfileBtn" type="button" title="تعديل الملف الشخصي" class="flex items-center gap-1.5 hover:opacity-85 transition">
             <img id="userChipAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-6 h-6 rounded-full object-cover border border-orange-400/60" alt="حسابي" />
-            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-orange-100 max-w-[160px] truncate">
+            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-orange-100 max-w-[180px] truncate">
               <span id="userChipName" class="truncate">مستخدم</span>
               <span id="userChipHandle" class="text-[10px] font-mono text-orange-300/90 shrink-0"></span>
             </span>
@@ -297,7 +297,7 @@
             <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
             <span>المشاركات</span>
           </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">شارك صورتك أو رأيك أو قصتك مع مجتمع لارا شو.</p>
+          <p class="mt-1.5 text-sm text-[#c2a999]">شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.</p>
         </div>
         <span id="postsCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
           0 مشاركات
@@ -305,7 +305,7 @@
       </div>
 
       <div class="guest-only mb-8 p-6 rounded-3xl bg-[#120b08]/90 border border-orange-500/30 text-center space-y-3">
-        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة جديدة (كلام وصور)</p>
+        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة أو الرد على المشاركات</p>
         <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">
           تسجيل الدخول أو إنشاء حساب
         </button>
@@ -575,7 +575,7 @@
       <ul class="space-y-2 text-right text-sm text-[#e8d5c8] mb-6">
         <li>🎭 قصص تفاعلية، قراراتك فيها تغيّر النهاية</li>
         <li>👻 ألعاب رعب وغموض، منها ثلاثية الأبعاد</li>
-        <li>💬 قسم المشاركات لنشر الصور والآراء</li>
+        <li>💬 قسم المشاركات لنشر الصور والردود</li>
         <li>▶️ اللعب مباشرة من المتصفح دون تحميل</li>
       </ul>
       <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold mb-2.5">استمرار كزائر</button>
@@ -713,6 +713,8 @@
     let authMode = 'login';
     let selectedPostImage = '';
     let pendingProfilePhoto = '';
+    const openReplyBoxes = new Set();
+    const replyUnsubs = new Map();
 
     async function saveConfig() {
       if (!cloud || !isAdmin) return;
@@ -882,6 +884,29 @@
       return cleanNew;
     }
 
+    async function ensureUniqueUsernameForUser(user, existingData = {}) {
+      let handle = normalizeHandle(existingData.username || '');
+      if (handle.length >= 3) {
+        try {
+          return await reserveUniqueUsername(user.uid, handle, '');
+        } catch (e) {
+          if (e && e.message !== 'HANDLE_TAKEN') return handle;
+        }
+      }
+      const base = normalizeHandle((existingData.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'user')) || 'user') || 'user';
+      const prefix = base.slice(0, 12);
+      for (let i = 0; i < 6; i++) {
+        const suffix = String(Math.floor(1000 + Math.random() * 9000));
+        const candidate = `${prefix}_${suffix}`.slice(0, 20);
+        try {
+          return await reserveUniqueUsername(user.uid, candidate, '');
+        } catch (e) {
+          if (!e || e.message !== 'HANDLE_TAKEN') break;
+        }
+      }
+      return `${user.uid.slice(0, 8).toLowerCase()}`;
+    }
+
     /* ========= تعديل الملف الشخصي ========= */
     const profileModal = document.getElementById('profileModal');
     function openProfileModal() {
@@ -996,7 +1021,7 @@
       }
     });
 
-    /* ========= قسم المشاركات ========= */
+    /* ========= قسم المشاركات والردود ========= */
     const postImgInput = document.getElementById('postImgInput');
     const postImgPreviewWrap = document.getElementById('postImgPreviewWrap');
     const postImgPreview = document.getElementById('postImgPreview');
@@ -1063,11 +1088,67 @@
       }
     });
 
+    function clearReplySubs() {
+      replyUnsubs.forEach(unsub => unsub());
+      replyUnsubs.clear();
+    }
+
+    function watchRepliesForPost(postId, containerEl) {
+      if (!cloud || !containerEl) return;
+      if (replyUnsubs.has(postId)) {
+        replyUnsubs.get(postId)();
+        replyUnsubs.delete(postId);
+      }
+      const { collection, onSnapshot, deleteDoc, doc } = cloud.fs;
+      const unsub = onSnapshot(collection(cloud.db, 'posts', postId, 'replies'), snap => {
+        const replies = [];
+        snap.forEach(d => replies.push({ id: d.id, ...d.data() }));
+        replies.sort((a, b) => ((a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)));
+
+        const countBadge = document.querySelector(`[data-reply-count="${postId}"]`);
+        if (countBadge) countBadge.textContent = String(replies.length);
+
+        if (!replies.length) {
+          containerEl.innerHTML = '<p class="text-xs text-[#c2a999]">لا توجد ردود بعد.</p>';
+          return;
+        }
+        containerEl.innerHTML = '';
+        replies.forEach(r => {
+          const canDelReply = isAdmin || (currentUser && r.uid === currentUser.uid);
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-2xl bg-black/50 border border-orange-500/15 space-y-1';
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(r.authorName || 'مستخدم')}</span>
+                ${r.authorUsername ? `<span class="text-[11px] font-mono text-orange-300/90">@${escapeHtml(r.authorUsername)}</span>` : ''}
+                ${r.isAuthorAdmin ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>' : ''}
+                <span class="text-[10px] text-[#c2a999]">${escapeHtml(r.createdAtText || '')}</span>
+              </div>
+              ${canDelReply ? `<button type="button" data-del-reply="${escapeHtml(r.id)}" class="text-[10px] font-bold text-red-300 hover:text-red-200">حذف</button>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.text || '')}</p>`;
+          item.querySelector('[data-del-reply]')?.addEventListener('click', async () => {
+            try {
+              await deleteDoc(doc(cloud.db, 'posts', postId, 'replies', r.id));
+              showToast('تم حذف الرد');
+            } catch (e) {
+              showToast('تعذّر حذف الرد');
+            }
+          });
+          containerEl.appendChild(item);
+        });
+      }, () => {});
+      replyUnsubs.set(postId, unsub);
+    }
+
     let postsUnsub = null;
     function watchPosts() {
       if (postsUnsub) { postsUnsub(); postsUnsub = null; }
+      clearReplySubs();
       if (!cloud) return;
       postsUnsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts'), snap => {
+        clearReplySubs();
         const listEl = document.getElementById('postsList');
         const countEl = document.getElementById('postsCount');
         const posts = [];
@@ -1086,6 +1167,7 @@
           const livePhoto = (isOwnPost && currentProfile.photoURL) ? currentProfile.photoURL : post.authorPhoto;
           const liveName = (isOwnPost && currentProfile.displayName) ? currentProfile.displayName : (post.authorName || 'مستخدم');
           const liveHandle = (isOwnPost && currentProfile.username) ? `@${currentProfile.username}` : (post.authorUsername ? `@${post.authorUsername}` : '');
+          const isReplyBoxOpen = openReplyBoxes.has(post.id);
 
           const avatarHtml = livePhoto
             ? `<img src="${escapeHtml(livePhoto)}" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />`
@@ -1109,12 +1191,70 @@
               ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">حذف</button>` : ''}
             </div>
             ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
-            ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}`;
+            ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
+            <div class="pt-2 border-t border-white/10 space-y-3">
+              <button type="button" data-toggle-reply="${escapeHtml(post.id)}" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-300 hover:text-orange-200">
+                <span>ردود</span>
+                <span data-reply-count="${escapeHtml(post.id)}" class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-[10px]">0</span>
+              </button>
+              <div data-replies-section="${escapeHtml(post.id)}" class="${isReplyBoxOpen ? '' : 'hidden'} space-y-3">
+                <div data-replies-list="${escapeHtml(post.id)}" class="space-y-2"></div>
+                ${currentUser ? `
+                  <form data-reply-form="${escapeHtml(post.id)}" class="flex gap-2">
+                    <input type="text" maxlength="500" required placeholder="اكتب ردك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-400" />
+                    <button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
+                  </form>
+                ` : '<p class="text-[11px] text-[#c2a999]">سجّل دخولك للرد على هذه المشاركة.</p>'}
+              </div>
+            </div>`;
+
           card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
             if (!confirm('هل تريد حذف هذه المشاركة؟')) return;
             try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast('تم حذف المشاركة'); }
             catch (err) { showToast('تعذّر حذف المشاركة'); }
           });
+
+          const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
+          const repliesSectionEl = card.querySelector(`[data-replies-section="${post.id}"]`);
+          watchRepliesForPost(post.id, repliesListEl);
+
+          card.querySelector('[data-toggle-reply]')?.addEventListener('click', () => {
+            if (openReplyBoxes.has(post.id)) {
+              openReplyBoxes.delete(post.id);
+              repliesSectionEl.classList.add('hidden');
+            } else {
+              openReplyBoxes.add(post.id);
+              repliesSectionEl.classList.remove('hidden');
+            }
+          });
+
+          card.querySelector('[data-reply-form]')?.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            if (!currentUser) return showToast('سجّل دخولك أولاً');
+            if (!currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password')) {
+              return showToast('يرجى تفعيل بريدك الإلكتروني أولاً للرد (تفقّد Spam)');
+            }
+            const input = ev.target.querySelector('input');
+            const replyText = (input.value || '').trim();
+            if (!replyText) return;
+            try {
+              const { collection, addDoc, serverTimestamp } = cloud.fs;
+              await addDoc(collection(cloud.db, 'posts', post.id, 'replies'), {
+                uid: currentUser.uid,
+                authorName: currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم'),
+                authorUsername: currentProfile.username || '',
+                isAuthorAdmin: currentUser.uid === ADMIN_UID,
+                text: replyText,
+                createdAt: serverTimestamp(),
+                createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+              });
+              input.value = '';
+              showToast('تم إرسال ردك');
+            } catch (err) {
+              showToast('تعذّر إرسال الرد، تأكد من تفعيل حسابك وقواعد Firestore');
+            }
+          });
+
           listEl.appendChild(card);
         });
       }, () => {
@@ -1284,9 +1424,12 @@
 
       const provider = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'password';
       const displayName = customName || oldData.displayName || cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
-      const username = normalizeHandle(customHandle || oldData.username || cached.username || '');
+      const username = await ensureUniqueUsernameForUser(user, {
+        username: customHandle || oldData.username || cached.username || '',
+        displayName
+      });
       const photoURL = oldData.photoURL || cached.photoURL || user.photoURL || '';
-      const lastNameChangeMs = oldData.lastNameChangeAt?.toMillis ? oldData.lastNameChangeAt.toMillis() : (cached.lastNameChangeMs || 0);
+      const lastNameChangeMs = oldData.lastNameChangeAt?.toMillis ? oldData.lastNameChangeAt.toMillis() : (cached.lastNameChangeMs || Date.now());
 
       try {
         await setDoc(ref, {
@@ -1298,7 +1441,8 @@
           provider: provider === 'google.com' ? 'Google' : 'Email',
           lastLogin: serverTimestamp(),
           lastLoginText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }),
-          loginCount: increment(1)
+          loginCount: increment(1),
+          lastNameChangeAt: oldData.lastNameChangeAt || serverTimestamp()
         }, { merge: true });
         currentProfile = { displayName, username, photoURL, lastNameChangeMs };
         localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
@@ -1399,20 +1543,23 @@
             return showToast('اسم المستخدم يجب أن يكون 3 أحرف إنجليزية أو أرقام على الأقل');
           }
           const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
+          let assignedHandle = customHandle;
           if (customHandle) {
             try {
-              await reserveUniqueUsername(res.user.uid, customHandle, '');
+              assignedHandle = await reserveUniqueUsername(res.user.uid, customHandle, '');
             } catch (uErr) {
               await cloud.auth.signOut(cloud.authInstance);
               return showToast('اسم المستخدم هذا محجوز بالفعل، جرّب اسماً آخر');
             }
+          } else {
+            assignedHandle = await ensureUniqueUsernameForUser(res.user, { displayName: customName });
           }
           if (customName && cloud.auth.updateProfile) await cloud.auth.updateProfile(res.user, { displayName: customName }).catch(() => {});
           await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', res.user.uid), {
             uid: res.user.uid,
             email: res.user.email || '',
             displayName: customName || email.split('@')[0],
-            username: customHandle,
+            username: assignedHandle,
             lastNameChangeAt: cloud.fs.serverTimestamp()
           }, { merge: true }).catch(() => {});
           if (cloud.auth.sendEmailVerification) await cloud.auth.sendEmailVerification(res.user).catch(() => {});
@@ -1516,15 +1663,24 @@
 
               try {
                 const uSnap = await fs.getDoc(fs.doc(cloud.db, 'users', user.uid));
-                if (uSnap.exists()) {
-                  const ud = uSnap.data();
-                  if (ud.displayName) currentProfile.displayName = ud.displayName;
-                  if (ud.username) currentProfile.username = normalizeHandle(ud.username);
-                  if (ud.photoURL) currentProfile.photoURL = ud.photoURL;
-                  if (ud.lastNameChangeAt?.toMillis) currentProfile.lastNameChangeMs = ud.lastNameChangeAt.toMillis();
-                  localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
-                  applyUserUI();
+                let ud = uSnap.exists() ? uSnap.data() : {};
+                if (ud.displayName) currentProfile.displayName = ud.displayName;
+                if (ud.photoURL) currentProfile.photoURL = ud.photoURL;
+                if (ud.lastNameChangeAt?.toMillis) currentProfile.lastNameChangeMs = ud.lastNameChangeAt.toMillis();
+
+                const assignedHandle = await ensureUniqueUsernameForUser(user, ud);
+                currentProfile.username = assignedHandle;
+                if (!ud.username || !ud.lastNameChangeAt) {
+                  await fs.setDoc(fs.doc(cloud.db, 'users', user.uid), {
+                    uid: user.uid,
+                    email: user.email || '',
+                    displayName: currentProfile.displayName,
+                    username: assignedHandle,
+                    lastNameChangeAt: ud.lastNameChangeAt || fs.serverTimestamp()
+                  }, { merge: true }).catch(() => {});
                 }
+                localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
+                applyUserUI();
               } catch (e) {}
 
               if (welcome.isConnected) { welcome.remove(); document.body.style.overflow = ''; }
