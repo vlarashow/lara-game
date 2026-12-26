@@ -206,7 +206,7 @@
     </div>
   </header>
 
-  <!-- شريط تنبيه التحقق من البريد الإلكتروني (يظهر فقط للمسجلين بالإيميل غير المؤكّدين) -->
+  <!-- شريط تنبيه التحقق من البريد الإلكتروني -->
   <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
       <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
@@ -301,7 +301,7 @@
 
       <!-- Guest Prompt to Sign In -->
       <div class="guest-only mb-8 p-6 rounded-3xl bg-[#120b08]/90 border border-orange-500/30 text-center space-y-3">
-        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك لتتمكن من نشر مشاركة جديدة (كلام وصور)</p>
+        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك بحساب موثّق لتتمكن من نشر مشاركة جديدة (كلام وصور)</p>
         <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">
           تسجيل الدخول أو إنشاء حساب
         </button>
@@ -942,6 +942,10 @@
     document.getElementById('newPostForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!cloud || !currentUser) return showToast('سجّل دخولك أولاً لنشر مشاركة');
+      // منع النشر تماماً إذا لم يتم تفعيل البريد الإلكتروني
+      if (!currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password')) {
+        return showToast('يرجى تفعيل بريدك الإلكتروني أولاً لتتمكن من النشر (تفقّد مجلد Spam)');
+      }
       const text = document.getElementById('postText').value.trim();
       if (!text && !selectedPostImage) return showToast('اكتب كلاماً أو اختر صورة قبل النشر');
 
@@ -963,7 +967,7 @@
         postImgPreviewWrap.classList.add('hidden');
         showToast('تم نشر مشاركتك بنجاح');
       } catch (err) {
-        showToast('تعذّر نشر المشاركة، تحقق من قواعد Firestore');
+        showToast('تعذّر نشر المشاركة، تأكد من تفعيل حسابك وقواعد Firestore');
       } finally {
         btn.disabled = false; btn.textContent = 'نشر المشاركة';
       }
@@ -1293,10 +1297,17 @@
           const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
           if (customName && cloud.auth.updateProfile) await cloud.auth.updateProfile(res.user, { displayName: customName }).catch(() => {});
           if (cloud.auth.sendEmailVerification) await cloud.auth.sendEmailVerification(res.user).catch(() => {});
-          await recordUserLogin(res.user, customName);
-          showToast('تم إنشاء الحساب وإرسال رابط التحقق (تفقّد مجلد Spam)');
+          await cloud.auth.signOut(cloud.authInstance); // منع البقاء مسجلاً قبل تفعيل البريد الحقيقي
+          showToast('تم إرسال رابط التفعيل لبريدك (تفقّد Spam). فعّل حسابك ثم سجّل الدخول');
+          document.getElementById('loginPass').value = '';
+          setAuthMode('login');
+          return;
         } else {
           const res = await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, email, pass);
+          if (!res.user.emailVerified && res.user.providerData?.some(p => p.providerId === 'password')) {
+            await cloud.auth.signOut(cloud.authInstance); // منع الدخول قبل التفعيل
+            return showToast('حسابك غير مفعّل بعد! اضغط على الرابط في بريدك (تفقّد Spam)');
+          }
           await recordUserLogin(res.user);
           showToast('تم تسجيل الدخول بنجاح');
         }
