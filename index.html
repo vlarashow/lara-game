@@ -144,8 +144,12 @@
     }
     #toast.show { opacity: 1; transform: translateY(0); }
 
-    /* أدوات المشرف مخفية عن الزوار */
+    /* أدوات المشرف مخفية عن الزوار والمستخدمين العاديين */
     body:not(.is-admin) .admin-only { display: none !important; }
+    /* عناصر تظهر فقط عند عدم تسجيل الدخول */
+    body.is-logged-in .guest-only { display: none !important; }
+    /* عناصر تظهر فقط عند تسجيل الدخول */
+    body:not(.is-logged-in) .user-only { display: none !important; }
   </style>
 </head>
 <body class="selection:bg-orange-500/40 selection:text-white">
@@ -156,25 +160,44 @@
 
   <!-- Navbar -->
   <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#home" class="flex items-center gap-3 group min-w-0">
-        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-orange-400 shadow-[0_0_16px_rgba(255,107,0,0.55)] shrink-0 bg-[#120b08]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="#home" class="flex items-center gap-2.5 group min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-orange-400 shadow-[0_0_16px_rgba(255,107,0,0.55)] shrink-0 bg-[#120b08]">
           <img id="navAvatar" src="1000043105.png" alt="لارا" onerror="this.onerror=null;this.src='https://placehold.co/120x120/120b08/ff9e00?text=LARA';" class="w-full h-full object-cover" />
         </div>
-        <span id="navBrand" class="font-display text-2xl tracking-wide text-white group-hover:text-orange-300 transition truncate">لارا شو</span>
+        <span id="navBrand" class="font-display text-xl sm:text-2xl tracking-wide text-white group-hover:text-orange-300 transition truncate">لارا شو</span>
       </a>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="toggleManageBtn" type="button" class="admin-only px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/50 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- زر تسجيل الدخول للجميع -->
+        <button id="openAuthBtn" type="button" class="guest-only px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span>دخول / حساب</span>
+        </button>
+
+        <!-- معلومات المستخدم المسجّل حالياً -->
+        <div class="user-only flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-xl border border-orange-500/30 bg-black/50">
+          <img id="userChipAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-6 h-6 rounded-full object-cover border border-orange-400/60" alt="حسابي" />
+          <span id="userChipName" class="hidden sm:inline text-xs font-bold text-orange-100 max-w-[110px] truncate">مستخدم</span>
+          <span id="userAdminBadge" class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
+          <button id="navLogoutBtn" type="button" title="تسجيل الخروج" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1.5 py-0.5 rounded hover:bg-red-500/15 transition">
+            خروج
+          </button>
+        </div>
+
+        <!-- أزرار المشرف فقط -->
+        <button id="toggleManageBtn" type="button" class="admin-only px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/50 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
-          <span class="hidden sm:inline">إدارة وتعديل الموقع</span>
-          <span class="sm:hidden">تعديل</span>
+          <span class="hidden sm:inline">إدارة الموقع</span>
+          <span class="sm:hidden">إدارة</span>
         </button>
 
-        <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
-          <span>+ إضافة عنصر</span>
+        <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
+          <span>+ إضافة</span>
         </button>
       </div>
     </div>
@@ -213,7 +236,7 @@
           </svg>
         </a>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          إعدادات الموقع والفئات
+          إعدادات الموقع وسجل الدخول
         </button>
       </div>
     </section>
@@ -270,12 +293,12 @@
     </div>
   </div>
 
-  <!-- Live Edit Side Drawer -->
+  <!-- Live Edit Side Drawer (Admin Only) -->
   <div id="drawerBackdrop" class="admin-only fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
   <aside id="editDrawer" class="admin-only fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-[#120b08] border-r border-orange-500/30 shadow-2xl flex flex-col">
     <div class="px-5 py-4 border-b border-orange-500/20 flex items-center justify-between">
       <div>
-        <h2 class="text-lg font-black text-orange-300">إدارة وتعديل الموقع</h2>
+        <h2 class="text-lg font-black text-orange-300">لوحة تحكم المشرف</h2>
         <p class="text-xs text-[#c2a999]">تُنشر التعديلات لجميع الزوار فور حفظها</p>
       </div>
       <button id="closeEditBtn" type="button" class="p-2 rounded-lg text-orange-200 hover:bg-orange-500/15 transition" aria-label="إغلاق">
@@ -286,7 +309,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-6">
-      <!-- Visitors -->
+      <!-- Visitors Stats -->
       <div class="grid grid-cols-2 gap-3 text-center">
         <div class="p-3 rounded-xl bg-black/40 border border-orange-500/30">
           <p class="text-xs text-[#c2a999]">إجمالي الدخول</p>
@@ -297,7 +320,19 @@
           <p id="statToday" class="text-2xl font-black text-orange-300">—</p>
         </div>
       </div>
-      <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200">تسجيل خروج المشرف</button>
+
+      <!-- Registered / Logged-in Users Log (Admin Only) -->
+      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-orange-300">سجل من سجّل الدخول</h3>
+          <span id="usersCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
+        </div>
+        <div id="usersLogList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+          <p class="text-[#c2a999] text-center py-2">لا توجد تسجيلات دخول بعد...</p>
+        </div>
+      </div>
+
+      <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition">تسجيل خروج المشرف</button>
 
       <!-- Site Identity & Avatar -->
       <div class="space-y-3">
@@ -417,19 +452,53 @@
         <li>▶️ اللعب مباشرة من المتصفح دون تحميل</li>
         <li>📱 يعمل على الهاتف والحاسوب</li>
       </ul>
-      <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold">استمرار</button>
+      <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold mb-2.5">استمرار كزائر</button>
+      <button id="welcomeLoginBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition">
+        تسجيل الدخول أو إنشاء حساب
+      </button>
     </div>
   </div>
 
-  <!-- Admin Login (الرابط ينتهي بـ #admin) -->
-  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 p-4">
-    <form id="loginForm" class="w-full max-w-sm rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
-      <h2 class="text-lg font-black text-orange-300">دخول المشرف</h2>
-      <input id="loginEmail" type="email" dir="ltr" required autocomplete="username" placeholder="البريد الإلكتروني" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-white" />
-      <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-white" />
-      <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-bold">دخول</button>
-      <button id="loginCancel" type="button" class="w-full py-2 text-xs text-[#c2a999]">إلغاء</button>
-    </form>
+  <!-- Auth Modal (Login / Sign Up / Google) -->
+  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+      <div class="text-center">
+        <h2 id="authTitle" class="text-xl font-black text-orange-300">تسجيل الدخول</h2>
+        <p id="authSubtitle" class="text-xs text-[#c2a999] mt-1">سجّل دخولك بحسابك أو عبر جوجل مباشرة</p>
+      </div>
+
+      <!-- Google Sign-In -->
+      <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm flex items-center justify-center gap-2.5 hover:bg-gray-100 transition shadow">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/>
+        </svg>
+        <span>المتابعة بحساب جوجل</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] text-[#c2a999]">
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+        <span>أو بالبريد الإلكتروني</span>
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+      </div>
+
+      <!-- Email Form -->
+      <form id="loginForm" class="space-y-3">
+        <div id="signupNameWrap" class="hidden">
+          <input id="signupName" type="text" placeholder="الاسم الكامل / اسمك في الموقع" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <input id="loginEmail" type="email" dir="ltr" required autocomplete="username" placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <button id="authSubmitBtn" type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">دخول</button>
+      </form>
+
+      <div class="flex items-center justify-between text-xs pt-1">
+        <button id="toggleAuthModeBtn" type="button" class="text-orange-300 font-bold hover:underline">إنشاء حساب جديد</button>
+        <button id="loginCancel" type="button" class="text-[#c2a999] hover:text-white">إلغاء</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification -->
@@ -501,6 +570,7 @@
     let config = normalizeConfig();
     let cloud = null;
     let isAdmin = false;
+    let authMode = 'login'; // 'login' | 'signup'
 
     async function saveConfig() {
       if (!cloud || !isAdmin) return;
@@ -516,7 +586,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function escapeHtml(str) {
@@ -934,7 +1004,7 @@
       requestAnimationFrame(animate);
     }
 
-    // الترحيب وعدّاد الزوار
+    // الترحيب وعدّاد الزوار ونظام الحسابات
     const welcome = document.getElementById('welcome');
     const loginBox = document.getElementById('loginBox');
 
@@ -951,55 +1021,178 @@
       }
     }
 
+    // تسجيل دخول المستخدم في قاعدة البيانات ليعرفه المشرف
+    async function recordUserLogin(user, customName = '') {
+      if (!cloud || !user) return;
+      const { doc, setDoc, increment, serverTimestamp } = cloud.fs;
+      const provider = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'password';
+      const displayName = customName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      try {
+        await setDoc(doc(cloud.db, 'users', user.uid), {
+          uid: user.uid,
+          email: user.email || '',
+          displayName,
+          photoURL: user.photoURL || '',
+          provider: provider === 'google.com' ? 'Google' : 'Email',
+          lastLogin: serverTimestamp(),
+          lastLoginText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }),
+          loginCount: increment(1)
+        }, { merge: true });
+      } catch (e) {}
+    }
+
     document.getElementById('continueBtn').addEventListener('click', () => {
       welcome.remove();
       document.body.style.overflow = '';
       countVisit();
     });
 
+    document.getElementById('welcomeLoginBtn').addEventListener('click', () => {
+      welcome.remove();
+      document.body.style.overflow = '';
+      setAuthMode('login');
+      showLogin(true);
+    });
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('authTitle').textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+      document.getElementById('authSubtitle').textContent = isSignup ? 'انضم إلى عالم لارا شو خلال ثوانٍ' : 'سجّل دخولك بحسابك أو عبر جوجل مباشرة';
+      document.getElementById('authSubmitBtn').textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
+      document.getElementById('toggleAuthModeBtn').textContent = isSignup ? 'لديك حساب بالفعل؟ سجّل الدخول' : 'إنشاء حساب جديد';
+      document.getElementById('signupNameWrap').classList.toggle('hidden', !isSignup);
+    }
+
     function showLogin(show) {
       loginBox.classList.toggle('hidden', !show);
       loginBox.classList.toggle('flex', show);
     }
+
+    document.getElementById('openAuthBtn').addEventListener('click', () => {
+      setAuthMode('login');
+      showLogin(true);
+    });
+
+    document.getElementById('toggleAuthModeBtn').addEventListener('click', () => {
+      setAuthMode(authMode === 'login' ? 'signup' : 'login');
+    });
+
     function checkAdminLink() {
       if (location.hash !== '#admin' || isAdmin) return;
       if (!cloud) return showToast('لم يتم ربط Firebase بعد');
-      welcome.remove();
+      if (welcome.isConnected) welcome.remove();
       document.body.style.overflow = '';
+      setAuthMode('login');
       showLogin(true);
     }
     window.addEventListener('hashchange', checkAdminLink);
     document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
+
+    // الدخول عبر جوجل مباشرة
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!cloud) return showToast('لم يتم ربط Firebase بعد');
+      try {
+        const provider = new cloud.auth.GoogleAuthProvider();
+        const res = await cloud.auth.signInWithPopup(cloud.authInstance, provider);
+        await recordUserLogin(res.user);
+        showLogin(false);
+        showToast(`أهلاً بك ${res.user.displayName || ''}`);
+      } catch (err) {
+        showToast('تعذّر الدخول عبر جوجل (تأكد من تفعيله في Firebase)');
+      }
+    });
+
+    // الدخول أو إنشاء حساب بالبريد الإلكتروني
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!cloud) return showToast('لم يتم ربط Firebase بعد');
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const customName = document.getElementById('signupName').value.trim();
+
       try {
-        await cloud.auth.signInWithEmailAndPassword(
-          cloud.authInstance,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPass').value
-        );
+        if (authMode === 'signup') {
+          const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
+          if (customName && cloud.auth.updateProfile) {
+            await cloud.auth.updateProfile(res.user, { displayName: customName }).catch(() => {});
+          }
+          await recordUserLogin(res.user, customName);
+          showToast('تم إنشاء حسابك وتسجيل الدخول بنجاح');
+        } else {
+          const res = await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, email, pass);
+          await recordUserLogin(res.user);
+          showToast('تم تسجيل الدخول بنجاح');
+        }
         document.getElementById('loginPass').value = '';
         showLogin(false);
       } catch (err) {
-        showToast('بيانات الدخول غير صحيحة');
+        if (err && err.code === 'auth/email-already-in-use') {
+          showToast('هذا البريد مسجّل مسبقاً، اختر تسجيل الدخول');
+        } else if (err && err.code === 'auth/weak-password') {
+          showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+        } else {
+          showToast('بيانات الدخول غير صحيحة');
+        }
       }
     });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      closeDrawer();
-      cloud.auth.signOut(cloud.authInstance);
-    });
 
+    function doLogout() {
+      closeDrawer();
+      if (cloud) cloud.auth.signOut(cloud.authInstance);
+      showToast('تم تسجيل الخروج');
+    }
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    document.getElementById('navLogoutBtn').addEventListener('click', doLogout);
+
+    // مراقبة الإحصائيات وسجل المستخدمين (للمشرف فقط)
     let statUnsubs = [];
     function watchStats() {
       statUnsubs.forEach(u => u());
       statUnsubs = [];
       if (!isAdmin) return;
-      const { doc, onSnapshot } = cloud.fs;
+      const { doc, collection, onSnapshot } = cloud.fs;
+
       [['total', 'statTotal'], ['day-' + today(), 'statToday']].forEach(([id, el]) => {
         statUnsubs.push(onSnapshot(doc(cloud.db, 'stats', id), snap => {
           document.getElementById(el).textContent = snap.exists() ? snap.data().count : 0;
         }, () => {}));
       });
+
+      // سجل من دخل إلى الموقع
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'users'), snap => {
+        const listEl = document.getElementById('usersLogList');
+        const badgeEl = document.getElementById('usersCountBadge');
+        const users = [];
+        snap.forEach(d => users.push(d.data()));
+        users.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
+
+        badgeEl.textContent = users.length;
+        if (!users.length) {
+          listEl.innerHTML = '<p class="text-[#c2a999] text-center py-2">لا توجد تسجيلات دخول بعد...</p>';
+          return;
+        }
+        listEl.innerHTML = users.map(u => {
+          const isMe = u.uid === ADMIN_UID;
+          const avatar = u.photoURL
+            ? `<img src="${escapeHtml(u.photoURL)}" class="w-8 h-8 rounded-full object-cover border border-orange-400/50 shrink-0" alt="" />`
+            : `<div class="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-400/40 flex items-center justify-center font-bold text-orange-200 shrink-0">${escapeHtml((u.displayName || u.email || 'U').charAt(0).toUpperCase())}</div>`;
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-black/50 border border-orange-500/20">
+              ${avatar}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-white truncate">${escapeHtml(u.displayName || 'مستخدم')}</span>
+                  ${isMe ? '<span class="text-[9px] font-black px-1 rounded bg-orange-500 text-black">مشرف</span>' : ''}
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-orange-200 mr-auto">${escapeHtml(u.provider || 'Email')}</span>
+                </div>
+                <p class="text-[10px] text-[#c2a999] truncate" dir="ltr">${escapeHtml(u.email || '')}</p>
+                <p class="text-[10px] text-orange-300/80">${escapeHtml(u.lastLoginText || '')} • (${u.loginCount || 1} دخول)</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }, () => {}));
     }
 
     async function initCloud() {
@@ -1019,11 +1212,18 @@
 
         await new Promise(resolve => {
           auth.onAuthStateChanged(cloud.authInstance, user => {
-            isAdmin = !!user && user.uid === ADMIN_UID;
+            const loggedIn = !!user;
+            isAdmin = loggedIn && user.uid === ADMIN_UID;
+            document.body.classList.toggle('is-logged-in', loggedIn);
             document.body.classList.toggle('is-admin', isAdmin);
-            if (isAdmin && welcome.isConnected) {
-              welcome.remove();
-              document.body.style.overflow = '';
+
+            if (loggedIn) {
+              document.getElementById('userChipName').textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+              document.getElementById('userChipAvatar').src = user.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
+              if (welcome.isConnected) {
+                welcome.remove();
+                document.body.style.overflow = '';
+              }
             }
             watchStats();
             resolve();
