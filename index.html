@@ -2815,10 +2815,24 @@
         || document.getElementById('tv-modal').classList.contains('open');
     }
     function syncLara() {
-      const show = document.body.classList.contains('is-logged-in') && window.scrollY < 250 && !laraOverlayOpen();
-      laraBtn.hidden = !show;
-      if (!show) laraPanel.hidden = true;
+      // المحادثة المفتوحة لا تُغلق بسبب التمرير (لوحة المفاتيح تحرّك الصفحة)
+      const blocked = !document.body.classList.contains('is-logged-in') || laraOverlayOpen();
+      if (blocked) laraPanel.hidden = true;
+      laraBtn.hidden = blocked || (laraPanel.hidden && window.scrollY >= 250);
     }
+    // إبقاء المحادثة فوق لوحة المفاتيح
+    function fitLara() {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const typing = document.activeElement === document.getElementById('laraInput');
+      laraPanel.style.bottom = typing ? (covered + 8) + 'px' : '';
+      laraPanel.style.height = typing ? Math.min(540, vv.height - 16) + 'px' : '';
+    }
+    window.visualViewport?.addEventListener('resize', fitLara);
+    window.visualViewport?.addEventListener('scroll', fitLara);
+    document.getElementById('laraInput').addEventListener('focus', fitLara);
+    document.getElementById('laraInput').addEventListener('blur', () => setTimeout(fitLara, 200));
     window.addEventListener('scroll', syncLara, { passive: true });
     new MutationObserver(syncLara).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 
@@ -2850,7 +2864,7 @@
       laraPanel.hidden = !laraPanel.hidden;
       if (!laraMsgs.childElementCount) laraSay('أهلاً! أنا Lara.Ai 👋 كيف أساعدك؟');
     });
-    document.getElementById('laraClose').addEventListener('click', () => { laraPanel.hidden = true; });
+    document.getElementById('laraClose').addEventListener('click', () => { laraPanel.hidden = true; syncLara(); });
     document.getElementById('laraForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('laraInput');
@@ -2926,7 +2940,7 @@
     laraBtn.addEventListener('pointercancel', endLaraDrag);
     laraBtn.addEventListener('dragstart', (e) => e.preventDefault());
     laraBtn.addEventListener('mousedown', (e) => e.preventDefault());
-    window.addEventListener('resize', restoreLara);
+    window.addEventListener('resize', () => { if (laraPanel.hidden) restoreLara(); });
     restoreLara();
     syncLara();
   </script>
