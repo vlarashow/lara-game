@@ -147,6 +147,7 @@
     body:not(.is-admin) .admin-only { display: none !important; }
     body.is-logged-in .guest-only { display: none !important; }
     body:not(.is-logged-in) .user-only { display: none !important; }
+    body:not(.is-unverified) .unverified-only { display: none !important; }
   </style>
 </head>
 <body class="selection:bg-orange-500/40 selection:text-white">
@@ -204,6 +205,24 @@
       </div>
     </div>
   </header>
+
+  <!-- شريط تنبيه التحقق من البريد الإلكتروني (يظهر فقط للمسجلين بالإيميل غير المؤكّدين) -->
+  <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+      <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+        <strong class="text-amber-300">يرجى التحقق من بريدك الإلكتروني:</strong>
+        أرسلنا لك رابط تفعيل الحساب. <span class="underline decoration-amber-400/70">قد تجد الرسالة في مجلد الرسائل غير المرغوب فيها (Spam)</span>.
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="resendVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-black hover:bg-amber-300 transition">
+          إعادة إرسال الرابط
+        </button>
+        <button id="checkVerifyBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300/50 text-amber-100 hover:bg-amber-400/15 transition">
+          لقد فعّلته
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main class="relative z-10">
@@ -582,6 +601,11 @@
         <span class="flex-1 h-px bg-orange-500/20"></span>
       </div>
 
+      <!-- تنبيه Spam داخل نافذة الدخول والتسجيل -->
+      <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed text-center">
+        ملاحظة: رسائل <strong>تأكيد الحساب</strong> و<strong>إعادة تعيين كلمة السر</strong> قد تصل في مجلد <strong>الرسائل غير المرغوب فيها (Spam)</strong>.
+      </div>
+
       <form id="loginForm" class="space-y-3">
         <div id="signupNameWrap" class="hidden">
           <input id="signupName" type="text" placeholder="الاسم الكامل / اسمك في الموقع" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
@@ -686,7 +710,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
     }
 
     function escapeHtml(str) {
@@ -1148,7 +1172,6 @@
       for (const id of ['total', 'day-' + today()]) setDoc(doc(cloud.db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {});
     }
 
-    // حفظ عمليات تسجيل الدخول مع الحفاظ التام على الاسم والصورة المعدّلين
     async function recordUserLogin(user, customName = '') {
       if (!cloud || !user) return;
       const { doc, getDoc, setDoc, increment, serverTimestamp } = cloud.fs;
@@ -1193,6 +1216,34 @@
     document.getElementById('toggleAuthModeBtn').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
     document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
 
+    // أزرار شريط التحقق من البريد الإلكتروني
+    document.getElementById('resendVerifyBtn').addEventListener('click', async () => {
+      if (!cloud || !currentUser || !cloud.auth.sendEmailVerification) return;
+      const btn = document.getElementById('resendVerifyBtn');
+      btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+      try {
+        await cloud.auth.sendEmailVerification(currentUser);
+        showToast('تم إرسال رابط التحقق (تفقّد مجلد الرسائل غير المرغوب فيها Spam)');
+      } catch (e) {
+        showToast('يرجى الانتظار قليلاً قبل إعادة الإرسال');
+      } finally {
+        btn.disabled = false; btn.textContent = 'إعادة إرسال الرابط';
+      }
+    });
+
+    document.getElementById('checkVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser || !currentUser.reload) return;
+      try {
+        await currentUser.reload();
+        const isUnverified = !currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password');
+        document.body.classList.toggle('is-unverified', isUnverified);
+        if (!isUnverified) showToast('تم توثيق بريدك الإلكتروني بنجاح!');
+        else showToast('لم يتم التفعيل بعد. اضغط على الرابط في بريدك (تفقّد Spam)');
+      } catch (e) {
+        showToast('تعذّر التحقق الآن، أعد المحاولة بعد قليل');
+      }
+    });
+
     // إعادة تعيين كلمة المرور مع تنبيه Spam
     document.getElementById('forgotPassBtn').addEventListener('click', async () => {
       if (!cloud) return showToast('لم يتم ربط Firebase بعد');
@@ -1200,7 +1251,7 @@
       if (!email) return showToast('اكتب بريدك الإلكتروني في الخانة أولاً ثم اضغط نسيت كلمة المرور');
       try {
         await cloud.auth.sendPasswordResetEmail(cloud.authInstance, email);
-        showToast('تم إرسال الرابط إلى بريدك (تفقّد مجلد الرسائل غير المرغوب فيها Spam إن لم تجده)');
+        showToast('تم إرسال الرابط إلى بريدك (تفقّد مجلد الرسائل غير المرغوب فيها Spam)');
       } catch (err) {
         if (err && err.code === 'auth/user-not-found') showToast('هذا البريد غير مسجّل');
         else if (err && err.code === 'auth/invalid-email') showToast('صيغة البريد الإلكتروني غير صحيحة');
@@ -1241,8 +1292,9 @@
         if (authMode === 'signup') {
           const res = await cloud.auth.createUserWithEmailAndPassword(cloud.authInstance, email, pass);
           if (customName && cloud.auth.updateProfile) await cloud.auth.updateProfile(res.user, { displayName: customName }).catch(() => {});
+          if (cloud.auth.sendEmailVerification) await cloud.auth.sendEmailVerification(res.user).catch(() => {});
           await recordUserLogin(res.user, customName);
-          showToast('تم إنشاء حسابك وتسجيل الدخول بنجاح');
+          showToast('تم إنشاء الحساب وإرسال رابط التحقق (تفقّد مجلد Spam)');
         } else {
           const res = await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, email, pass);
           await recordUserLogin(res.user);
@@ -1308,8 +1360,11 @@
             currentUser = user || null;
             const loggedIn = !!user;
             isAdmin = loggedIn && user.uid === ADMIN_UID;
+            const isUnverified = loggedIn && !user.emailVerified && user.providerData?.some(p => p.providerId === 'password');
+
             document.body.classList.toggle('is-logged-in', loggedIn);
             document.body.classList.toggle('is-admin', isAdmin);
+            document.body.classList.toggle('is-unverified', isUnverified);
 
             if (loggedIn) {
               currentProfile = {
