@@ -686,7 +686,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
     }
 
     function escapeHtml(str) {
@@ -1147,20 +1147,32 @@
       const { doc, setDoc, increment } = cloud.fs;
       for (const id of ['total', 'day-' + today()]) setDoc(doc(cloud.db, 'stats', id), { count: increment(1) }, { merge: true }).catch(() => {});
     }
+
+    // حفظ عمليات تسجيل الدخول مع الحفاظ التام على الاسم والصورة المعدّلين
     async function recordUserLogin(user, customName = '') {
       if (!cloud || !user) return;
-      const { doc, setDoc, increment, serverTimestamp } = cloud.fs;
+      const { doc, getDoc, setDoc, increment, serverTimestamp } = cloud.fs;
+      const ref = doc(cloud.db, 'users', user.uid);
+      const existing = await getDoc(ref).catch(() => null);
+      const oldData = existing && existing.exists() ? existing.data() : {};
+
       const provider = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'password';
-      const displayName = customName || currentProfile.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      const displayName = customName || oldData.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      const photoURL = oldData.photoURL || user.photoURL || '';
+
       try {
-        await setDoc(doc(cloud.db, 'users', user.uid), {
-          uid: user.uid, email: user.email || '', displayName,
-          photoURL: currentProfile.photoURL || user.photoURL || '',
+        await setDoc(ref, {
+          uid: user.uid,
+          email: user.email || '',
+          displayName,
+          photoURL,
           provider: provider === 'google.com' ? 'Google' : 'Email',
           lastLogin: serverTimestamp(),
           lastLoginText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }),
           loginCount: increment(1)
         }, { merge: true });
+        currentProfile = { displayName, photoURL };
+        applyUserUI();
       } catch (e) {}
     }
 
@@ -1181,14 +1193,14 @@
     document.getElementById('toggleAuthModeBtn').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
     document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
 
-    // إعادة تعيين كلمة المرور
+    // إعادة تعيين كلمة المرور مع تنبيه Spam
     document.getElementById('forgotPassBtn').addEventListener('click', async () => {
       if (!cloud) return showToast('لم يتم ربط Firebase بعد');
       const email = document.getElementById('loginEmail').value.trim();
       if (!email) return showToast('اكتب بريدك الإلكتروني في الخانة أولاً ثم اضغط نسيت كلمة المرور');
       try {
         await cloud.auth.sendPasswordResetEmail(cloud.authInstance, email);
-        showToast('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني');
+        showToast('تم إرسال الرابط إلى بريدك (تفقّد مجلد الرسائل غير المرغوب فيها Spam إن لم تجده)');
       } catch (err) {
         if (err && err.code === 'auth/user-not-found') showToast('هذا البريد غير مسجّل');
         else if (err && err.code === 'auth/invalid-email') showToast('صيغة البريد الإلكتروني غير صحيحة');
@@ -1204,7 +1216,7 @@
         const res = await cloud.auth.signInWithPopup(cloud.authInstance, provider);
         await recordUserLogin(res.user);
         showLogin(false);
-        showToast(`أهلاً بك ${res.user.displayName || ''}`);
+        showToast(`أهلاً بك ${currentProfile.displayName || res.user.displayName || ''}`);
       } catch (err) {
         const code = err && err.code ? err.code : '';
         if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
@@ -1281,6 +1293,10 @@
         const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
         const instance = app.initializeApp(FIREBASE_CONFIG);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
+
+        if (auth.setPersistence && auth.browserLocalPersistence) {
+          await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
+        }
 
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
           config = normalizeConfig(snap.exists() ? snap.data() : null);
