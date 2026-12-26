@@ -170,12 +170,12 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
-          <span class="hidden sm:inline">إدارة وتعديل الألعاب</span>
+          <span class="hidden sm:inline">إدارة وتعديل الموقع</span>
           <span class="sm:hidden">تعديل</span>
         </button>
 
         <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
-          <span>+ إضافة لعبة جديدة</span>
+          <span>+ إضافة عنصر</span>
         </button>
       </div>
     </div>
@@ -214,36 +214,36 @@
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href="#games" class="btn-accent px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
-          <span>استكشف الألعاب</span>
+          <span>استكشف المحتوى</span>
           <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </a>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          إعدادات الموقع والصورة
+          إعدادات الموقع والفئات
         </button>
       </div>
     </section>
 
-    <!-- Games Showcase -->
+    <!-- Games Showcase (Grouped by Categories) -->
     <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
             <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>الألعاب التفاعلية</span>
+            <span>مكتبة لارا شو</span>
           </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">اضغط "العب الآن" للتشغيل بملء الشاشة.</p>
+          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <span id="gamesCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200">
-            2 ألعاب متاحة
+            2 عناصر متاحة
           </span>
         </div>
       </div>
 
-      <!-- Cards Grid -->
-      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"></div>
+      <!-- Categories Container -->
+      <div id="gamesGrid" class="space-y-12"></div>
     </section>
 
   </main>
@@ -351,553 +351,46 @@
         </button>
       </div>
 
+      <!-- Manage Categories -->
+      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">إدارة الفئات / الأقسام</h3>
+        <div class="flex gap-2">
+          <input id="newCatInput" type="text" placeholder="فئة جديدة (مثال: قصص الغموض)" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
+          <button id="addCatBtn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إضافة</button>
+        </div>
+        <div id="catsList" class="flex flex-wrap gap-2"></div>
+      </div>
+
       <!-- Add / Edit Game Form -->
       <div id="gameFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
-          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة لعبة جديدة</h3>
+          <h3 id="gameFormTitle" class="text-sm font-black text-orange-300">+ إضافة عنصر / لعبة جديدة</h3>
           <button id="cancelGameEditBtn" type="button" class="hidden text-[11px] font-bold text-red-400 hover:text-red-300">إلغاء التعديل</button>
         </div>
         <input id="gEditId" type="hidden" value="" />
         <div>
-          <label class="block text-xs text-orange-200 mb-1">اسم اللعبة</label>
+          <label class="block text-xs text-orange-200 mb-1">اسم العنصر / اللعبة</label>
           <input id="gTitle" type="text" placeholder="مثال: سر المرآة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">الوسم / التصنيف</label>
-          <input id="gTag" type="text" placeholder="مثال: جديد / ثلاثية الأبعاد" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <label class="block text-xs text-orange-200 mb-1">الفئة / القسم</label>
+          <select id="gCategory" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></select>
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">وصف اللعبة</label>
+          <label class="block text-xs text-orange-200 mb-1">طريقة الفتح للزائر</label>
+          <select id="gOpenMode" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="both">داخل الموقع + زر تبويب جديد (اختياري)</option>
+            <option value="modal">داخل الموقع فقط (ملء الشاشة)</option>
+            <option value="newtab">يفتح مباشرة في تبويب جديد فقط</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">الوسم / التصنيف الصغير</label>
+          <input id="gTag" type="text" placeholder="مثال: جديد / ثلاثية الأبعاد / قصة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">وصف مختصر</label>
           <textarea id="gDesc" rows="2" placeholder="وصف مختصر مشوّق..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1">رابط اللعبة أو اسم ملف HTML</label>
-          <input id="gUrl" type="text" dir="ltr" placeholder="ElevatorTrap.html أو https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">رابط صورة الغلاف (اختياري)</label>
-          <input id="gCover" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">
-          + إضافة اللعبة
-        </button>
-      </div>
-    </div>
-
-    <div class="p-4 border-t border-orange-500/20 bg-black/40 space-y-2">
-      <button id="resetAllBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-red-500/40 text-red-300 hover:bg-red-500/15 transition">
-        استعادة الإعدادات الافتراضية
-      </button>
-    </div>
-  </aside>
-
-  <!-- Admin Login (الرابط ينتهي بـ #admin) -->
-  <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 p-4">
-    <form id="loginForm" class="w-full max-w-sm rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
-      <h2 class="text-lg font-black text-orange-300">دخول المشرف</h2>
-      <p class="text-xs text-[#c2a999]">تظهر أزرار التعديل بعد تسجيل الدخول</p>
-      <p id="loginError" class="text-sm font-bold text-red-400" role="alert"></p>
-      <input id="loginEmail" type="email" dir="ltr" required autocomplete="username" placeholder="البريد الإلكتروني" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-white" />
-      <input id="loginPass" type="password" dir="ltr" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-white" />
-      <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-bold">دخول</button>
-    </form>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
-    تم الحفظ بنجاح
-  </div>
-
-  <script>
-    /* ========= إعدادات Firebase: الصق قيم مشروعك هنا ========= */
-    const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
-      authDomain: 'lara-show.firebaseapp.com',
-      projectId: 'lara-show',
-      appId: '1:836765177428:web:99bf00b8d957788e9a3fc1'
-    };
-    const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
-    /* ========================================================= */
-
-    const DEFAULT_CONFIG = {
-      brand: 'لارا شو',
-      heroTitle: 'لارا شو',
-      heroSubtitle: 'ادخل إلى كواليس الغموض والقصص التفاعلية. اختبر قراراتك في ليالٍ لا تنام، واكتشف ما يختبئ خلف أبواب المصعد في الطابق الثالث عشر.',
-      accent: '#ff6b00',
-      avatar: '1000043105.png',
-      games: [
-        {
-          id: 'old-apt',
-          title: 'الشقة القديمة',
-          tag: 'جديد',
-          desc: 'لعبة رعب نفسي تفاعلية من عشر ليالٍ وأربع نهايات.',
-          url: 'الشقة_القديمة__اعربي انجليزيللعبة.html',
-          cover: ''
-        },
-        {
-          id: 'elevator-trap',
-          title: 'فخ المصعد',
-          tag: 'ثلاثية الأبعاد',
-          desc: 'لعبة رعب ثلاثية الأبعاد في الطابق الثالث عشر.',
-          url: 'ElevatorTrap.html',
-          cover: ''
-        }
-      ]
-    };
-
-    function normalizeConfig(data) {
-      const c = Object.assign(structuredClone(DEFAULT_CONFIG), data || {});
-      if (!Array.isArray(c.games) || !c.games.length) c.games = structuredClone(DEFAULT_CONFIG.games);
-      return c;
-    }
-
-    const PREVIEW_KEY = 'lara_show_orange_config_v2';   // نفس مفتاح نسختك القديمة
-    const isLinked = !FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
-    function loadPreview() {
-      try { return JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch (e) { return null; }
-    }
-    let config = normalizeConfig(isLinked ? null : loadPreview());
-    let cloud = null;      // اتصال Firebase
-    let isAdmin = false;
-
-    async function saveConfig() {
-      if (!isLinked) {
-        try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(config)); } catch (e) {}
-        return;
-      }
-      if (!cloud || !isAdmin) return;
-      try {
-        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), config);
-      } catch (e) {
-        showToast('تعذّر الحفظ، تحقق من الاتصال والصلاحيات');
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderSite() {
-      document.documentElement.style.setProperty('--accent', config.accent);
-      document.title = `${config.brand} | لوحة المشرف`;
-      document.getElementById('navBrand').textContent = config.brand;
-      document.getElementById('heroTitle').textContent = config.heroTitle;
-      document.getElementById('heroSubtitle').textContent = config.heroSubtitle;
-      document.getElementById('footerText').textContent = `${config.brand} — جميع الحقوق محفوظة © ${new Date().getFullYear()}`;
-      document.getElementById('gamesCount').textContent = `${config.games.length} ألعاب متاحة`;
-
-      ['navAvatar', 'heroAvatar', 'previewAvatar'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = config.avatar || '1000043105.png';
-      });
-
-      const grid = document.getElementById('gamesGrid');
-      grid.innerHTML = '';
-
-      config.games.forEach((game, idx) => {
-        const card = document.createElement('article');
-        card.className = 'game-card flex flex-col justify-between';
-
-        const coverHtml = game.cover
-          ? `<div class="h-44 w-full overflow-hidden border-b border-orange-500/20">
-               <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)}" onerror="this.onerror=null;this.parentElement.style.display='none';" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
-             </div>`
-          : '';
-
-        card.innerHTML = `
-          <div class="card-sheen"></div>
-          ${coverHtml}
-          <div class="relative z-10 p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">
-                  ${escapeHtml(game.tag || 'تفاعلية')}
-                </span>
-                <span class="text-xs font-mono text-orange-300/60">#0${idx + 1}</span>
-              </div>
-
-              <h3 class="text-2xl sm:text-3xl font-black text-white mb-2.5">${escapeHtml(game.title)}</h3>
-              <p class="text-sm sm:text-base text-[#e2cfc2] leading-relaxed">${escapeHtml(game.desc)}</p>
-            </div>
-
-            <div class="space-y-3 pt-2">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" data-play="${idx}" class="btn-accent flex-1 sm:flex-none px-6 py-3 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <span>العب الآن</span>
-                </button>
-                <a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition inline-flex items-center gap-1.5">
-                  <span>تبويب جديد</span>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-              </div>
-
-              <!-- Direct Card Edit & Delete Actions -->
-              <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
-                <button type="button" data-edit="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25 transition">
-                  تعديل
-                </button>
-                <button type="button" data-del="${idx}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition">
-                  حذف
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        // 3D Tilt & Orange Sheen
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const px = (x / rect.width) - 0.5;
-          const py = (y / rect.height) - 0.5;
-          card.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-4px)`;
-          card.style.setProperty('--mx', `${x}px`);
-          card.style.setProperty('--my', `${y}px`);
-        });
-        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-
-        card.querySelector('[data-play]').addEventListener('click', () => openGameModal(game));
-        card.querySelector('[data-edit]').addEventListener('click', () => startEditGame(game));
-        card.querySelector('[data-del]').addEventListener('click', () => deleteGame(idx));
-
-        grid.appendChild(card);
-      });
-    }
-
-    // Modal Player
-    const gameModal = document.getElementById('gameModal');
-    const gameFrame = document.getElementById('gameFrame');
-    function openGameModal(game) {
-      document.getElementById('modalTitle').textContent = game.title;
-      document.getElementById('modalBadge').textContent = game.tag || 'لعبة';
-      document.getElementById('modalNewTab').href = game.url;
-      gameFrame.src = game.url;
-      gameModal.classList.remove('hidden');
-      gameModal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeGameModal() {
-      gameModal.classList.add('hidden');
-      gameModal.classList.remove('flex');
-      gameFrame.src = 'about:blank';
-      document.body.style.overflow = '';
-    }
-    document.getElementById('closeModalBtn').addEventListener('click', closeGameModal);
-
-    // Drawer Logic
-    const editDrawer = document.getElementById('editDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    function openDrawer(focusAdd = false) {
-      if (!isAdmin) return;
-      document.getElementById('inBrand').value = config.brand;
-      document.getElementById('inTitle').value = config.heroTitle;
-      document.getElementById('inSubtitle').value = config.heroSubtitle;
-      document.getElementById('inAccent').value = config.accent;
-      document.getElementById('inAvatarUrl').value = config.avatar;
-      drawerBackdrop.classList.remove('hidden');
-      editDrawer.classList.add('open');
-      if (focusAdd) {
-        resetGameForm();
-        setTimeout(() => document.getElementById('gameFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
-      }
-    }
-    function closeDrawer() {
-      editDrawer.classList.remove('open');
-      drawerBackdrop.classList.add('hidden');
-    }
-
-    document.getElementById('toggleManageBtn').addEventListener('click', () => openDrawer(false));
-    document.getElementById('heroManageBtn').addEventListener('click', () => openDrawer(false));
-    document.getElementById('quickAddBtn').addEventListener('click', () => openDrawer(true));
-    document.getElementById('closeEditBtn').addEventListener('click', closeDrawer);
-    drawerBackdrop.addEventListener('click', closeDrawer);
-
-    document.querySelectorAll('.preset-color').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('inAccent').value = btn.dataset.color;
-      });
-    });
-
-    // Upload local image for Lara avatar
-    document.getElementById('inAvatarFile').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 400 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * k);
-        c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(img.src);
-        config.avatar = c.toDataURL('image/jpeg', 0.85);
-        document.getElementById('inAvatarUrl').value = '';
-        saveConfig();
-        renderSite();
-        showToast('تم تحديث صورة لارا');
-      };
-      img.src = URL.createObjectURL(file);
-    });
-
-    document.getElementById('saveSiteBtn').addEventListener('click', () => {
-      config.brand = document.getElementById('inBrand').value.trim() || DEFAULT_CONFIG.brand;
-      config.heroTitle = document.getElementById('inTitle').value.trim() || DEFAULT_CONFIG.heroTitle;
-      config.heroSubtitle = document.getElementById('inSubtitle').value.trim() || DEFAULT_CONFIG.heroSubtitle;
-      config.accent = document.getElementById('inAccent').value || DEFAULT_CONFIG.accent;
-      const urlVal = document.getElementById('inAvatarUrl').value.trim();
-      if (urlVal) config.avatar = urlVal;
-      saveConfig();
-      renderSite();
-      showToast('تم حفظ إعدادات الموقع');
-    });
-
-    // Add / Edit Game
-    function resetGameForm() {
-      document.getElementById('gEditId').value = '';
-      document.getElementById('gTitle').value = '';
-      document.getElementById('gTag').value = '';
-      document.getElementById('gDesc').value = '';
-      document.getElementById('gUrl').value = '';
-      document.getElementById('gCover').value = '';
-      document.getElementById('gameFormTitle').textContent = '+ إضافة لعبة جديدة';
-      document.getElementById('saveGameBtn').textContent = '+ إضافة اللعبة';
-      document.getElementById('cancelGameEditBtn').classList.add('hidden');
-    }
-
-    function startEditGame(game) {
-      openDrawer(false);
-      document.getElementById('gEditId').value = game.id;
-      document.getElementById('gTitle').value = game.title;
-      document.getElementById('gTag').value = game.tag || '';
-      document.getElementById('gDesc').value = game.desc || '';
-      document.getElementById('gUrl').value = game.url || '';
-      document.getElementById('gCover').value = game.cover || '';
-      document.getElementById('gameFormTitle').textContent = `تعديل اللعبة: ${game.title}`;
-      document.getElementById('saveGameBtn').textContent = 'حفظ تعديلات اللعبة';
-      document.getElementById('cancelGameEditBtn').classList.remove('hidden');
-      setTimeout(() => document.getElementById('gameFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
-    }
-
-    function deleteGame(idx) {
-      if (config.games.length <= 1) {
-        showToast('يجب إبقاء لعبة واحدة على الأقل');
-        return;
-      }
-      config.games.splice(idx, 1);
-      saveConfig();
-      renderSite();
-      showToast('تم حذف اللعبة');
-    }
-
-    document.getElementById('cancelGameEditBtn').addEventListener('click', resetGameForm);
-
-    document.getElementById('saveGameBtn').addEventListener('click', () => {
-      const editId = document.getElementById('gEditId').value;
-      const title = document.getElementById('gTitle').value.trim();
-      const url = document.getElementById('gUrl').value.trim();
-      if (!title || !url) {
-        showToast('أدخل اسم اللعبة ورابطها أولاً');
-        return;
-      }
-      const data = {
-        id: editId || ('game-' + Date.now()),
-        title,
-        tag: document.getElementById('gTag').value.trim() || 'لعبة',
-        desc: document.getElementById('gDesc').value.trim() || 'تجربة تفاعلية جديدة داخل عالم لارا شو.',
-        url,
-        cover: document.getElementById('gCover').value.trim()
-      };
-
-      if (editId) {
-        const idx = config.games.findIndex(g => g.id === editId);
-        if (idx !== -1) config.games[idx] = data;
-        showToast('تم حفظ تعديلات اللعبة');
-      } else {
-        config.games.push(data);
-        showToast('تمت إضافة اللعبة الجديدة');
-      }
-
-      saveConfig();
-      renderSite();
-      resetGameForm();
-    });
-
-    // Reset Defaults
-    document.getElementById('resetAllBtn').addEventListener('click', () => {
-      config = structuredClone(DEFAULT_CONFIG);
-      saveConfig();
-      renderSite();
-      resetGameForm();
-      closeDrawer();
-      showToast('تمت استعادة الإعدادات الافتراضية');
-    });
-
-    // Orange Glowing Particles Background
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, particles = [];
-    const mouse = { x: -1000, y: -1000 };
-
-    function resizeCanvas() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      particles = Array.from({ length: Math.min(60, Math.floor((w * h) / 20000)) }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2.2 + 0.6,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: -Math.random() * 0.45 - 0.1,
-        a: Math.random() * 0.55 + 0.18
-      }));
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-
-    function animate() {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 110 && d > 0) {
-          p.x += (dx / d) * 0.5;
-          p.y += (dy / d) * 0.5;
-        }
-        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 130, 20, ${p.a})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(animate);
-    }
-
-    // الترحيب وعدّاد الزوار
-    const loginBox = document.getElementById('loginBox');
-
-    function today() {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date());
-    }
-
-    function loginError(msg) {
-      document.getElementById('loginError').textContent = msg;
-    }
-    function showLogin(show) {
-      loginBox.classList.toggle('hidden', !show);
-      loginBox.classList.toggle('flex', show);
-    }
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!cloud) return loginError('لم يكتمل الاتصال. تأكد من الإنترنت، وافتح الصفحة من رابط الموقع ثم أعد تحميلها.');
-      loginError('جارٍ الدخول...');
-      try {
-        await cloud.auth.signInWithEmailAndPassword(
-          cloud.authInstance,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPass').value
-        );
-        document.getElementById('loginPass').value = '';
-      } catch (err) {
-        const code = (err && err.code) || '';
-        const known = {
-          'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة',
-          'auth/unauthorized-domain': 'أضف نطاق الموقع إلى النطاقات المعتمدة في Firebase',
-          'auth/operation-not-allowed': 'فعّل البريد وكلمة المرور في Firebase',
-          'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة',
-          'auth/network-request-failed': 'تعذّر الاتصال بالإنترنت'
-        };
-        loginError(known[code] || ('تعذّر الدخول: ' + code));
-      }
-    });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      closeDrawer();
-      cloud.auth.signOut(cloud.authInstance);
-    });
-
-    let statUnsubs = [];
-    function watchStats() {
-      statUnsubs.forEach(u => u());
-      statUnsubs = [];
-      if (!isAdmin) return;
-      const { doc, onSnapshot } = cloud.fs;
-      [['total', 'statTotal'], ['day-' + today(), 'statToday']].forEach(([id, el]) => {
-        statUnsubs.push(onSnapshot(doc(cloud.db, 'stats', id), snap => {
-          const n = snap.exists() ? snap.data().count : 0;
-          document.getElementById(el).textContent = n;
-          document.getElementById(el.replace('stat', 'bar')).textContent = n;
-        }, () => {}));
-      });
-    }
-
-    async function initCloud() {
-      if (FIREBASE_CONFIG.apiKey.startsWith('PASTE_')) return;
-      try {
-        const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-        const [app, auth, fs] = await Promise.all(
-          ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f))
-        );
-        const instance = app.initializeApp(FIREBASE_CONFIG);
-        cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
-
-        fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
-          config = normalizeConfig(snap.exists() ? snap.data() : null);
-          renderSite();
-        }, () => {});
-
-        await new Promise(resolve => {
-          auth.onAuthStateChanged(cloud.authInstance, user => {
-            isAdmin = !!user && user.uid === ADMIN_UID;
-            if (user && !isAdmin) {
-              loginError('هذا الحساب ليس حساب المشرف. ادخل بالحساب الآخر.');
-              auth.signOut(cloud.authInstance);
-            } else if (isAdmin) {
-              loginError('');
-            }
-            document.body.classList.toggle('is-admin', isAdmin);
-            showLogin(!isAdmin);
-            document.getElementById('adminStatus').textContent = isAdmin ? 'وضع المشرف: تعديلاتك تظهر لكل الزوار' : 'سجّل الدخول للتعديل';
-            watchStats();
-            resolve();
-          });
-        });
-      } catch (e) {
-        cloud = null;
-      }
-    }
-
-    resizeCanvas();
-    animate();
-    renderSite();
-    if (isLinked) {
-      showLogin(true);
-      initCloud().then(() => { if (!cloud) loginError('تعذّر الاتصال بـ Firebase. افتح الصفحة من رابط الموقع ثم أعد تحميلها.'); });
-    } else {
-      isAdmin = true;
-      document.body.classList.add('is-admin');
-      document.getElementById('adminStatus').textContent = 'وضع المعاينة: التعديلات محفوظة على جهازك فقط ولا تصل للزوار';
-      document.getElementById('logoutBtn').classList.add('hidden');
-    }
-  </script>
-</body>
-</html>
+          <label cla
