@@ -893,18 +893,16 @@
           photoURL: finalPhoto
         }, { merge: true });
 
-        if (cloud.auth.updateProfile) {
-          const authUpdates = { displayName: newName };
-          if (finalPhoto && !finalPhoto.startsWith('data:')) authUpdates.photoURL = finalPhoto;
-          await cloud.auth.updateProfile(currentUser, authUpdates).catch(() => {});
-        }
+        // حفظ نسخة محلية في المتصفح لضمان عدم اختفائها أبداً عند التحديث
+        localStorage.setItem('lara_profile_' + currentUser.uid, JSON.stringify({ displayName: newName, photoURL: finalPhoto }));
 
         currentProfile = { displayName: newName, photoURL: finalPhoto };
         applyUserUI();
         closeProfileModal();
         showToast('تم تحديث ملفك الشخصي بنجاح');
       } catch (err) {
-        showToast('تعذّر حفظ الملف الشخصي، تحقق من قواعد Firestore');
+        console.error(err);
+        showToast('تعذّر الحفظ في Firestore، تأكد من نشر قواعد الحماية (Rules)');
       } finally {
         btn.disabled = false; btn.textContent = 'حفظ التغييرات';
       }
@@ -1183,9 +1181,12 @@
       const existing = await getDoc(ref).catch(() => null);
       const oldData = existing && existing.exists() ? existing.data() : {};
 
+      let cached = {};
+      try { cached = JSON.parse(localStorage.getItem('lara_profile_' + user.uid) || '{}'); } catch (e) {}
+
       const provider = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'password';
-      const displayName = customName || oldData.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
-      const photoURL = oldData.photoURL || user.photoURL || '';
+      const displayName = customName || oldData.displayName || cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      const photoURL = oldData.photoURL || cached.photoURL || user.photoURL || '';
 
       try {
         await setDoc(ref, {
@@ -1199,6 +1200,7 @@
           loginCount: increment(1)
         }, { merge: true });
         currentProfile = { displayName, photoURL };
+        localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
         applyUserUI();
       } catch (e) {}
     }
@@ -1378,19 +1380,30 @@
             document.body.classList.toggle('is-unverified', isUnverified);
 
             if (loggedIn) {
+              // 1. اقرأ النسخة المحلية فوراً حتى لا تختفي الصورة أثناء التحميل
+              let cached = {};
+              try { cached = JSON.parse(localStorage.getItem('lara_profile_' + user.uid) || '{}'); } catch (e) {}
+
               currentProfile = {
-                displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
-                photoURL: user.photoURL || ''
+                displayName: cached.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم'),
+                photoURL: cached.photoURL || user.photoURL || ''
               };
+              applyUserUI();
+
+              // 2. حدّثها من Firestore إن وُجدت بيانات أحدث
               try {
                 const uSnap = await fs.getDoc(fs.doc(cloud.db, 'users', user.uid));
                 if (uSnap.exists()) {
                   const ud = uSnap.data();
                   if (ud.displayName) currentProfile.displayName = ud.displayName;
                   if (ud.photoURL) currentProfile.photoURL = ud.photoURL;
+                  localStorage.setItem('lara_profile_' + user.uid, JSON.stringify(currentProfile));
+                  applyUserUI();
                 }
-              } catch (e) {}
-              applyUserUI();
+              } catch (e) {
+                console.warn('تعذر قراءة الملف الشخصي من Firestore:', e);
+              }
+
               if (welcome.isConnected) { welcome.remove(); document.body.style.overflow = ''; }
             }
             watchStats();
