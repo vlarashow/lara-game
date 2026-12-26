@@ -115,6 +115,18 @@
     }
     .game-card:hover .card-sheen { opacity: 1; }
 
+    /* Post Cards */
+    .post-card {
+      background: linear-gradient(155deg, rgba(24, 14, 9, 0.92), rgba(12, 7, 5, 0.96));
+      border: 1px solid rgba(255, 158, 0, 0.18);
+      border-radius: 22px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .post-card:hover {
+      border-color: rgba(255, 158, 0, 0.42);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
     /* Glowing orange buttons */
     .btn-accent {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -169,6 +181,10 @@
       </a>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
+          المشاركات
+        </a>
+
         <!-- زر تسجيل الدخول للجميع -->
         <button id="openAuthBtn" type="button" class="guest-only px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -235,6 +251,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </a>
+        <a href="#posts" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
+          المشاركات
+        </a>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
           إعدادات الموقع وسجل الدخول
         </button>
@@ -242,7 +261,7 @@
     </section>
 
     <!-- Games Showcase (Grouped by Categories) -->
-    <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
+    <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
@@ -260,6 +279,70 @@
 
       <!-- Categories Container -->
       <div id="gamesGrid" class="space-y-12"></div>
+    </section>
+
+    <!-- Community Posts Section (المشاركات) -->
+    <section id="posts" class="max-w-4xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
+            <span>المشاركات</span>
+          </h2>
+          <p class="mt-1.5 text-sm text-[#c2a999]">شارك صورتك أو رأيك أو قصتك مع مجتمع لارا شو.</p>
+        </div>
+        <span id="postsCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
+          0 مشاركات
+        </span>
+      </div>
+
+      <!-- Guest Prompt to Sign In -->
+      <div class="guest-only mb-8 p-6 rounded-3xl bg-[#120b08]/90 border border-orange-500/30 text-center space-y-3">
+        <p class="text-sm sm:text-base text-[#e8d5c8] font-bold">سجّل دخولك لتتمكن من نشر مشاركة جديدة (كلام وصور)</p>
+        <button id="postsLoginPromptBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-extrabold">
+          تسجيل الدخول أو إنشاء حساب
+        </button>
+      </div>
+
+      <!-- Create Post Form (Logged-in Users Only) -->
+      <form id="newPostForm" class="user-only mb-10 p-5 sm:p-6 rounded-3xl bg-[#120b08]/95 border border-orange-500/35 shadow-xl space-y-4">
+        <div class="flex items-center gap-3">
+          <img id="postFormAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />
+          <div class="min-w-0">
+            <p id="postFormAuthor" class="text-sm font-bold text-white truncate">مستخدم</p>
+            <p class="text-[11px] text-[#c2a999]">شارك لحظتك أو رأيك مع الجميع</p>
+          </div>
+        </div>
+
+        <textarea id="postText" rows="3" maxlength="1000" placeholder="اكتب كلامك أو قصتك أو رأيك هنا..." class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-orange-500/25 text-sm sm:text-base text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400 resize-none"></textarea>
+
+        <!-- Image Preview -->
+        <div id="postImgPreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-orange-500/30 bg-black/60">
+          <img id="postImgPreview" src="" alt="معاينة الصورة" class="w-full max-h-80 object-contain" />
+          <button id="removePostImgBtn" type="button" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/80 text-red-400 hover:bg-red-600 hover:text-white font-black transition flex items-center justify-center" title="إزالة الصورة">
+            ×
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>إرفاق صورة</span>
+            <input id="postImgInput" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <button id="publishPostBtn" type="submit" class="btn-accent px-7 py-2.5 rounded-xl text-sm font-extrabold">
+            نشر المشاركة
+          </button>
+        </div>
+      </form>
+
+      <!-- Posts Feed -->
+      <div id="postsList" class="space-y-6">
+        <p class="text-center text-sm text-[#c2a999] py-8">جاري تحميل المشاركات...</p>
+      </div>
     </section>
 
   </main>
@@ -449,8 +532,8 @@
       <ul class="space-y-2 text-right text-sm text-[#e8d5c8] mb-6">
         <li>🎭 قصص تفاعلية، قراراتك فيها تغيّر النهاية</li>
         <li>👻 ألعاب رعب وغموض، منها ثلاثية الأبعاد</li>
+        <li>💬 قسم المشاركات لنشر الصور والآراء</li>
         <li>▶️ اللعب مباشرة من المتصفح دون تحميل</li>
-        <li>📱 يعمل على الهاتف والحاسوب</li>
       </ul>
       <button id="continueBtn" type="button" class="btn-accent w-full py-3 rounded-2xl font-extrabold mb-2.5">استمرار كزائر</button>
       <button id="welcomeLoginBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition">
@@ -569,8 +652,10 @@
 
     let config = normalizeConfig();
     let cloud = null;
+    let currentUser = null;
     let isAdmin = false;
-    let authMode = 'login'; // 'login' | 'signup'
+    let authMode = 'login';
+    let selectedPostImage = '';
 
     async function saveConfig() {
       if (!cloud || !isAdmin) return;
@@ -764,6 +849,150 @@
         });
 
         container.appendChild(section);
+      });
+    }
+
+    /* ========= قسم المشاركات (Community Posts) ========= */
+    const postImgInput = document.getElementById('postImgInput');
+    const postImgPreviewWrap = document.getElementById('postImgPreviewWrap');
+    const postImgPreview = document.getElementById('postImgPreview');
+
+    postImgInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 820;
+        const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        selectedPostImage = c.toDataURL('image/jpeg', 0.78);
+        postImgPreview.src = selectedPostImage;
+        postImgPreviewWrap.classList.remove('hidden');
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById('removePostImgBtn').addEventListener('click', () => {
+      selectedPostImage = '';
+      postImgInput.value = '';
+      postImgPreview.src = '';
+      postImgPreviewWrap.classList.add('hidden');
+    });
+
+    document.getElementById('postsLoginPromptBtn').addEventListener('click', () => {
+      setAuthMode('login');
+      showLogin(true);
+    });
+
+    document.getElementById('newPostForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cloud || !currentUser) {
+        showToast('سجّل دخولك أولاً لنشر مشاركة');
+        return;
+      }
+      const text = document.getElementById('postText').value.trim();
+      if (!text && !selectedPostImage) {
+        showToast('اكتب كلاماً أو اختر صورة قبل النشر');
+        return;
+      }
+
+      const btn = document.getElementById('publishPostBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري النشر...';
+
+      try {
+        const { collection, addDoc, serverTimestamp } = cloud.fs;
+        const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم');
+        await addDoc(collection(cloud.db, 'posts'), {
+          uid: currentUser.uid,
+          authorName,
+          authorPhoto: currentUser.photoURL || '',
+          isAuthorAdmin: currentUser.uid === ADMIN_UID,
+          text,
+          image: selectedPostImage || '',
+          createdAt: serverTimestamp(),
+          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+        });
+        document.getElementById('postText').value = '';
+        selectedPostImage = '';
+        postImgInput.value = '';
+        postImgPreview.src = '';
+        postImgPreviewWrap.classList.add('hidden');
+        showToast('تم نشر مشاركتك بنجاح');
+      } catch (err) {
+        showToast('تعذّر نشر المشاركة، تحقق من قواعد Firestore');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'نشر المشاركة';
+      }
+    });
+
+    let postsUnsub = null;
+    function watchPosts() {
+      if (postsUnsub) { postsUnsub(); postsUnsub = null; }
+      if (!cloud) return;
+      const { collection, onSnapshot } = cloud.fs;
+      postsUnsub = onSnapshot(collection(cloud.db, 'posts'), snap => {
+        const listEl = document.getElementById('postsList');
+        const countEl = document.getElementById('postsCount');
+        const posts = [];
+        snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+        posts.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+
+        countEl.textContent = `${posts.length} مشاركات`;
+        if (!posts.length) {
+          listEl.innerHTML = '<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">لا توجد مشاركات بعد. كن أول من يشارك!</p>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        posts.forEach(post => {
+          const canDelete = isAdmin || (currentUser && post.uid === currentUser.uid);
+          const avatarHtml = post.authorPhoto
+            ? `<img src="${escapeHtml(post.authorPhoto)}" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />`
+            : `<div class="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-400/50 flex items-center justify-center font-black text-orange-200 shrink-0">${escapeHtml((post.authorName || 'U').charAt(0).toUpperCase())}</div>`;
+
+          const card = document.createElement('article');
+          card.className = 'post-card p-5 sm:p-6 space-y-4';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(post.authorName || 'مستخدم')}</h4>
+                    ${post.isAuthorAdmin ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
+                </div>
+              </div>
+              ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">حذف</button>` : ''}
+            </div>
+            ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
+            ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
+          `;
+
+          const delBtn = card.querySelector('[data-del-post]');
+          if (delBtn) {
+            delBtn.addEventListener('click', async () => {
+              if (!confirm('هل تريد حذف هذه المشاركة؟')) return;
+              try {
+                await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id));
+                showToast('تم حذف المشاركة');
+              } catch (err) {
+                showToast('تعذّر حذف المشاركة');
+              }
+            });
+          }
+
+          listEl.appendChild(card);
+        });
+      }, () => {
+        document.getElementById('postsList').innerHTML = '<p class="text-center text-sm text-[#c2a999] py-6">تأكد من تحديث قواعد Firestore لقسم المشاركات.</p>';
       });
     }
 
@@ -1021,7 +1250,6 @@
       }
     }
 
-    // تسجيل دخول المستخدم في قاعدة البيانات ليعرفه المشرف
     async function recordUserLogin(user, customName = '') {
       if (!cloud || !user) return;
       const { doc, setDoc, increment, serverTimestamp } = cloud.fs;
@@ -1089,7 +1317,6 @@
     window.addEventListener('hashchange', checkAdminLink);
     document.getElementById('loginCancel').addEventListener('click', () => showLogin(false));
 
-    // الدخول عبر جوجل مباشرة
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
       if (!cloud) return showToast('لم يتم ربط Firebase بعد');
       try {
@@ -1103,7 +1330,6 @@
       }
     });
 
-    // الدخول أو إنشاء حساب بالبريد الإلكتروني
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!cloud) return showToast('لم يتم ربط Firebase بعد');
@@ -1145,7 +1371,6 @@
     document.getElementById('logoutBtn').addEventListener('click', doLogout);
     document.getElementById('navLogoutBtn').addEventListener('click', doLogout);
 
-    // مراقبة الإحصائيات وسجل المستخدمين (للمشرف فقط)
     let statUnsubs = [];
     function watchStats() {
       statUnsubs.forEach(u => u());
@@ -1159,7 +1384,6 @@
         }, () => {}));
       });
 
-      // سجل من دخل إلى الموقع
       statUnsubs.push(onSnapshot(collection(cloud.db, 'users'), snap => {
         const listEl = document.getElementById('usersLogList');
         const badgeEl = document.getElementById('usersCountBadge');
@@ -1212,20 +1436,26 @@
 
         await new Promise(resolve => {
           auth.onAuthStateChanged(cloud.authInstance, user => {
+            currentUser = user || null;
             const loggedIn = !!user;
             isAdmin = loggedIn && user.uid === ADMIN_UID;
             document.body.classList.toggle('is-logged-in', loggedIn);
             document.body.classList.toggle('is-admin', isAdmin);
 
             if (loggedIn) {
-              document.getElementById('userChipName').textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
-              document.getElementById('userChipAvatar').src = user.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
+              const name = user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+              const pic = user.photoURL || 'https://placehold.co/64x64/120b08/ff9e00?text=U';
+              document.getElementById('userChipName').textContent = name;
+              document.getElementById('userChipAvatar').src = pic;
+              document.getElementById('postFormAuthor').textContent = name;
+              document.getElementById('postFormAvatar').src = pic;
               if (welcome.isConnected) {
                 welcome.remove();
                 document.body.style.overflow = '';
               }
             }
             watchStats();
+            watchPosts();
             resolve();
           });
         });
