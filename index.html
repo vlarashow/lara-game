@@ -414,7 +414,7 @@
         </div>
         <div>
           <label class="block text-xs text-orange-200 mb-1">أو رابط صورة شخصية (اختياري)</label>
-          <input id="profileEditPhotoUrl" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
+          <input id="profileEditPhotoUrl" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white focus:outline-none focus:border-orange-400" />
         </div>
       </div>
 
@@ -1082,7 +1082,7 @@
         postImgPreviewWrap.classList.add('hidden');
         showToast('تم نشر مشاركتك بنجاح');
       } catch (err) {
-        showToast('تعذّر نشر المشاركة، تأكد من تفعيل حسابك وقواعد Firestore');
+        showToast(`تعذّر نشر المشاركة (${err?.code || 'rules'})`);
       } finally {
         btn.disabled = false; btn.textContent = 'نشر المشاركة';
       }
@@ -1133,12 +1133,14 @@
               await deleteDoc(doc(cloud.db, 'posts', postId, 'replies', r.id));
               showToast('تم حذف الرد');
             } catch (e) {
-              showToast('تعذّر حذف الرد');
+              showToast(`تعذّر حذف الرد (${e?.code || 'rules'})`);
             }
           });
           containerEl.appendChild(item);
         });
-      }, () => {});
+      }, (err) => {
+        containerEl.innerHTML = `<p class="text-[11px] text-red-300">تعذّر تحميل الردود (${err?.code || 'rules'})</p>`;
+      });
       replyUnsubs.set(postId, unsub);
     }
 
@@ -1211,7 +1213,7 @@
           card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
             if (!confirm('هل تريد حذف هذه المشاركة؟')) return;
             try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast('تم حذف المشاركة'); }
-            catch (err) { showToast('تعذّر حذف المشاركة'); }
+            catch (err) { showToast(`تعذّر حذف المشاركة (${err?.code || 'rules'})`); }
           });
 
           const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
@@ -1231,12 +1233,12 @@
           card.querySelector('[data-reply-form]')?.addEventListener('submit', async (ev) => {
             ev.preventDefault();
             if (!currentUser) return showToast('سجّل دخولك أولاً');
-            if (!currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password')) {
-              return showToast('يرجى تفعيل بريدك الإلكتروني أولاً للرد (تفقّد Spam)');
-            }
             const input = ev.target.querySelector('input');
+            const submitBtn = ev.target.querySelector('button[type="submit"]');
             const replyText = (input.value || '').trim();
             if (!replyText) return;
+
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
             try {
               const { collection, addDoc, serverTimestamp } = cloud.fs;
               await addDoc(collection(cloud.db, 'posts', post.id, 'replies'), {
@@ -1249,9 +1251,14 @@
                 createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
               });
               input.value = '';
+              openReplyBoxes.add(post.id);
+              repliesSectionEl.classList.remove('hidden');
               showToast('تم إرسال ردك');
             } catch (err) {
-              showToast('تعذّر إرسال الرد، تأكد من تفعيل حسابك وقواعد Firestore');
+              const code = err && err.code ? err.code : 'unknown';
+              showToast(`تعذّر إرسال الرد (${code})`);
+            } finally {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إرسال'; }
             }
           });
 
