@@ -1,7 +1,3 @@
-<button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-  EN
-</button>
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -181,6 +177,17 @@
       </a>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="searchToggleBtn" type="button" aria-label="بحث" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <span class="hidden sm:inline">بحث</span>
+        </button>
+
+        <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
+          EN
+        </button>
+
         <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
           المشاركات
         </a>
@@ -221,6 +228,16 @@
 
         <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
           <span>+ إضافة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div id="siteSearchBar" class="hidden border-t border-orange-500/20 bg-[#0d0806]/95">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2">
+        <input id="siteSearchInput" type="search" placeholder="ابحث في الألعاب والقصص والمشاركات..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/70 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
+        <button id="clearSearchBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-orange-500/30 text-orange-200 hover:bg-orange-500/15 transition">
+          مسح
         </button>
       </div>
     </div>
@@ -396,7 +413,7 @@
     </div>
   </div>
 
-  <!-- Support Modal (Request Verification OR Username Change) -->
+  <!-- Support Modal -->
   <div id="supportModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -407,11 +424,16 @@
         <div>
           <label class="block text-xs text-orange-200 mb-1">نوع الطلب</label>
           <select id="supportReqType" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
-            <option value="username">تغيير اسم المستخدم (اليوزرنيم)</option>
+            <option value="display_name">طلب تغيير الاسم الظاهر</option>
+            <option value="username">طلب تغيير اسم المستخدم</option>
             <option value="verify">طلب توثيق الحساب (العلامة البرتقالية)</option>
           </select>
         </div>
-        <div id="supportHandleWrap">
+        <div id="supportDisplayNameWrap">
+          <label class="block text-xs text-orange-200 mb-1">الاسم الظاهر الجديد المطلوب</label>
+          <input id="supportReqDisplayName" type="text" maxlength="40" placeholder="اكتب الاسم الجديد هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div id="supportHandleWrap" class="hidden">
           <label class="block text-xs text-orange-200 mb-1">اسم المستخدم الجديد المطلوب</label>
           <input id="supportReqHandle" type="text" dir="ltr" maxlength="20" placeholder="new_username" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
         </div>
@@ -446,7 +468,7 @@
           <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" placeholder="example_user" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
           <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم كل 14 يوماً.</p>
           <button id="profileSupportShortcutBtn" type="button" class="mt-1.5 text-[11px] font-bold text-orange-300 hover:underline">
-            اطلب تغيير اليوزرنيم أو التوثيق من المشرف ←
+            اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←
           </button>
         </div>
         <div>
@@ -493,10 +515,9 @@
         </div>
       </div>
 
-      <!-- Support Requests Box -->
       <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-orange-300">طلبات الدعم (التوثيق وتغيير اليوزر)</h3>
+          <h3 class="text-sm font-black text-orange-300">طلبات الدعم (الاسم، اسم المستخدم، التوثيق)</h3>
           <span id="supportCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
         </div>
         <div id="supportRequestsList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
@@ -504,7 +525,6 @@
         </div>
       </div>
 
-      <!-- Users Log & Verification -->
       <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-black text-orange-300">سجل من سجّل الدخول والتوثيق</h3>
@@ -791,6 +811,8 @@
     let authMode = 'login';
     let selectedPostImage = '';
     let pendingProfilePhoto = '';
+    let searchQuery = '';
+    let latestPostsCache = [];
     const openReplyBoxes = new Set();
     const replyUnsubs = new Map();
     let visitCountedInSession = false;
@@ -812,6 +834,95 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
     }
+
+    const I18N = {
+      en: {
+        btn: 'AR',
+        search: 'Search',
+        searchPh: 'Search games, stories, and posts...',
+        clear: 'Clear',
+        posts: 'Posts',
+        support: 'Support',
+        auth: 'Sign In',
+        logout: 'Logout',
+        manage: 'Manage',
+        add: '+ Add',
+        explore: 'Explore Content',
+        library: 'Lara Show Library',
+        librarySub: 'Browse sections and launch directly.',
+        postsTitle: 'Community Posts',
+        postsSub: 'Share a photo, opinion, or story and reply to others.',
+        publish: 'Publish'
+      },
+      ar: {
+        btn: 'EN',
+        search: 'بحث',
+        searchPh: 'ابحث في الألعاب والقصص والمشاركات...',
+        clear: 'مسح',
+        posts: 'المشاركات',
+        support: 'الدعم',
+        auth: 'دخول / حساب',
+        logout: 'خروج',
+        manage: 'إدارة الموقع',
+        add: '+ إضافة',
+        explore: 'استكشف المحتوى',
+        library: 'مكتبة لارا شو',
+        librarySub: 'تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.',
+        postsTitle: 'المشاركات',
+        postsSub: 'شارك صورتك أو رأيك أو قصتك وردّ على مشاركات الآخرين.',
+        publish: 'نشر المشاركة'
+      }
+    };
+
+    function applyLang(lang) {
+      const l = lang === 'en' ? 'en' : 'ar';
+      const t = I18N[l];
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      try { localStorage.setItem('lara_lang', l); } catch (e) {}
+
+      const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+      setTxt('#langToggleBtn', t.btn);
+      setTxt('#searchToggleBtn span', t.search);
+      setTxt('#clearSearchBtn', t.clear);
+      const sInput = document.getElementById('siteSearchInput');
+      if (sInput) sInput.placeholder = t.searchPh;
+      setTxt('header a[href="#posts"]', t.posts);
+      setTxt('#openSupportBtn', t.support);
+      setTxt('#openAuthBtn span', t.auth);
+      setTxt('#navLogoutBtn', t.logout);
+      setTxt('#toggleManageBtn .hidden.sm\\:inline', t.manage);
+      setTxt('#quickAddBtn span', t.add);
+      setTxt('a[href="#games"] span', t.explore);
+      setTxt('#games h2 span:last-child', t.library);
+      setTxt('#games > div > div > p', t.librarySub);
+      setTxt('#posts h2 span:last-child', t.postsTitle);
+      setTxt('#posts > div > div > p', t.postsSub);
+      setTxt('#publishPostBtn', t.publish);
+    }
+
+    document.getElementById('langToggleBtn')?.addEventListener('click', () => {
+      const next = document.documentElement.lang === 'en' ? 'ar' : 'en';
+      applyLang(next);
+    });
+
+    const siteSearchBar = document.getElementById('siteSearchBar');
+    const siteSearchInput = document.getElementById('siteSearchInput');
+    document.getElementById('searchToggleBtn')?.addEventListener('click', () => {
+      const isHidden = siteSearchBar.classList.toggle('hidden');
+      if (!isHidden) siteSearchInput?.focus();
+    });
+    siteSearchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target.value || '').trim().toLowerCase();
+      renderSite();
+      renderPostsList(latestPostsCache);
+    });
+    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+      searchQuery = '';
+      if (siteSearchInput) siteSearchInput.value = '';
+      renderSite();
+      renderPostsList(latestPostsCache);
+    });
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -866,7 +977,16 @@
       document.getElementById('heroTitle').textContent = config.heroTitle;
       document.getElementById('heroSubtitle').textContent = config.heroSubtitle;
       document.getElementById('footerText').textContent = `${config.brand} — جميع الحقوق محفوظة © ${new Date().getFullYear()}`;
-      document.getElementById('gamesCount').textContent = `${config.games.length} عناصر متاحة`;
+
+      const filteredGames = config.games
+        .map((game, idx) => ({ game, idx }))
+        .filter(({ game }) => {
+          if (!searchQuery) return true;
+          const hay = `${game.title || ''} ${game.desc || ''} ${game.tag || ''} ${game.category || ''}`.toLowerCase();
+          return hay.includes(searchQuery);
+        });
+
+      document.getElementById('gamesCount').textContent = `${filteredGames.length} عناصر متاحة`;
 
       ['navAvatar', 'heroAvatar', 'previewAvatar'].forEach(id => {
         const el = document.getElementById(id);
@@ -877,8 +997,13 @@
       const container = document.getElementById('gamesGrid');
       container.innerHTML = '';
 
+      if (!filteredGames.length) {
+        container.innerHTML = '<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">لا توجد نتائج مطابقة للبحث.</p>';
+        return;
+      }
+
       const grouped = {};
-      config.games.forEach((game, idx) => {
+      filteredGames.forEach(({ game, idx }) => {
         const cat = game.category || config.categories[0] || 'الألعاب التفاعلية';
         if (!grouped[cat]) grouped[cat] = [];
         grouped[cat].push({ game, idx });
@@ -1005,19 +1130,24 @@
       return { allowed: rem === 0, remainingDays: rem };
     }
 
-    /* ========= نافذة الدعم (توثيق أو تغيير يوزرنيم) ========= */
+    /* ========= نافذة الدعم ========= */
     const supportModal = document.getElementById('supportModal');
     const supportReqType = document.getElementById('supportReqType');
+    const supportDisplayNameWrap = document.getElementById('supportDisplayNameWrap');
     const supportHandleWrap = document.getElementById('supportHandleWrap');
 
-    supportReqType.addEventListener('change', () => {
-      supportHandleWrap.classList.toggle('hidden', supportReqType.value !== 'username');
-    });
+    function syncSupportFields() {
+      const t = supportReqType.value;
+      supportDisplayNameWrap.classList.toggle('hidden', t !== 'display_name');
+      supportHandleWrap.classList.toggle('hidden', t !== 'username');
+    }
+    supportReqType.addEventListener('change', syncSupportFields);
 
-    function openSupportModal(defaultType = 'username') {
+    function openSupportModal(defaultType = 'display_name') {
       if (!currentUser) return showToast('سجّل دخولك أولاً لإرسال طلب للمشرف');
       supportReqType.value = defaultType;
-      supportHandleWrap.classList.toggle('hidden', defaultType !== 'username');
+      syncSupportFields();
+      document.getElementById('supportReqDisplayName').value = '';
       document.getElementById('supportReqHandle').value = '';
       document.getElementById('supportReqReason').value = '';
       supportModal.classList.remove('hidden');
@@ -1028,18 +1158,22 @@
       supportModal.classList.remove('flex');
     }
 
-    document.getElementById('openSupportBtn').addEventListener('click', () => openSupportModal('username'));
+    document.getElementById('openSupportBtn').addEventListener('click', () => openSupportModal('display_name'));
     document.getElementById('closeSupportModalBtn').addEventListener('click', closeSupportModal);
     document.getElementById('profileSupportShortcutBtn').addEventListener('click', () => {
       closeProfileModal();
-      openSupportModal('username');
+      openSupportModal('display_name');
     });
 
     document.getElementById('sendSupportBtn').addEventListener('click', async () => {
       if (!cloud || !currentUser) return;
       const type = supportReqType.value;
+      const requestedDisplayName = document.getElementById('supportReqDisplayName').value.trim();
       const desired = normalizeHandle(document.getElementById('supportReqHandle').value);
       const reason = document.getElementById('supportReqReason').value.trim();
+      if (type === 'display_name' && requestedDisplayName.length < 2) {
+        return showToast('اكتب الاسم الظاهر الجديد المطلوب (حرفين على الأقل)');
+      }
       if (type === 'username' && desired.length < 3) {
         return showToast('اكتب اسم مستخدم صحيح (3 أحرف إنجليزية أو أرقام على الأقل)');
       }
@@ -1049,6 +1183,7 @@
           type,
           email: currentUser.email || '',
           displayName: currentProfile.displayName || currentUser.displayName || 'مستخدم',
+          requestedDisplayName: type === 'display_name' ? requestedDisplayName : '',
           currentUsername: currentProfile.username || '',
           requestedUsername: type === 'username' ? desired : '',
           reason,
@@ -1338,129 +1473,139 @@
       replyUnsubs.set(postId, unsub);
     }
 
+    function renderPostsList(posts) {
+      clearReplySubs();
+      const listEl = document.getElementById('postsList');
+      const countEl = document.getElementById('postsCount');
+      const filteredPosts = posts.filter(p => {
+        if (!searchQuery) return true;
+        const hay = `${p.text || ''} ${p.authorName || ''} ${p.authorUsername || ''}`.toLowerCase();
+        return hay.includes(searchQuery);
+      });
+
+      countEl.textContent = `${filteredPosts.length} مشاركات`;
+      if (!filteredPosts.length) {
+        listEl.innerHTML = `<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">${searchQuery ? 'لا توجد مشاركات مطابقة للبحث.' : 'لا توجد مشاركات بعد. كن أول من يشارك!'}</p>`;
+        return;
+      }
+      listEl.innerHTML = '';
+      filteredPosts.forEach(post => {
+        const canDelete = isAdmin || (currentUser && post.uid === currentUser.uid);
+        const isOwnPost = currentUser && post.uid === currentUser.uid;
+        const livePhoto = (isOwnPost && currentProfile.photoURL) ? currentProfile.photoURL : post.authorPhoto;
+        const liveName = (isOwnPost && currentProfile.displayName) ? currentProfile.displayName : (post.authorName || 'مستخدم');
+        const liveHandle = (isOwnPost && currentProfile.username) ? `@${currentProfile.username}` : (post.authorUsername ? `@${post.authorUsername}` : '');
+        const isVerifiedPost = post.isAuthorAdmin || post.isAuthorVerified || (isOwnPost && (isAdmin || currentProfile.isVerified));
+        const isReplyBoxOpen = openReplyBoxes.has(post.id);
+
+        const avatarHtml = livePhoto
+          ? `<img src="${escapeHtml(livePhoto)}" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />`
+          : `<div class="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-400/50 flex items-center justify-center font-black text-orange-200 shrink-0">${escapeHtml(liveName.charAt(0).toUpperCase())}</div>`;
+
+        const card = document.createElement('article');
+        card.className = 'post-card p-5 sm:p-6 space-y-4';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(liveName)}</h4>
+                  ${badgeHtml(isVerifiedPost)}
+                  ${liveHandle ? `<span class="text-xs font-mono text-orange-300/90">${escapeHtml(liveHandle)}</span>` : ''}
+                  ${post.isAuthorAdmin ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>' : ''}
+                </div>
+                <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
+              </div>
+            </div>
+            ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">حذف</button>` : ''}
+          </div>
+          ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
+          ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
+          <div class="pt-2 border-t border-white/10 space-y-3">
+            <button type="button" data-toggle-reply="${escapeHtml(post.id)}" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-300 hover:text-orange-200">
+              <span>ردود</span>
+              <span data-reply-count="${escapeHtml(post.id)}" class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-[10px]">0</span>
+            </button>
+            <div data-replies-section="${escapeHtml(post.id)}" class="${isReplyBoxOpen ? '' : 'hidden'} space-y-3">
+              <div data-replies-list="${escapeHtml(post.id)}" class="space-y-2"></div>
+              ${currentUser ? `
+                <form data-reply-form="${escapeHtml(post.id)}" class="flex gap-2">
+                  <input type="text" maxlength="500" required placeholder="اكتب ردك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-400" />
+                  <button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
+                </form>
+              ` : '<p class="text-[11px] text-[#c2a999]">سجّل دخولك للرد على هذه المشاركة.</p>'}
+            </div>
+          </div>`;
+
+        card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
+          if (!confirm('هل تريد حذف هذه المشاركة؟')) return;
+          try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast('تم حذف المشاركة'); }
+          catch (err) { showToast(`تعذّر حذف المشاركة (${err?.code || 'rules'})`); }
+        });
+
+        const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
+        const repliesSectionEl = card.querySelector(`[data-replies-section="${post.id}"]`);
+        watchRepliesForPost(post.id, repliesListEl);
+
+        card.querySelector('[data-toggle-reply]')?.addEventListener('click', () => {
+          if (openReplyBoxes.has(post.id)) {
+            openReplyBoxes.delete(post.id);
+            repliesSectionEl.classList.add('hidden');
+          } else {
+            openReplyBoxes.add(post.id);
+            repliesSectionEl.classList.remove('hidden');
+          }
+        });
+
+        card.querySelector('[data-reply-form]')?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (!currentUser) return showToast('سجّل دخولك أولاً');
+          const input = ev.target.querySelector('input');
+          const submitBtn = ev.target.querySelector('button[type="submit"]');
+          const replyText = (input.value || '').trim();
+          if (!replyText) return;
+
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
+          try {
+            const { collection, addDoc, serverTimestamp } = cloud.fs;
+            await addDoc(collection(cloud.db, 'posts', post.id, 'replies'), {
+              uid: currentUser.uid,
+              authorName: currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم'),
+              authorUsername: currentProfile.username || '',
+              isAuthorAdmin: currentUser.uid === ADMIN_UID,
+              isAuthorVerified: currentUser.uid === ADMIN_UID || !!currentProfile.isVerified,
+              text: replyText,
+              createdAt: serverTimestamp(),
+              createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+            });
+            input.value = '';
+            openReplyBoxes.add(post.id);
+            repliesSectionEl.classList.remove('hidden');
+            showToast('تم إرسال ردك');
+          } catch (err) {
+            const code = err && err.code ? err.code : 'unknown';
+            showToast(`تعذّر إرسال الرد (${code})`);
+          } finally {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إرسال'; }
+          }
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
     let postsUnsub = null;
     function watchPosts() {
       if (postsUnsub) { postsUnsub(); postsUnsub = null; }
       clearReplySubs();
       if (!cloud) return;
       postsUnsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts'), snap => {
-        clearReplySubs();
-        const listEl = document.getElementById('postsList');
-        const countEl = document.getElementById('postsCount');
         const posts = [];
         snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
         posts.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
-
-        countEl.textContent = `${posts.length} مشاركات`;
-        if (!posts.length) {
-          listEl.innerHTML = '<p class="text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">لا توجد مشاركات بعد. كن أول من يشارك!</p>';
-          return;
-        }
-        listEl.innerHTML = '';
-        posts.forEach(post => {
-          const canDelete = isAdmin || (currentUser && post.uid === currentUser.uid);
-          const isOwnPost = currentUser && post.uid === currentUser.uid;
-          const livePhoto = (isOwnPost && currentProfile.photoURL) ? currentProfile.photoURL : post.authorPhoto;
-          const liveName = (isOwnPost && currentProfile.displayName) ? currentProfile.displayName : (post.authorName || 'مستخدم');
-          const liveHandle = (isOwnPost && currentProfile.username) ? `@${currentProfile.username}` : (post.authorUsername ? `@${post.authorUsername}` : '');
-          const isVerifiedPost = post.isAuthorAdmin || post.isAuthorVerified || (isOwnPost && (isAdmin || currentProfile.isVerified));
-          const isReplyBoxOpen = openReplyBoxes.has(post.id);
-
-          const avatarHtml = livePhoto
-            ? `<img src="${escapeHtml(livePhoto)}" class="w-10 h-10 rounded-full object-cover border border-orange-400/60 shrink-0" alt="" />`
-            : `<div class="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-400/50 flex items-center justify-center font-black text-orange-200 shrink-0">${escapeHtml(liveName.charAt(0).toUpperCase())}</div>`;
-
-          const card = document.createElement('article');
-          card.className = 'post-card p-5 sm:p-6 space-y-4';
-          card.innerHTML = `
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                ${avatarHtml}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(liveName)}</h4>
-                    ${badgeHtml(isVerifiedPost)}
-                    ${liveHandle ? `<span class="text-xs font-mono text-orange-300/90">${escapeHtml(liveHandle)}</span>` : ''}
-                    ${post.isAuthorAdmin ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>' : ''}
-                  </div>
-                  <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
-                </div>
-              </div>
-              ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">حذف</button>` : ''}
-            </div>
-            ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
-            ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="صورة مشاركة" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
-            <div class="pt-2 border-t border-white/10 space-y-3">
-              <button type="button" data-toggle-reply="${escapeHtml(post.id)}" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-300 hover:text-orange-200">
-                <span>ردود</span>
-                <span data-reply-count="${escapeHtml(post.id)}" class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-[10px]">0</span>
-              </button>
-              <div data-replies-section="${escapeHtml(post.id)}" class="${isReplyBoxOpen ? '' : 'hidden'} space-y-3">
-                <div data-replies-list="${escapeHtml(post.id)}" class="space-y-2"></div>
-                ${currentUser ? `
-                  <form data-reply-form="${escapeHtml(post.id)}" class="flex gap-2">
-                    <input type="text" maxlength="500" required placeholder="اكتب ردك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-400" />
-                    <button type="submit" class="btn-accent px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
-                  </form>
-                ` : '<p class="text-[11px] text-[#c2a999]">سجّل دخولك للرد على هذه المشاركة.</p>'}
-              </div>
-            </div>`;
-
-          card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
-            if (!confirm('هل تريد حذف هذه المشاركة؟')) return;
-            try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast('تم حذف المشاركة'); }
-            catch (err) { showToast(`تعذّر حذف المشاركة (${err?.code || 'rules'})`); }
-          });
-
-          const repliesListEl = card.querySelector(`[data-replies-list="${post.id}"]`);
-          const repliesSectionEl = card.querySelector(`[data-replies-section="${post.id}"]`);
-          watchRepliesForPost(post.id, repliesListEl);
-
-          card.querySelector('[data-toggle-reply]')?.addEventListener('click', () => {
-            if (openReplyBoxes.has(post.id)) {
-              openReplyBoxes.delete(post.id);
-              repliesSectionEl.classList.add('hidden');
-            } else {
-              openReplyBoxes.add(post.id);
-              repliesSectionEl.classList.remove('hidden');
-            }
-          });
-
-          card.querySelector('[data-reply-form]')?.addEventListener('submit', async (ev) => {
-            ev.preventDefault();
-            if (!currentUser) return showToast('سجّل دخولك أولاً');
-            const input = ev.target.querySelector('input');
-            const submitBtn = ev.target.querySelector('button[type="submit"]');
-            const replyText = (input.value || '').trim();
-            if (!replyText) return;
-
-            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
-            try {
-              const { collection, addDoc, serverTimestamp } = cloud.fs;
-              await addDoc(collection(cloud.db, 'posts', post.id, 'replies'), {
-                uid: currentUser.uid,
-                authorName: currentProfile.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم'),
-                authorUsername: currentProfile.username || '',
-                isAuthorAdmin: currentUser.uid === ADMIN_UID,
-                isAuthorVerified: currentUser.uid === ADMIN_UID || !!currentProfile.isVerified,
-                text: replyText,
-                createdAt: serverTimestamp(),
-                createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
-              });
-              input.value = '';
-              openReplyBoxes.add(post.id);
-              repliesSectionEl.classList.remove('hidden');
-              showToast('تم إرسال ردك');
-            } catch (err) {
-              const code = err && err.code ? err.code : 'unknown';
-              showToast(`تعذّر إرسال الرد (${code})`);
-            } finally {
-              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إرسال'; }
-            }
-          });
-
-          listEl.appendChild(card);
-        });
+        latestPostsCache = posts;
+        renderPostsList(posts);
       }, () => {
         document.getElementById('postsList').innerHTML = '<p class="text-center text-sm text-[#c2a999] py-6">تأكد من تحديث قواعد Firestore لقسم المشاركات.</p>';
       });
@@ -1835,7 +1980,7 @@
     function watchStats() {
       statUnsubs.forEach(u => u()); statUnsubs = [];
       if (!isAdmin) return;
-      const { doc, collection, onSnapshot, setDoc, deleteDoc } = cloud.fs;
+      const { doc, collection, onSnapshot, setDoc, deleteDoc, serverTimestamp } = cloud.fs;
 
       [['total', 'statTotal'], ['day-' + today(), 'statToday']].forEach(([id, el]) => {
         statUnsubs.push(onSnapshot(doc(cloud.db, 'stats', id), snap => {
@@ -1843,7 +1988,6 @@
         }, () => {}));
       });
 
-      // Support Requests Listener (Verification & Username change)
       statUnsubs.push(onSnapshot(collection(cloud.db, 'support_requests'), snap => {
         const listEl = document.getElementById('supportRequestsList');
         const badgeEl = document.getElementById('supportCountBadge');
@@ -1857,13 +2001,16 @@
         }
         listEl.innerHTML = reqs.map(r => {
           const isVerifyReq = r.type === 'verify';
+          const isNameReq = r.type === 'display_name';
+          const typeLabel = isVerifyReq ? 'طلب توثيق' : (isNameReq ? 'تغيير الاسم' : 'تغيير اسم المستخدم');
           return `
             <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-white truncate">${escapeHtml(r.displayName || 'مستخدم')}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0">${isVerifyReq ? 'طلب توثيق' : 'تغيير يوزر'}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0">${typeLabel}</span>
               </div>
-              ${!isVerifyReq ? `<p class="font-mono text-[10px] text-orange-300">@${escapeHtml(r.currentUsername || '')} ← @${escapeHtml(r.requestedUsername || '')}</p>` : ''}
+              ${isNameReq ? `<p class="text-[11px] text-orange-300">${escapeHtml(r.displayName || '')} ← ${escapeHtml(r.requestedDisplayName || '')}</p>` : ''}
+              ${!isVerifyReq && !isNameReq ? `<p class="font-mono text-[10px] text-orange-300">@${escapeHtml(r.currentUsername || '')} ← @${escapeHtml(r.requestedUsername || '')}</p>` : ''}
               ${r.reason ? `<p class="text-[11px] text-[#e2cfc2]">${escapeHtml(r.reason)}</p>` : ''}
               <div class="flex gap-2 pt-1">
                 <button type="button" data-approve-req="${escapeHtml(r.id)}" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold">موافقة</button>
@@ -1881,14 +2028,20 @@
                 await setDoc(doc(cloud.db, 'users', req.uid), { isVerified: true }, { merge: true });
                 await deleteDoc(doc(cloud.db, 'support_requests', req.id));
                 showToast('تم توثيق الحساب بالعلامة البرتقالية');
+              } else if (req.type === 'display_name') {
+                const nextName = (req.requestedDisplayName || '').trim();
+                if (!nextName) return showToast('الاسم الجديد فارغ');
+                await setDoc(doc(cloud.db, 'users', req.uid), { displayName: nextName, lastDisplayNameChangeAt: serverTimestamp() }, { merge: true });
+                await deleteDoc(doc(cloud.db, 'support_requests', req.id));
+                showToast(`تم تغيير الاسم إلى ${nextName}`);
               } else {
                 const newH = await reserveUniqueUsername(req.uid, req.requestedUsername, req.currentUsername || '');
                 await setDoc(doc(cloud.db, 'users', req.uid), { username: newH, usernameInitialChangeUsed: false }, { merge: true });
                 await deleteDoc(doc(cloud.db, 'support_requests', req.id));
-                showToast(`تم تغيير اليوزر إلى @${newH}`);
+                showToast(`تم تغيير اسم المستخدم إلى @${newH}`);
               }
             } catch (e) {
-              showToast(e?.message === 'HANDLE_TAKEN' ? 'اليوزر المطلوب محجوز لشخص آخر' : `خطأ (${e?.code || 'approve'})`);
+              showToast(e?.message === 'HANDLE_TAKEN' ? 'اسم المستخدم المطلوب محجوز لشخص آخر' : `خطأ (${e?.code || 'approve'})`);
             }
           });
         });
@@ -1901,7 +2054,6 @@
         });
       }, () => {}));
 
-      // Users Log & Verification Toggle
       statUnsubs.push(onSnapshot(collection(cloud.db, 'users'), snap => {
         const listEl = document.getElementById('usersLogList'), badgeEl = document.getElementById('usersCountBadge');
         const users = []; snap.forEach(d => users.push(d.data()));
@@ -2042,6 +2194,8 @@
         });
       } catch (e) { cloud = null; }
     }
+
+    applyLang((() => { try { return localStorage.getItem('lara_lang') || 'ar'; } catch (e) { return 'ar'; } })());
 
     try {
       resizeCanvas();
