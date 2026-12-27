@@ -1132,6 +1132,16 @@
     </div>
   </div>
 
+  <!-- عرض الملف الشخصي -->
+  <div id="viewModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[54] items-center justify-center bg-black/90 p-4">
+    <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-[#120b08] border border-orange-500/40">
+      <div class="flex justify-end px-4 pt-3">
+        <button id="closeViewBtn" type="button" aria-label="إغلاق" class="text-[#c2a999] hover:text-white text-2xl font-bold px-2">×</button>
+      </div>
+      <div id="viewBody" class="overflow-y-auto px-5 pb-5 space-y-3"></div>
+    </div>
+  </div>
+
   <!-- Lara.Ai -->
   <style>
     #laraBtn { position: fixed; left: 28px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 45; width: 92px; height: 92px; padding: 0; border-radius: 50%; border: 3px solid #fff4ec; cursor: pointer;
@@ -2505,7 +2515,7 @@
           item.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span class="text-xs font-bold text-white truncate">${escapeHtml(r.authorName || t.userDefault)}</span>
+                <button type="button" data-view-reply class="text-xs font-bold text-white truncate hover:underline">${escapeHtml(r.authorName || t.userDefault)}</button>
                 ${badgeHtml(r.isAuthorAdmin || r.isAuthorVerified)}
                 ${r.authorUsername ? `<span class="text-[11px] font-mono text-orange-300/90">@${escapeHtml(r.authorUsername)}</span>` : ''}
                 ${r.isAuthorAdmin ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
@@ -2514,6 +2524,7 @@
               ${canDelReply ? `<button type="button" data-del-reply="${escapeHtml(r.id)}" class="text-[10px] font-bold text-red-300 hover:text-red-200">${escapeHtml(t.delete)}</button>` : ''}
             </div>
             <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.text || '')}</p>`;
+          item.querySelector('[data-view-reply]').addEventListener('click', () => openProfileView(r.uid, r));
           item.querySelector('[data-del-reply]')?.addEventListener('click', async () => {
             if (isAdmin && r.uid !== ADMIN_UID) {
               const { id: replyId, ...data } = r;
@@ -2528,7 +2539,54 @@
       replyUnsubs.set(postId, unsub);
     }
 
+    /* ========= عرض الملف الشخصي (من المعلومات العلنية في المشاركات فقط) ========= */
+    let viewed = null;
+    const viewModal = document.getElementById('viewModal');
+    function openProfileView(uid, fallback) {
+      viewed = { uid, fallback };
+      renderProfileView();
+      viewModal.classList.remove('hidden'); viewModal.classList.add('flex');
+      document.getElementById('viewBody').scrollTop = 0;
+    }
+    function closeProfileView() { viewed = null; viewModal.classList.add('hidden'); viewModal.classList.remove('flex'); }
+    function renderProfileView() {
+      if (!viewed) return;
+      const t = I18N[currentLang()];
+      const posts = latestPostsCache.filter(p => p.uid === viewed.uid)
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const last = posts[0] || viewed.fallback || {};
+      const own = currentUser && currentUser.uid === viewed.uid;
+      const name = (own && currentProfile.displayName) || last.authorName || t.userDefault;
+      const handle = (own && currentProfile.username) || last.authorUsername || '';
+      const photo = (own && currentProfile.photoURL) || last.authorPhoto || '';
+      const isAdminProfile = viewed.uid === ADMIN_UID;
+      const verified = isAdminProfile || !!last.isAuthorVerified || !!(own && currentProfile.isVerified);
+      const avatar = photo
+        ? `<img src="${escapeHtml(photo)}" alt="" class="w-24 h-24 rounded-full object-cover border-2 border-orange-400" />`
+        : `<div class="w-24 h-24 rounded-full bg-orange-500/20 border-2 border-orange-400 flex items-center justify-center text-3xl font-black text-orange-200">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
+      document.getElementById('viewBody').innerHTML = `
+        <div class="flex flex-col items-center gap-2 text-center">
+          ${avatar}
+          <div class="flex items-center gap-1.5 flex-wrap justify-center">
+            <h3 class="text-lg font-black text-white break-all">${escapeHtml(name)}</h3>
+            ${badgeHtml(verified)}
+            ${isAdminProfile ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
+          </div>
+          ${handle ? `<p dir="ltr" class="text-sm font-mono text-orange-300">@${escapeHtml(handle)}</p>` : ''}
+          <p class="text-xs text-[#c2a999]">${escapeHtml(t.postsCount(posts.length))}</p>
+        </div>
+        ${posts.length ? posts.map(p => `
+          <div class="p-3 rounded-2xl bg-black/50 border border-orange-500/20 space-y-2">
+            ${p.text ? `<p class="text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(p.text)}</p>` : ''}
+            ${p.image ? `<img src="${escapeHtml(p.image)}" alt="" loading="lazy" class="w-full max-h-80 object-contain rounded-xl" />` : ''}
+            <p class="text-[10px] text-[#c2a999]">${escapeHtml(p.createdAtText || '')}</p>
+          </div>`).join('') : `<p class="text-center text-sm text-[#c2a999] py-4">${isEn() ? 'No posts yet' : 'لا توجد مشاركات بعد'}</p>`}`;
+    }
+    document.getElementById('closeViewBtn').addEventListener('click', closeProfileView);
+    viewModal.addEventListener('click', e => { if (e.target === viewModal) closeProfileView(); });
+
     function renderPostsList(posts) {
+      renderProfileView();
       const t = I18N[currentLang()];
       clearReplySubs();
       const listEl = document.getElementById('postsList');
@@ -2558,7 +2616,7 @@
         card.className = 'post-card p-5 sm:p-6 space-y-4';
         card.innerHTML = `
           <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+            <div data-view-profile role="button" tabindex="0" class="flex items-center gap-3 min-w-0 cursor-pointer">
               ${avatarHtml}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -2593,6 +2651,9 @@
               ` : `<p class="text-[11px] text-[#c2a999]">${escapeHtml(t.replyLoginNote)}</p>`}
             </div>
           </div>`;
+        const author = card.querySelector('[data-view-profile]');
+        author.addEventListener('click', () => openProfileView(post.uid, post));
+        author.addEventListener('keydown', e => { if (e.key === 'Enter') openProfileView(post.uid, post); });
         card.querySelector('[data-pin-post]')?.addEventListener('click', async () => {
           try { await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'posts', post.id), { pinned: !post.pinned }, { merge: true }); showToast(t.savedOk); }
           catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
@@ -3864,7 +3925,7 @@
 
     function laraOverlayOpen() {
       const shown = id => !document.getElementById(id)?.classList.contains('hidden') && document.getElementById(id)?.isConnected;
-      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar', 'maintenanceScreen', 'actionModal', 'termsGate', 'termsModal'].some(shown)
+      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar', 'maintenanceScreen', 'actionModal', 'termsGate', 'termsModal', 'viewModal'].some(shown)
         || document.getElementById('tv-modal').classList.contains('open');
     }
     function syncLara() {
