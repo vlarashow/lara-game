@@ -1,3 +1,4 @@
+import hmac
 import os
 import tempfile
 
@@ -66,11 +67,49 @@ def make_video(images, audio_path, folder):
         return file.read()
 
 
+def secret(name, default=""):
+    try:
+        return st.secrets.get(name, default)
+    except Exception:
+        return default
+
+
+def write_ad():
+    """يكتب الإعلان لصاحب الموقع فقط، بعد التحقق من كلمة السر."""
+    password = secret("APP_PASSWORD")
+    typed = st.session_state.get("password", "")
+    idea = st.session_state.get("idea", "").strip()
+    if not password or not hmac.compare_digest(typed.encode(), str(password).encode()):
+        st.session_state.note = "كلمة السر غير صحيحة"
+    elif not idea:
+        st.session_state.note = "اكتب الفكرة أولاً"
+    else:
+        try:
+            from google import genai
+
+            client = genai.Client(api_key=secret("GEMINI_API_KEY"))
+            reply = client.models.generate_content(
+                model=secret("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+                contents="اكتب نص إعلان صوتي قصير وجذاب بالعربية، من 3 جمل، "
+                         f"دون رموز أو عناوين، عن: {idea}",
+            )
+            st.session_state.ad = reply.text.strip()[:400]
+            st.session_state.note = "تمت الكتابة، راجع النص في الأسفل"
+        except Exception as error:
+            st.session_state.note = f"تعذرت الكتابة: {error}"
+
+
 st.markdown(CSS, unsafe_allow_html=True)
 st.title("🎬 صانع الفيديو")
 files = st.file_uploader("الصور (حتى 6)", type=["jpg", "jpeg", "png"],
                          accept_multiple_files=True)
-text = st.text_area("نص الإعلان", max_chars=400)
+with st.expander("🔒 الكاتب الذكي (لصاحب الموقع)"):
+    st.text_input("كلمة السر", type="password", key="password")
+    st.text_input("فكرة الإعلان", max_chars=200, key="idea")
+    st.button("✍️ اكتب النص", on_click=write_ad)
+    if st.session_state.get("note"):
+        st.info(st.session_state.note)
+text = st.text_area("نص الإعلان", max_chars=400, key="ad")
 voice = st.selectbox("الصوت", list(VOICES))
 speed = st.slider("سرعة الكلام %", -30, 30, 0)
 own = st.file_uploader("أو ارفع تسجيلك الصوتي (أفضل جودة)", type=["mp3", "m4a", "wav", "ogg"])
