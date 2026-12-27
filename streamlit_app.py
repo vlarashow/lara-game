@@ -1,10 +1,15 @@
-import hmac
 import os
+import re
 import tempfile
+import time
+from urllib.parse import quote
 
 import edge_tts
 import numpy as np
+import requests
 import streamlit as st
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token
 from moviepy import AudioFileClip, VideoClip
 from PIL import Image, ImageOps
 
@@ -18,16 +23,88 @@ VOICES = {
     "إماراتي - رجل (حمدان)": "ar-AE-HamdanNeural",
 }
 
-CSS = """
-<style>
-.stApp {background: linear-gradient(160deg, #0f0c29, #302b63 55%, #6a1b6e);}
-.stApp h1, .stApp label p {color: #fff; direction: rtl; text-align: right;}
-.stApp h1 {text-align: center;}
-.stButton button, .stDownloadButton button {
+PROJECT = "lara-show"
+ADMIN_UID = "EkR92IGfg8QbwR3TPZ1a4qtvo5m1"
+API_KEY = "AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ"  # مفتاح Firebase العام، نفسه في الموقع
+APP_URL = "https://lara-vio1.streamlit.app/"
+DOC = (f"https://firestore.googleapis.com/v1/projects/{PROJECT}"
+       "/databases/(default)/documents/site/videoApp")
+DEFAULTS = {
+    "bg": "#09060f", "panel": "#160f22", "button": "#7c3aed",
+    "title": "🎬 صانع الفيديو Lara.vo", "make": "✨ اصنع الفيديو",
+    "write": "✍️ اكتب النص", "download": "⬇️ تنزيل الفيديو",
+    "share": "📤 مشاركة التطبيق",
+}
+
+
+@st.cache_data(ttl=60)
+def load_settings():
+    settings = dict(DEFAULTS)
+    try:
+        reply = requests.get(DOC, params={"key": API_KEY}, timeout=8)
+        if reply.ok:
+            for name, value in reply.json().get("fields", {}).items():
+                if name in settings:
+                    settings[name] = value.get("stringValue") or settings[name]
+    except (requests.RequestException, ValueError):
+        pass
+    for name in ("bg", "panel", "button"):
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", settings[name]):
+            settings[name] = DEFAULTS[name]
+    return settings
+
+
+def check_login():
+    """يقرأ هوية المشرف التي يرسلها موقع لارا ويتحقق من توقيعها."""
+    token = st.query_params.get("lt")
+    if not token:
+        return
+    del st.query_params["lt"]
+    st.session_state.pop("token", None)
+    try:
+        claims = id_token.verify_firebase_token(token, Request(), audience=PROJECT)
+    except Exception:
+        return
+    if (claims.get("iss") == f"https://securetoken.google.com/{PROJECT}"
+            and claims.get("sub") == ADMIN_UID):
+        st.session_state.token = token
+        st.session_state.expires = claims["exp"]
+
+
+def is_admin():
+    return bool(st.session_state.get("token")) and time.time() < st.session_state.expires
+
+
+def save_settings(values):
+    if not is_admin():
+        return "انتهت الجلسة، أعد فتح التطبيق من موقع لارا"
+    try:
+        reply = requests.patch(
+            DOC, timeout=8,
+            headers={"Authorization": f"Bearer {st.session_state.token}"},
+            json={"fields": {k: {"stringValue": v} for k, v in values.items()}})
+    except requests.RequestException:
+        return "تعذر الاتصال، حاول مرة أخرى"
+    if not reply.ok:
+        return f"تعذر الحفظ ({reply.status_code}): راجع قواعد Firestore"
+    load_settings.clear()
+    return ""
+
+
+def style(c):
+    return f"""<style>
+.stApp {{background: {c['bg']}; color: #f4ecff;}}
+header[data-testid="stHeader"] {{background: transparent;}}
+.stApp h1, .stApp label p {{color: #f4ecff; direction: rtl; text-align: right;}}
+.stApp h1 {{text-align: center; font-size: 2rem;}}
+[data-testid="stExpander"], [data-testid="stFileUploaderDropzone"],
+.stTextInput input, .stTextArea textarea, [data-baseweb="select"] > div
+  {{background: {c['panel']} !important; color: #f4ecff !important;}}
+.stButton button, .stDownloadButton button, .stLinkButton a,
+.stFormSubmitButton button {{
   width: 100%; border: 0; border-radius: 14px; padding: .8rem;
-  background: linear-gradient(90deg, #ff4e88, #ff9a3c); color: #fff; font-weight: bold;}
-</style>
-"""
+  background: {c['button']}; color: #fff; font-weight: bold;}}
+</style>"""
 
 
 def prepare(file):
@@ -75,16 +152,12 @@ def secret(name, default=""):
 
 
 def write_ad():
-    """يكتب الإعلان لصاحب الموقع فقط، بعد التحقق من كلمة السر."""
-    password = secret("APP_PASSWORD")
-    typed = st.session_state.get("password", "")
+    """يكتب الإعلان لمشرف موقع لارا فقط."""
     idea = st.session_state.get("idea", "").strip()
-    if not password:
-        st.session_state.note = "لم تُضبط APP_PASSWORD في إعدادات Secrets"
+    if not is_admin():
+        st.session_state.note = "هذه الميزة للمشرف فقط"
     elif not secret("GEMINI_API_KEY"):
         st.session_state.note = "لم يُضبط GEMINI_API_KEY في إعدادات Secrets"
-    elif not hmac.compare_digest(typed.encode(), str(password).encode()):
-        st.session_state.note = "كلمة السر غير صحيحة"
     elif not idea:
         st.session_state.note = "اكتب الفكرة أولاً"
     else:
@@ -103,22 +176,43 @@ def write_ad():
             st.session_state.note = f"تعذرت الكتابة: {error}"
 
 
-st.markdown(CSS, unsafe_allow_html=True)
-st.title("🎬 صانع الفيديو")
+check_login()
+cfg = load_settings()
+st.markdown(style(cfg), unsafe_allow_html=True)
+st.title(cfg["title"])
 files = st.file_uploader("الصور (حتى 6)", type=["jpg", "jpeg", "png"],
                          accept_multiple_files=True)
-with st.expander("🔒 الكاتب الذكي (لصاحب الموقع)"):
-    st.text_input("كلمة السر", type="password", key="password")
-    st.text_input("فكرة الإعلان", max_chars=200, key="idea")
-    st.button("✍️ اكتب النص", on_click=write_ad)
-    if st.session_state.get("note"):
-        st.info(st.session_state.note)
+if is_admin():
+    with st.expander("🔒 الكاتب الذكي (للمشرف)"):
+        st.text_input("فكرة الإعلان", max_chars=200, key="idea")
+        st.button(cfg["write"], on_click=write_ad)
+        if st.session_state.get("note"):
+            st.info(st.session_state.note)
+    with st.expander("🎨 تعديل الألوان والأزرار (للمشرف)"):
+        with st.form("settings"):
+            new = {
+                "bg": st.color_picker("لون الخلفية", cfg["bg"]),
+                "panel": st.color_picker("لون الخانات", cfg["panel"]),
+                "button": st.color_picker("لون الأزرار", cfg["button"]),
+            }
+            for name, label in [("title", "العنوان"), ("make", "زر صنع الفيديو"),
+                                ("write", "زر كتابة النص"), ("download", "زر التنزيل"),
+                                ("share", "زر المشاركة")]:
+                new[name] = st.text_input(label, cfg[name], max_chars=50)
+            save = st.form_submit_button("حفظ")
+            reset = st.form_submit_button("الألوان والأسماء الأصلية")
+        if save or reset:
+            error = save_settings(DEFAULTS if reset else new)
+            if error:
+                st.error(error)
+            else:
+                st.rerun()
 text = st.text_area("نص الإعلان", max_chars=400, key="ad")
 voice = st.selectbox("الصوت", list(VOICES))
 speed = st.slider("سرعة الكلام %", -30, 30, 0)
 own = st.file_uploader("أو ارفع تسجيلك الصوتي (أفضل جودة)", type=["mp3", "m4a", "wav", "ogg"])
 
-if st.button("✨ اصنع الفيديو"):
+if st.button(cfg["make"]):
     if not files:
         st.warning("ارفع صورة واحدة على الأقل")
     elif not (own or text.strip()):
@@ -136,6 +230,9 @@ if st.button("✨ اصنع الفيديو"):
                                          rate=f"{speed:+d}%").save_sync(path)
                 data = make_video([prepare(f) for f in files[:6]], path, folder)
             st.video(data)
-            st.download_button("⬇️ تنزيل الفيديو", data, "video.mp4", "video/mp4")
+            st.download_button(cfg["download"], data, "video.mp4", "video/mp4")
         except Exception as error:
             st.error(f"حدث خطأ: {error}")
+
+st.link_button(cfg["share"], "https://wa.me/?text=" + quote(APP_URL))
+st.code(APP_URL, language=None)
