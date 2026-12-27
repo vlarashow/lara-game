@@ -724,6 +724,7 @@
         <div>
           <label class="block text-xs text-orange-200 mb-1" data-i18n="reqType">نوع الطلب</label>
           <select id="supportReqType" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="problem" data-i18n="reqProblem">تقديم مشكلة للدعم</option>
             <option value="display_name" data-i18n="reqDisplayName">طلب تغيير الاسم الظاهر</option>
             <option value="username" data-i18n="reqUsername">طلب تغيير اسم المستخدم</option>
             <option value="verify" data-i18n="reqVerify">طلب توثيق الحساب (العلامة البرتقالية)</option>
@@ -738,8 +739,14 @@
           <input id="supportReqHandle" type="text" dir="ltr" maxlength="20" placeholder="new_username" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
         </div>
         <div>
-          <label class="block text-xs text-orange-200 mb-1" data-i18n="reqReason">سبب الطلب (اختياري)</label>
-          <textarea id="supportReqReason" rows="2" maxlength="300" placeholder="اكتب رسالتك للمشرف هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none focus:outline-none focus:border-orange-400"></textarea>
+          <label id="supportReasonLabel" class="block text-xs text-orange-200 mb-1">سبب الطلب (اختياري)</label>
+          <textarea id="supportReqReason" rows="3" maxlength="1000" placeholder="اكتب رسالتك للمشرف هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none focus:outline-none focus:border-orange-400"></textarea>
+        </div>
+        <div id="supportImagesWrap" class="space-y-2">
+          <label class="block text-xs text-orange-200">إرفاق صور (اختياري، حتى 3)
+            <input id="supportImagesInput" type="file" accept="image/*" multiple class="mt-1 block w-full text-[11px] text-[#c2a999]" />
+          </label>
+          <div id="supportImagesPreview" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
       <button id="sendSupportBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm" data-i18n="sendReq">إرسال الطلب للمشرف</button>
@@ -1728,7 +1735,7 @@
         playNow: 'Play Now', openNow: 'Open Now', newTab: 'New Tab', openNewTabFull: 'Open in New Tab', close: 'Close',
         edit: 'Edit', delete: 'Delete', replies: 'Replies', noReplies: 'No replies yet.', replyPh: 'Write your reply...',
         send: 'Send', replyLoginNote: 'Sign in to reply to this post.', adminBadge: 'Admin', userDefault: 'User',
-        supportTitle: 'Support (Request to Admin)', reqType: 'Request Type', reqDisplayName: 'Change display name',
+        supportTitle: 'Support (Request to Admin)', reqProblem: 'Report a problem', reqType: 'Request Type', reqDisplayName: 'Change display name',
         reqUsername: 'Change username', reqVerify: 'Verify account (orange badge)', newDisplayName: 'Requested display name',
         newDisplayNamePh: 'Enter new display name...', newUsername: 'Requested username', reqReason: 'Reason (optional)',
         reqReasonPh: 'Write your message to the admin...', sendReq: 'Send Request to Admin', editProfile: 'Edit Profile',
@@ -1740,7 +1747,7 @@
         supportShortcut: 'Request name, username, or verification from admin ←', displayNameLabel: 'Display name on site',
         displayNamePh: 'Enter your name...', avatarUrlLabel: 'Or profile photo URL (optional)', saveChanges: 'Save Changes',
         adminTitle: 'Admin Control Panel', adminSub: 'Changes publish to all visitors immediately', totalVisits: 'Total Visits',
-        todayVisits: 'Today Visits', supportQueue: 'Support Requests (Name, Username, Verify)', noPendingReqs: 'No pending requests',
+        todayVisits: 'Today Visits', supportQueue: 'Support Requests & Problems', noPendingReqs: 'No pending requests',
         usersLog: 'Sign-in & Verification Log', noLogins: 'No sign-ins yet...', adminLogout: 'Admin Sign Out',
         identitySec: 'Site Identity & Lara Avatar', uploadDevice: 'Upload from device', avatarUrlField: 'Or Lara avatar URL / file name',
         siteNameField: 'Site Name', heroTitleField: 'Main Title', heroSubField: 'Main Description', accentColor: 'Orange Accent Shade',
@@ -1781,7 +1788,7 @@
         playNow: 'العب الآن', openNow: 'فتح الآن', newTab: 'تبويب جديد', openNewTabFull: 'فتح في تبويب جديد', close: 'إغلاق',
         edit: 'تعديل', delete: 'حذف', replies: 'ردود', noReplies: 'لا توجد ردود بعد.', replyPh: 'اكتب ردك هنا...',
         send: 'إرسال', replyLoginNote: 'سجّل دخولك للرد على هذه المشاركة.', adminBadge: 'مشرف', userDefault: 'مستخدم',
-        supportTitle: 'الدعم (طلب للمشرف)', reqType: 'نوع الطلب', reqDisplayName: 'طلب تغيير الاسم الظاهر',
+        supportTitle: 'الدعم (طلب للمشرف)', reqProblem: 'تقديم مشكلة للدعم', reqType: 'نوع الطلب', reqDisplayName: 'طلب تغيير الاسم الظاهر',
         reqUsername: 'طلب تغيير اسم المستخدم', reqVerify: 'طلب توثيق الحساب (العلامة البرتقالية)', newDisplayName: 'الاسم الظاهر الجديد المطلوب',
         newDisplayNamePh: 'اكتب الاسم الجديد هنا...', newUsername: 'اسم المستخدم الجديد المطلوب', reqReason: 'سبب الطلب (اختياري)',
         reqReasonPh: 'اكتب رسالتك للمشرف هنا...', sendReq: 'إرسال الطلب للمشرف', editProfile: 'تعديل الملف الشخصي',
@@ -1793,7 +1800,7 @@
         supportShortcut: 'اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←', displayNameLabel: 'الاسم الظاهر في الموقع',
         displayNamePh: 'اكتب اسمك هنا', avatarUrlLabel: 'أو رابط صورة شخصية (اختياري)', saveChanges: 'حفظ التغييرات',
         adminTitle: 'لوحة تحكم المشرف', adminSub: 'تُنشر التعديلات لجميع الزوار فور حفظها', totalVisits: 'إجمالي الدخول',
-        todayVisits: 'دخول اليوم', supportQueue: 'طلبات الدعم (الاسم، اسم المستخدم، التوثيق)', noPendingReqs: 'لا توجد طلبات معلّقة',
+        todayVisits: 'دخول اليوم', supportQueue: 'طلبات الدعم والمشاكل', noPendingReqs: 'لا توجد طلبات معلّقة',
         usersLog: 'سجل من سجّل الدخول والتوثيق', noLogins: 'لا توجد تسجيلات دخول بعد...', adminLogout: 'تسجيل خروج المشرف',
         identitySec: 'هوية الموقع وصورة لارا', uploadDevice: 'رفع صورة من الجهاز', avatarUrlField: 'أو رابط صورة لارا (URL / اسم الملف)',
         siteNameField: 'اسم الموقع', heroTitleField: 'العنوان الرئيسي', heroSubField: 'الوصف الرئيسي', accentColor: 'درجة اللون البرتقالي',
@@ -2240,38 +2247,92 @@
     const supportHandleWrap = document.getElementById('supportHandleWrap');
 
     function syncSupportFields() {
+      // الموقوف عن النشر يستطيع تقديم مشكلة فقط
+      [...supportReqType.options].forEach(o => { o.disabled = !!myBan && o.value !== 'problem'; });
+      if (myBan) supportReqType.value = 'problem';
       const t = supportReqType.value;
       supportDisplayNameWrap.classList.toggle('hidden', t !== 'display_name');
       supportHandleWrap.classList.toggle('hidden', t !== 'username');
+      document.getElementById('supportImagesWrap').classList.toggle('hidden', t !== 'problem');
+      document.getElementById('supportReasonLabel').textContent = t === 'problem'
+        ? (isEn() ? 'Describe your problem' : 'اشرح مشكلتك') : (isEn() ? 'Reason (optional)' : 'سبب الطلب (اختياري)');
     }
     supportReqType.addEventListener('change', syncSupportFields);
 
-    function openSupportModal(defaultType = 'display_name') {
+    let supportImages = [];
+    function renderSupportImages() {
+      const box = document.getElementById('supportImagesPreview');
+      box.innerHTML = '';
+      supportImages.forEach((src, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.title = isEn() ? 'Remove' : 'إزالة';
+        b.className = 'relative w-16 h-16 rounded-lg overflow-hidden border border-orange-500/40';
+        b.innerHTML = '<img alt="" class="w-full h-full object-cover" /><span class="absolute top-0 left-0 bg-black/80 text-red-400 px-1.5 font-black">×</span>';
+        b.querySelector('img').src = src;
+        b.addEventListener('click', () => { supportImages.splice(i, 1); renderSupportImages(); });
+        box.appendChild(b);
+      });
+    }
+    function compressImage(file, limit) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          let side = 1000, q = 0.8, data = '';
+          do {
+            const k = Math.min(1, side / Math.max(img.width, img.height));
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+            data = c.toDataURL('image/jpeg', q); side *= 0.8; q = Math.max(0.3, q - 0.08);
+          } while (data.length > limit && side > 100);
+          URL.revokeObjectURL(img.src);
+          resolve(data);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    document.getElementById('supportImagesInput').addEventListener('change', async e => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      for (const file of files) {
+        if (supportImages.length >= 3) { showToast(isEn() ? 'Up to 3 images' : 'الحد الأقصى 3 صور'); break; }
+        try { supportImages.push(await compressImage(file, 280000)); renderSupportImages(); }
+        catch (err) { showToast('تعذّر فتح الصورة، جرّب صورة أخرى'); }
+      }
+    });
+
+    function openSupportModal(defaultType = 'problem') {
       supportReqType.value = defaultType; syncSupportFields();
       document.getElementById('supportReqDisplayName').value = '';
       document.getElementById('supportReqHandle').value = '';
       document.getElementById('supportReqReason').value = '';
+      supportImages = []; renderSupportImages();
       supportModal.classList.remove('hidden'); supportModal.classList.add('flex');
       renderSupport(); markNoticesRead();
     }
     function closeSupportModal() { supportModal.classList.add('hidden'); supportModal.classList.remove('flex'); }
-    document.getElementById('openSupportBtn').addEventListener('click', () => openSupportModal('display_name'));
+    document.getElementById('openSupportBtn').addEventListener('click', () => openSupportModal());
     document.getElementById('closeSupportModalBtn').addEventListener('click', closeSupportModal);
     document.getElementById('profileSupportShortcutBtn').addEventListener('click', () => { closeProfileModal(); openSupportModal('display_name'); });
 
     document.getElementById('sendSupportBtn').addEventListener('click', async () => {
-      if (!cloud || !currentUser) return;
-      if (myBan) return showToast(blockedMsg());
+      const me = currentUser || restrictedUser;
+      if (!cloud || !me) return;
       const type = supportReqType.value;
+      if (myBan && type !== 'problem') return showToast(blockedMsg());
       const requestedDisplayName = document.getElementById('supportReqDisplayName').value.trim();
       const desired = normalizeHandle(document.getElementById('supportReqHandle').value);
       const reason = document.getElementById('supportReqReason').value.trim();
       if (type === 'display_name' && requestedDisplayName.length < 2) return showToast(currentLang() === 'en' ? 'Enter at least 2 characters for the display name' : 'اكتب الاسم الظاهر الجديد المطلوب (حرفين على الأقل)');
       if (type === 'username' && desired.length < 3) return showToast(currentLang() === 'en' ? 'Enter a valid username (at least 3 chars)' : 'اكتب اسم مستخدم صحيح (3 أحرف إنجليزية أو أرقام على الأقل)');
+      if (type === 'problem' && reason.length < 5) return showToast(currentLang() === 'en' ? 'Describe your problem first' : 'اشرح مشكلتك أولاً');
+      const sendBtn = document.getElementById('sendSupportBtn');
+      sendBtn.disabled = true;
       try {
         await cloud.fs.addDoc(cloud.fs.collection(cloud.db, 'support_requests'), {
-          uid: currentUser.uid, type, email: currentUser.email || '',
-          displayName: currentProfile.displayName || currentUser.displayName || 'مستخدم',
+          uid: me.uid, type, email: me.email || '',
+          displayName: (myBan && myBan.name) || currentProfile.displayName || me.displayName || 'مستخدم',
+          images: type === 'problem' ? supportImages : [],
           requestedDisplayName: type === 'display_name' ? requestedDisplayName : '',
           currentUsername: currentProfile.username || '',
           requestedUsername: type === 'username' ? desired : '',
@@ -2281,6 +2342,7 @@
         closeSupportModal();
         showToast(currentLang() === 'en' ? 'Request sent to admin' : 'تم إرسال طلبك للمشرف بنجاح');
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+      finally { sendBtn.disabled = false; }
     });
 
     const profileModal = document.getElementById('profileModal');
@@ -2862,13 +2924,14 @@
         saveAcceptance(user);
         return setTermsGate(false);
       }
-      if (accepted < version) {
-        try {
-          const snap = await cloud.fs.getDoc(cloud.fs.doc(cloud.db, 'users', user.uid));
-          accepted = Math.max(accepted, (snap.exists() && Number(snap.data().termsVersion)) || 0);
-        } catch (e) {}
-        if (currentUser !== user) return;
-      }
+      let server = 0;
+      try {
+        const snap = await cloud.fs.getDoc(cloud.fs.doc(cloud.db, 'users', user.uid));
+        server = (snap.exists() && Number(snap.data().termsVersion)) || 0;
+      } catch (e) {}
+      if (currentUser !== user) return;
+      if (accepted >= config.termsVersion && server < config.termsVersion) saveAcceptance(user);
+      accepted = Math.max(accepted, server);
       if (accepted >= config.termsVersion) return setTermsGate(false);
       document.getElementById('termsGateCheck').checked = false;
       setTermsGate(true);
@@ -2964,6 +3027,20 @@
         listEl.innerHTML = reqs.map(r => {
           const isVerifyReq = r.type === 'verify';
           const isNameReq = r.type === 'display_name';
+          if (r.type === 'problem') {
+            const imgs = (Array.isArray(r.images) ? r.images : []).filter(x => String(x).startsWith('data:image/'));
+            return `
+            <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
+              <p class="font-bold text-white">${escapeHtml(r.displayName || t.userDefault)} <span class="text-[10px] text-orange-300">(مشكلة)</span></p>
+              <p class="text-[10px] text-[#c2a999]" dir="ltr">${escapeHtml(r.email || '')}</p>
+              <p class="text-xs text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.reason || '')}</p>
+              ${imgs.map(x => `<img src="${escapeHtml(x)}" alt="صورة مرفقة" class="w-full rounded-lg border border-orange-500/20" />`).join('')}
+              <div class="flex gap-2 pt-1">
+                <button type="button" data-reply-req="${escapeHtml(r.id)}" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold">رد على صاحبها</button>
+                <button type="button" data-reject-req="${escapeHtml(r.id)}" class="flex-1 py-1 rounded-lg bg-red-600/80 text-white font-bold">إغلاق</button>
+              </div>
+            </div>`;
+          }
           const typeLabel = isVerifyReq ? t.reqVerifyLabel : (isNameReq ? t.reqNameLabel : t.reqUserLabel);
           return `
             <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
@@ -2990,6 +3067,12 @@
               else { const newH = await reserveUniqueUsername(req.uid, req.requestedUsername, req.currentUsername || ''); await setDoc(doc(cloud.db, 'users', req.uid), { username: newH, usernameInitialChangeUsed: false }, { merge: true }); await deleteDoc(doc(cloud.db, 'support_requests', req.id)); }
               showToast(langText('savedOk'));
             } catch (e) { showToast(`Error (${e?.code || 'approve'})`); }
+          });
+        });
+        listEl.querySelectorAll('[data-reply-req]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const req = reqs.find(x => x.id === btn.dataset.replyReq);
+            if (req) openActionModal('reply', { uid: req.uid, displayName: req.displayName, reqId: req.id });
           });
         });
         listEl.querySelectorAll('[data-reject-req]').forEach(btn => {
@@ -3055,27 +3138,44 @@
         <p class="text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(text)}</p>
         ${date ? `<p class="text-[10px] text-[#c2a999]">${escapeHtml(date)}</p>` : ''}</div>`;
     }
+    const LIFT_TITLES = {
+      restored: ['✅ تم استعادة حسابك', '✅ Your account was restored'],
+      enabled: ['✅ تم رفع التعطيل عن حسابك', '✅ Your account was re-enabled'],
+      allowed: ['✅ تم السماح لك بالنشر من جديد', '✅ You can post again']
+    };
+    function noticeTitle(kind) {
+      const pair = LIFT_TITLES[kind]
+        || (kind === 'reply' ? ['📩 رد المشرف على طعنك', '📩 Admin reply to your appeal']
+          : kind === 'support_reply' ? ['📩 رد الدعم على مشكلتك', '📩 Support reply to your problem']
+          : ['⚠️ تحذير من المشرف', '⚠️ Warning from the admin']);
+      return pair[isEn() ? 1 : 0];
+    }
+    function noticeText(n) {
+      if (!LIFT_TITLES[n.kind]) return n.text || '';
+      return n.text ? (isEn() ? 'Support notes: ' : 'ملاحظات الدعم: ') + n.text : '';
+    }
     function renderSupport() {
       const red = 'border-red-500/50 bg-red-500/10', amber = 'border-amber-400/50 bg-amber-500/10';
       let html = '';
       const me = currentUser || restrictedUser;
       const block = me ? (myBan ? { kind: banKind(myBan), reason: myBan.reason || DEFAULT_REASONS[banKind(myBan)] } : null) : blockNotice;
       if (block) html += noticeHtml(banTitle(block.kind), block.reason, '', red);
-      if (me) html += myNotices.map(n => noticeHtml(n.kind === 'reply' ? (isEn() ? '📩 Admin reply to your appeal' : '📩 رد المشرف على طعنك') : (isEn() ? '⚠️ Warning from the admin' : '⚠️ تحذير من المشرف'), n.text || '', n.createdAtText, amber)).join('');
+      if (me) html += myNotices.map(n => noticeHtml(noticeTitle(n.kind), noticeText(n), n.createdAtText, LIFT_TITLES[n.kind] ? 'border-emerald-500/50 bg-emerald-500/10' : amber)).join('');
       document.getElementById('supportNotices').innerHTML = html;
 
-      document.getElementById('supportForm').hidden = !currentUser || !!myBan;
+      document.getElementById('supportForm').hidden = !me;
+      syncSupportFields();
       document.getElementById('supportGuest').hidden = !!me;
       document.getElementById('restrictedLogoutBtn').hidden = !restrictedUser;
-      const canAppeal = !!me && me.uid !== ADMIN_UID && (!!block || myNotices.some(n => n.kind !== 'reply'));
+      const canAppeal = !!me && me.uid !== ADMIN_UID && (!!block || myNotices.some(n => !n.kind));
       document.getElementById('appealBox').hidden = !canAppeal;
       document.getElementById('appealForm').hidden = !!myAppeal;
       const pending = document.getElementById('appealPending');
       pending.hidden = !myAppeal;
       pending.textContent = isEn() ? '⏳ Your appeal is under review' : '⏳ طعنك قيد المراجعة لدى المشرف';
       document.getElementById('supportGuestText').textContent = isEn()
-        ? (blockNotice ? 'Sign in to your account to submit an appeal.' : 'Sign in to request verification or a change of name or username.')
-        : (blockNotice ? 'لتقديم طعن سجّل دخولك بحسابك.' : 'سجّل دخولك لطلب توثيق الحساب أو تغيير الاسم أو اسم المستخدم.');
+        ? (blockNotice ? 'Sign in to your account to submit an appeal.' : 'Sign in to report a problem or send a request.')
+        : (blockNotice ? 'لتقديم طعن سجّل دخولك بحسابك.' : 'سجّل دخولك لتقديم مشكلتك أو طلبك للمشرف.');
       document.getElementById('supportLoginBtn').textContent = isEn() ? 'Sign in / Create account' : 'تسجيل الدخول أو إنشاء حساب';
 
       const unread = me ? myNotices.filter(n => !n.read).length : 0;
@@ -3094,7 +3194,10 @@
         myNotices = []; snap.forEach(d => myNotices.push({ id: d.id, ...d.data() }));
         myNotices.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         const unread = myNotices.filter(n => !n.read).length;
-        if (unread > announced) showToast(isEn() ? '📩 New message from the admin — open Support' : '📩 وصلتك رسالة من المشرف، افتح زر الدعم');
+        if (unread > announced) {
+          const latest = myNotices.find(n => !n.read);
+          showToast(LIFT_TITLES[latest.kind] ? noticeTitle(latest.kind) : (isEn() ? '📩 New message from the admin — open Support' : '📩 وصلتك رسالة من المشرف، افتح زر الدعم'));
+        }
         announced = unread;
         renderSupport();
         if (!supportModal.classList.contains('hidden')) markNoticesRead();
@@ -3161,7 +3264,7 @@
       if (!cloud || !me) return;
       const text = document.getElementById('appealText').value.trim();
       if (text.length < 5) return showToast('اكتب سبب الطعن أولاً');
-      const warning = myNotices.find(n => n.kind !== 'reply');
+      const warning = myNotices.find(n => !n.kind);
       const about = myBan ? banKind(myBan) : 'warning';
       const btn = document.getElementById('appealSendBtn');
       btn.disabled = true;
@@ -3201,21 +3304,77 @@
           </div>
         </div>`).join('');
     }
+    async function sendNotice(uid, kind, text) {
+      const { collection, addDoc, serverTimestamp } = cloud.fs;
+      await addDoc(collection(cloud.db, 'notices', uid, 'items'), {
+        kind, text, read: false, createdAt: serverTimestamp(),
+        createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+      });
+    }
     async function answerAppeal(a, accept, reply) {
-      const { doc, collection, addDoc, deleteDoc, serverTimestamp } = cloud.fs;
+      const { doc, deleteDoc } = cloud.fs;
       try {
-        if (accept) {
-          if (a.about !== 'warning') await deleteDoc(doc(cloud.db, 'banned', a.uid));
-          else if (a.noticeId) await deleteDoc(doc(cloud.db, 'notices', a.uid, 'items', a.noticeId));
-        }
-        await addDoc(collection(cloud.db, 'notices', a.uid, 'items'), {
-          kind: 'reply', text: reply, read: false, createdAt: serverTimestamp(),
-          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
-        });
+        if (accept && a.about !== 'warning') return await liftBan(a.uid, reply);
+        if (accept && a.noticeId) await deleteDoc(doc(cloud.db, 'notices', a.uid, 'items', a.noticeId));
+        await sendNotice(a.uid, 'reply', reply);
         await deleteDoc(doc(cloud.db, 'appeals', a.uid));
         showToast(langText('savedOk'));
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
     }
+    // رفع الحذف أو التعطيل أو الإيقاف، مع إشعار صاحب الحساب
+    async function liftBan(uid, notes) {
+      const { doc, getDoc, deleteDoc } = cloud.fs;
+      try {
+        const snap = await getDoc(doc(cloud.db, 'banned', uid));
+        const kind = banKind(snap.exists() ? snap.data() : null);
+        if (kind) {
+          // الاستعادة قبل رفع المنع، حتى لا ينشئ الحساب بيانات جديدة أثناءها
+          if (kind === 'deleted') await restoreAccount(uid);
+          await sendNotice(uid, { deleted: 'restored', disabled: 'enabled', ban: 'allowed' }[kind], notes);
+          await deleteDoc(doc(cloud.db, 'banned', uid));
+        }
+        await deleteDoc(doc(cloud.db, 'appeals', uid));
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    }
+    async function trashItems(uid) {
+      const out = [];
+      (await cloud.fs.getDocs(cloud.fs.collection(cloud.db, 'trash', uid, 'items'))).forEach(d => out.push({ id: d.id, ...d.data() }));
+      return out;
+    }
+    async function restoreAccount(uid) {
+      const { doc, getDoc, setDoc, deleteDoc, serverTimestamp } = cloud.fs;
+      const items = await trashItems(uid);
+      const order = { user: 0, post: 1, reply: 2 };
+      items.sort((a, b) => order[a.kind] - order[b.kind]);
+      const drop = id => deleteDoc(doc(cloud.db, 'trash', uid, 'items', id));
+      const move = async (to, { id, ...item }) => { await setDoc(doc(cloud.db, 'trash', to, 'items', id), item); await drop(id); };
+      for (const item of items) {
+        if (item.kind === 'user') {
+          const data = { ...item.data };
+          if (data.username) {
+            const ref = doc(cloud.db, 'usernames', data.username);
+            const taken = await getDoc(ref);
+            if (taken.exists() && taken.data().uid !== uid) delete data.username;
+            else await setDoc(ref, { uid, updatedAt: serverTimestamp() });
+          }
+          await setDoc(doc(cloud.db, 'users', uid), data, { merge: true });
+        } else if (item.kind === 'post') {
+          await setDoc(doc(cloud.db, 'posts', item.postId), item.data);
+        } else {
+          const author = item.data.uid;
+          // رد لحساب ما زال محذوفاً: يُحفظ عنده ليعود معه
+          if (author !== uid && adminBans.get(author)?.deleted) { await move(author, item); continue; }
+          if (!(await getDoc(doc(cloud.db, 'posts', item.postId))).exists()) {
+            if (item.postOwner !== uid) await move(item.postOwner, item);
+            continue;
+          }
+          await setDoc(doc(cloud.db, 'posts', item.postId, 'replies', item.replyId), item.data);
+        }
+        await drop(item.id);
+      }
+    }
+
     document.getElementById('appealsList').addEventListener('click', e => {
       const btn = e.target.closest('[data-appeal]');
       if (!btn || !isAdmin || !cloud) return;
@@ -3425,7 +3584,8 @@
             <p class="text-[10px] text-[#c2a999] truncate" dir="ltr">${escapeHtml(x.email || '')}</p>
             <p class="text-[10px] text-orange-300/80 break-words">${escapeHtml(x.reason || '')}</p>
           </div>
-          <button type="button" data-unban="${escapeHtml(uid)}" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-emerald-500/50 text-emerald-200">السماح من جديد</button>
+          <button type="button" data-unban="${escapeHtml(uid)}" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-emerald-500/50 text-emerald-200">${x.deleted ? 'استعادة الحساب' : 'السماح من جديد'}</button>
+          ${x.deleted ? `<button type="button" data-purge="${escapeHtml(uid)}" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-red-500/50 text-red-300">مسح نهائي</button>` : ''}
         </div>`).join('');
     }
     async function banUser(u, kind, reason) {
@@ -3440,12 +3600,21 @@
       const all = async (...path) => { const out = []; (await getDocs(collection(cloud.db, ...path))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
       // المنع أولاً حتى لا يعيد الحساب إنشاء بياناته أثناء الحذف
       await banUser(u, 'deleted', reason);
-      for (const post of await all('posts')) {
+      // تُحفظ نسخة في سلة المحذوفات قبل الحذف
+      const keep = (id, item) => cloud.fs.setDoc(doc(cloud.db, 'trash', u.uid, 'items', id), item);
+      const profile = await cloud.fs.getDoc(doc(cloud.db, 'users', u.uid));
+      if (profile.exists()) await keep('user', { kind: 'user', data: profile.data() });
+      for (const { id: postId, ...post } of await all('posts')) {
         const own = post.uid === u.uid;
-        for (const r of await all('posts', post.id, 'replies')) {
-          if (own || r.uid === u.uid) await deleteDoc(doc(cloud.db, 'posts', post.id, 'replies', r.id));
+        for (const { id: replyId, ...reply } of await all('posts', postId, 'replies')) {
+          if (!own && reply.uid !== u.uid) continue;
+          await keep(`reply_${postId}_${replyId}`, { kind: 'reply', postId, replyId, postOwner: post.uid, data: reply });
+          await deleteDoc(doc(cloud.db, 'posts', postId, 'replies', replyId));
         }
-        if (own) await deleteDoc(doc(cloud.db, 'posts', post.id));
+        if (own) {
+          await keep(`post_${postId}`, { kind: 'post', postId, data: post });
+          await deleteDoc(doc(cloud.db, 'posts', postId));
+        }
       }
       for (const n of await all('usernames')) if (n.uid === u.uid) await deleteDoc(doc(cloud.db, 'usernames', n.id));
       for (const q of await all('support_requests')) if (q.uid === u.uid) await deleteDoc(doc(cloud.db, 'support_requests', q.id));
@@ -3460,12 +3629,13 @@
       const m = document.getElementById('actionModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
+    function isLift(action, u) { return action === 'lift' || (action === 'accept' && !!u.appeal && u.appeal.about !== 'warning'); }
     function openActionModal(action, u) {
       pendingAction = { action, u };
       const name = u.displayName || u.email || '';
-      const titles = { accept: '✅ قبول طعن', reject: '❌ رفض طعن', warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
-      document.getElementById('actionTitle').textContent = `${titles[action]}: ${name}` + (action === 'delete' ? ' (ستُحذف مشاركاته وردوده نهائياً)' : '');
-      document.getElementById('actionText').value = action === 'warn' ? '' : action === 'accept' ? 'تم قبول طعنك.' : action === 'reject' ? 'تمت مراجعة طعنك ولم يُقبل.' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
+      const titles = { reply: '📩 رد على مشكلة', lift: '✅ رفع العقوبة', accept: '✅ قبول طعن', reject: '❌ رفض طعن', warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
+      document.getElementById('actionTitle').textContent = `${titles[action]}: ${name}` + (action === 'delete' ? ' (تُحذف مشاركاته وردوده ويمكنك استعادتها لاحقاً)' : '') + (isLift(action, u) ? ' (ملاحظاتك اختيارية)' : '');
+      document.getElementById('actionText').value = action === 'warn' || action === 'reply' || isLift(action, u) ? '' : action === 'accept' ? 'تم قبول طعنك.' : action === 'reject' ? 'تمت مراجعة طعنك ولم يُقبل.' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
       const m = document.getElementById('actionModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -3473,7 +3643,6 @@
       const { doc, collection, setDoc, addDoc, deleteDoc, serverTimestamp } = cloud.fs;
       try {
         if (action === 'verify') await setDoc(doc(cloud.db, 'users', u.uid), { isVerified: !u.isVerified }, { merge: true });
-        else if (action === 'allow') await deleteDoc(doc(cloud.db, 'banned', u.uid));
         else if (action === 'warn') await addDoc(collection(cloud.db, 'notices', u.uid, 'items'), {
           text, read: false, createdAt: serverTimestamp(), createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
         });
@@ -3491,7 +3660,7 @@
       const action = btn.dataset.u;
       const status = banKind(adminBans.get(u.uid));
       if (action === 'verify') return runUserAction(action, u);
-      if ((action === 'ban' && status === 'ban') || (action === 'disable' && status === 'disabled')) return runUserAction('allow', u);
+      if ((action === 'ban' && status === 'ban') || (action === 'disable' && status === 'disabled')) return openActionModal('lift', { uid: u.uid, displayName: u.displayName, email: u.email, kind: status });
       openActionModal(action, u);
     });
     document.getElementById('actionCancelBtn').addEventListener('click', closeActionModal);
@@ -3499,16 +3668,27 @@
       if (!pendingAction || !isAdmin) return;
       const { action, u } = pendingAction;
       const text = document.getElementById('actionText').value.trim();
-      if (['warn', 'accept', 'reject'].includes(action) && !text) return showToast('اكتب نص الرسالة أولاً');
+      if (['warn', 'accept', 'reject', 'reply'].includes(action) && !isLift(action, u) && !text) return showToast('اكتب نص الرسالة أولاً');
       closeActionModal();
+      if (action === 'lift') return liftBan(u.uid, text);
+      if (action === 'reply') return sendNotice(u.uid, 'support_reply', text)
+        .then(() => cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'support_requests', u.reqId)))
+        .then(() => showToast(langText('savedOk')), err => showToast(`Error (${err?.code || 'rules'})`));
       if (u.appeal) return answerAppeal(u.appeal, action === 'accept', text);
       runUserAction(action, u, text);
     });
     document.getElementById('bannedList').addEventListener('click', async e => {
-      const btn = e.target.closest('[data-unban]');
+      const btn = e.target.closest('[data-unban], [data-purge]');
       if (!btn || !isAdmin || !cloud) return;
-      try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'banned', btn.dataset.unban)); showToast(langText('savedOk')); }
-      catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+      const uid = btn.dataset.unban || btn.dataset.purge;
+      const x = adminBans.get(uid);
+      if (!x) return;
+      if (btn.dataset.unban) return openActionModal('lift', { uid, displayName: x.name, email: x.email, kind: banKind(x) });
+      if (!confirm('مسح النسخة المحفوظة نهائياً؟ لن يمكن استعادة مشاركاته بعدها.')) return;
+      try {
+        for (const item of await trashItems(uid)) await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'trash', uid, 'items', item.id));
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
     });
 
     async function initCloud() {
