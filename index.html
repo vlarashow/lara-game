@@ -824,6 +824,11 @@
       </div>
 
       <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">🗑️ المشاركات والردود المحذوفة</h3>
+        <div id="removedList" class="space-y-2 max-h-96 overflow-y-auto text-xs"><p class="text-[#c2a999] text-center py-2">لا يوجد شيء</p></div>
+      </div>
+
+      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-black text-orange-300">✍️ الطعون</h3>
           <span id="appealsBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
@@ -2510,6 +2515,10 @@
             </div>
             <p class="text-xs sm:text-sm text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(r.text || '')}</p>`;
           item.querySelector('[data-del-reply]')?.addEventListener('click', async () => {
+            if (isAdmin && r.uid !== ADMIN_UID) {
+              const { id: replyId, ...data } = r;
+              return openActionModal('remove', { uid: r.uid, displayName: r.authorName, item: { kind: 'reply', postId, replyId, data } });
+            }
             try { await deleteDoc(doc(cloud.db, 'posts', postId, 'replies', r.id)); showToast(t.savedOk); }
             catch (e) { showToast(`Error (${e?.code || 'rules'})`); }
           });
@@ -2589,6 +2598,10 @@
           catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
         });
         card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
+          if (isAdmin && post.uid !== ADMIN_UID) {
+            const { id: postId, ...data } = post;
+            return openActionModal('remove', { uid: post.uid, displayName: post.authorName, item: { kind: 'post', postId, data } });
+          }
           if (!confirm(currentLang() === 'en' ? 'Delete this post?' : 'هل تريد حذف هذه المشاركة؟')) return;
           try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast(t.savedOk); }
           catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
@@ -3085,6 +3098,11 @@
         adminUsers.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
         renderUsersLog();
       }, () => {}));
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'removed'), snap => {
+        adminRemoved = []; snap.forEach(d => adminRemoved.push({ ...d.data(), id: d.id }));
+        adminRemoved.sort((a, b) => (b.removedAt?.seconds || 0) - (a.removedAt?.seconds || 0));
+        renderRemoved();
+      }, () => {}));
       appealsSeen = 0;
       statUnsubs.push(onSnapshot(collection(cloud.db, 'appeals'), snap => {
         adminAppeals = []; snap.forEach(d => adminAppeals.push({ ...d.data(), uid: d.id }));
@@ -3141,11 +3159,13 @@
     const LIFT_TITLES = {
       restored: ['✅ تم استعادة حسابك', '✅ Your account was restored'],
       enabled: ['✅ تم رفع التعطيل عن حسابك', '✅ Your account was re-enabled'],
-      allowed: ['✅ تم السماح لك بالنشر من جديد', '✅ You can post again']
+      allowed: ['✅ تم السماح لك بالنشر من جديد', '✅ You can post again'],
+      post_restored: ['✅ استعاد الدعم ما حُذف لك', '✅ Support restored your content']
     };
     function noticeTitle(kind) {
       const pair = LIFT_TITLES[kind]
-        || (kind === 'reply' ? ['📩 رد الدعم على طعنك', '📩 Support reply to your appeal']
+        || (kind === 'post_removed' ? ['🗑️ حذف الدعم من منشوراتك', '🗑️ Support removed your content']
+          : kind === 'reply' ? ['📩 رد الدعم على طعنك', '📩 Support reply to your appeal']
           : kind === 'support_reply' ? ['📩 رد الدعم على مشكلتك', '📩 Support reply to your problem']
           : ['⚠️ تحذير من الدعم', '⚠️ Warning from support']);
       return pair[isEn() ? 1 : 0];
@@ -3167,7 +3187,7 @@
       syncSupportFields();
       document.getElementById('supportGuest').hidden = !!me;
       document.getElementById('restrictedLogoutBtn').hidden = !restrictedUser;
-      const canAppeal = !!me && me.uid !== ADMIN_UID && (!!block || myNotices.some(n => !n.kind));
+      const canAppeal = !!me && me.uid !== ADMIN_UID && (!!block || myNotices.some(n => !n.kind || n.kind === 'post_removed'));
       document.getElementById('appealBox').hidden = !canAppeal;
       document.getElementById('appealForm').hidden = !!myAppeal;
       const pending = document.getElementById('appealPending');
@@ -3196,7 +3216,7 @@
         const unread = myNotices.filter(n => !n.read).length;
         if (unread > announced) {
           const latest = myNotices.find(n => !n.read);
-          showToast(LIFT_TITLES[latest.kind] ? noticeTitle(latest.kind) : (isEn() ? '📩 New message from support — open Support' : '📩 وصلتك رسالة من الدعم، افتح زر الدعم'));
+          showToast(LIFT_TITLES[latest.kind] || latest.kind === 'post_removed' ? noticeTitle(latest.kind) : (isEn() ? '📩 New message from support — open Support' : '📩 وصلتك رسالة من الدعم، افتح زر الدعم'));
         }
         announced = unread;
         renderSupport();
@@ -3264,8 +3284,8 @@
       if (!cloud || !me) return;
       const text = document.getElementById('appealText').value.trim();
       if (text.length < 5) return showToast('اكتب سبب الطعن أولاً');
-      const warning = myNotices.find(n => !n.kind);
-      const about = myBan ? banKind(myBan) : 'warning';
+      const warning = myNotices.find(n => !n.kind || n.kind === 'post_removed');
+      const about = myBan ? banKind(myBan) : warning?.kind === 'post_removed' ? 'post' : 'warning';
       const btn = document.getElementById('appealSendBtn');
       btn.disabled = true;
       try {
@@ -3273,7 +3293,7 @@
           uid: me.uid, email: me.email || '',
           name: (myBan && myBan.name) || currentProfile.displayName || me.displayName || '',
           about, aboutText: String(myBan ? (myBan.reason || '') : (warning?.text || '')).slice(0, 500),
-          noticeId: myBan ? '' : (warning?.id || ''),
+          noticeId: myBan ? '' : ((about === 'post' ? warning.ref : warning?.id) || ''),
           text, image: appealImage, createdAt: cloud.fs.serverTimestamp(),
           createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
         });
@@ -3285,7 +3305,7 @@
 
     /* الطعون عند المشرف */
     let adminAppeals = [], appealsSeen = 0;
-    const ABOUT_LABELS = { deleted: 'حذف الحساب', disabled: 'تعطيل الحساب', ban: 'إيقاف النشر', warning: 'تحذير' };
+    const ABOUT_LABELS = { deleted: 'حذف الحساب', disabled: 'تعطيل الحساب', ban: 'إيقاف النشر', warning: 'تحذير', post: 'حذف منشور' };
     function renderAppeals() {
       document.getElementById('appealsBadge').textContent = adminAppeals.length;
       const list = document.getElementById('appealsList');
@@ -3304,15 +3324,16 @@
           </div>
         </div>`).join('');
     }
-    async function sendNotice(uid, kind, text) {
+    async function sendNotice(uid, kind, text, extra = {}) {
       const { collection, addDoc, serverTimestamp } = cloud.fs;
       await addDoc(collection(cloud.db, 'notices', uid, 'items'), {
-        kind, text, read: false, createdAt: serverTimestamp(),
+        ...extra, kind, text, read: false, createdAt: serverTimestamp(),
         createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
       });
     }
     async function answerAppeal(a, accept, reply) {
       const { doc, deleteDoc } = cloud.fs;
+      if (accept && a.about === 'post') return restoreRemoved(a.noticeId, reply);
       try {
         if (accept && a.about !== 'warning') return await liftBan(a.uid, reply);
         if (accept && a.noticeId) await deleteDoc(doc(cloud.db, 'notices', a.uid, 'items', a.noticeId));
@@ -3337,6 +3358,63 @@
         showToast(langText('savedOk'));
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
     }
+    let adminRemoved = [];
+    function renderRemoved() {
+      const list = document.getElementById('removedList');
+      if (!adminRemoved.length) { list.innerHTML = '<p class="text-[#c2a999] text-center py-2">لا يوجد شيء</p>'; return; }
+      list.innerHTML = adminRemoved.map(x => `
+        <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
+          <p class="font-bold text-white">${escapeHtml(x.data?.authorName || 'مستخدم')} <span class="text-[10px] text-orange-300">(${x.kind === 'post' ? 'مشاركة' : 'رد'})</span></p>
+          <p class="text-xs text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(x.data?.text || '')}</p>
+          ${String(x.data?.image || '').startsWith('data:image/') ? `<img src="${escapeHtml(x.data.image)}" alt="صورة المشاركة" class="w-full rounded-lg border border-orange-500/20" />` : ''}
+          <p class="text-[10px] text-[#c2a999] break-words">سبب الحذف: ${escapeHtml(x.reason || '')}</p>
+          <div class="flex gap-2">
+            <button type="button" data-restore="${escapeHtml(x.id)}" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">استعادة</button>
+            <button type="button" data-erase="${escapeHtml(x.id)}" class="flex-1 py-1.5 rounded-lg bg-red-600/80 text-white font-bold">مسح نهائي</button>
+          </div>
+        </div>`).join('');
+    }
+    // حذف الدعم لمنشور: نسخة أولاً، ثم الحذف، ثم إشعار صاحبه
+    async function removeContent(uid, item, reason) {
+      const { doc, setDoc, deleteDoc, serverTimestamp } = cloud.fs;
+      const id = item.kind === 'post' ? `post_${item.postId}` : `reply_${item.postId}_${item.replyId}`;
+      try {
+        await setDoc(doc(cloud.db, 'removed', id), { ...item, uid, reason, removedAt: serverTimestamp() });
+        await deleteDoc(item.kind === 'post' ? doc(cloud.db, 'posts', item.postId) : doc(cloud.db, 'posts', item.postId, 'replies', item.replyId));
+        const snippet = String(item.data.text || '').slice(0, 80);
+        await sendNotice(uid, 'post_removed', reason + (snippet ? `\n«${snippet}»` : ''), { ref: id });
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    }
+    async function restoreRemoved(id, notes) {
+      const { doc, collection, getDoc, getDocs, setDoc, deleteDoc } = cloud.fs;
+      try {
+        const snap = await getDoc(doc(cloud.db, 'removed', id));
+        if (!snap.exists()) return showToast('هذا المنشور لم يعد محفوظاً');
+        const x = snap.data();
+        if (adminBans.get(x.uid)?.deleted) return showToast('استعد الحساب أولاً');
+        if (x.kind === 'reply' && !(await getDoc(doc(cloud.db, 'posts', x.postId))).exists()) return showToast('استعد المشاركة الأصلية أولاً');
+        await setDoc(x.kind === 'post' ? doc(cloud.db, 'posts', x.postId) : doc(cloud.db, 'posts', x.postId, 'replies', x.replyId), x.data);
+        const old = [];
+        (await getDocs(collection(cloud.db, 'notices', x.uid, 'items'))).forEach(d => { if (d.data().ref === id) old.push(d.id); });
+        for (const n of old) await deleteDoc(doc(cloud.db, 'notices', x.uid, 'items', n));
+        await sendNotice(x.uid, 'post_restored', notes || '');
+        await deleteDoc(doc(cloud.db, 'removed', id));
+        if (adminAppeals.some(a => a.uid === x.uid && a.noticeId === id)) await deleteDoc(doc(cloud.db, 'appeals', x.uid));
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    }
+    document.getElementById('removedList').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-restore], [data-erase]');
+      if (!btn || !isAdmin || !cloud) return;
+      if (btn.dataset.restore) {
+        const x = adminRemoved.find(r => r.id === btn.dataset.restore);
+        return x && openActionModal('restore', { uid: x.uid, displayName: x.data?.authorName, removedId: x.id });
+      }
+      if (!confirm('مسح هذا المنشور نهائياً؟')) return;
+      try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'removed', btn.dataset.erase)); showToast(langText('savedOk')); }
+      catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    });
     async function trashItems(uid) {
       const out = [];
       (await cloud.fs.getDocs(cloud.fs.collection(cloud.db, 'trash', uid, 'items'))).forEach(d => out.push({ id: d.id, ...d.data() }));
@@ -3365,7 +3443,8 @@
           const author = item.data.uid;
           // رد لحساب ما زال محذوفاً: يُحفظ عنده ليعود معه
           if (author !== uid && adminBans.get(author)?.deleted) { await move(author, item); continue; }
-          if (!(await getDoc(doc(cloud.db, 'posts', item.postId))).exists()) {
+          if (!(await getDoc(doc(cloud.db, 'posts', item.postId))).exists()
+            && !(await getDoc(doc(cloud.db, 'removed', `post_${item.postId}`))).exists()) {
             if (item.postOwner !== uid) await move(item.postOwner, item);
             continue;
           }
@@ -3629,13 +3708,13 @@
       const m = document.getElementById('actionModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
-    function isLift(action, u) { return action === 'lift' || (action === 'accept' && !!u.appeal && u.appeal.about !== 'warning'); }
+    function isLift(action, u) { return action === 'lift' || (action === 'accept' && !!u.appeal && !['warning', 'post'].includes(u.appeal.about)); }
     function openActionModal(action, u) {
       pendingAction = { action, u };
       const name = u.displayName || u.email || '';
-      const titles = { reply: '📩 رد على مشكلة', lift: '✅ رفع العقوبة', accept: '✅ قبول طعن', reject: '❌ رفض طعن', warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
-      document.getElementById('actionTitle').textContent = `${titles[action]}: ${name}` + (action === 'delete' ? ' (تُحذف مشاركاته وردوده ويمكنك استعادتها لاحقاً)' : '') + (isLift(action, u) ? ' (ملاحظاتك اختيارية)' : '');
-      document.getElementById('actionText').value = action === 'warn' || action === 'reply' || isLift(action, u) ? '' : action === 'accept' ? 'تم قبول طعنك.' : action === 'reject' ? 'تمت مراجعة طعنك ولم يُقبل.' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
+      const titles = { remove: '🗑️ حذف منشور', restore: '✅ استعادة منشور', reply: '📩 رد على مشكلة', lift: '✅ رفع العقوبة', accept: '✅ قبول طعن', reject: '❌ رفض طعن', warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
+      document.getElementById('actionTitle').textContent = `${titles[action]}: ${name}` + (action === 'delete' ? ' (تُحذف مشاركاته وردوده ويمكنك استعادتها لاحقاً)' : '') + (isLift(action, u) || action === 'restore' ? ' (ملاحظاتك اختيارية)' : '');
+      document.getElementById('actionText').value = action === 'remove' ? 'تم حذف منشورك لمخالفة قوانين الموقع.' : action === 'restore' || action === 'warn' || action === 'reply' || isLift(action, u) ? '' : action === 'accept' ? (u.appeal?.about === 'post' ? '' : 'تم قبول طعنك.') : action === 'reject' ? 'تمت مراجعة طعنك ولم يُقبل.' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
       const m = document.getElementById('actionModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -3668,9 +3747,11 @@
       if (!pendingAction || !isAdmin) return;
       const { action, u } = pendingAction;
       const text = document.getElementById('actionText').value.trim();
-      if (['warn', 'accept', 'reject', 'reply'].includes(action) && !isLift(action, u) && !text) return showToast('اكتب نص الرسالة أولاً');
+      if (['warn', 'accept', 'reject', 'reply', 'remove'].includes(action) && !isLift(action, u) && !(action === 'accept' && u.appeal?.about === 'post') && !text) return showToast('اكتب نص الرسالة أولاً');
       closeActionModal();
       if (action === 'lift') return liftBan(u.uid, text);
+      if (action === 'remove') return removeContent(u.uid, u.item, text);
+      if (action === 'restore') return restoreRemoved(u.removedId, text);
       if (action === 'reply') return sendNotice(u.uid, 'support_reply', text)
         .then(() => cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'support_requests', u.reqId)))
         .then(() => showToast(langText('savedOk')), err => showToast(`Error (${err?.code || 'rules'})`));
@@ -3687,6 +3768,7 @@
       if (!confirm('مسح النسخة المحفوظة نهائياً؟ لن يمكن استعادة مشاركاته بعدها.')) return;
       try {
         for (const item of await trashItems(uid)) await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'trash', uid, 'items', item.id));
+        for (const r of adminRemoved.filter(r => r.uid === uid)) await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'removed', r.id));
         showToast(langText('savedOk'));
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
     });
