@@ -460,6 +460,8 @@
     </div>
   </header>
 
+  <div id="announceBar" hidden class="relative z-30 border-b border-orange-400/40 bg-orange-500/15 px-4 py-3 text-center text-sm font-bold text-orange-100 whitespace-pre-wrap break-words"></div>
+
   <div class="unverified-only relative z-30 bg-amber-500/15 border-b border-amber-400/40 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
       <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
@@ -552,6 +554,7 @@
             <button type="button" class="tv-filter" data-filter="movies">أفلام وإعلانات</button>
             <button type="button" class="tv-filter" data-filter="docs">وثائقيات</button>
             <button type="button" class="tv-filter" data-filter="music">أجواء وموسيقى</button>
+            <button type="button" id="tvManageBtn" class="admin-only px-3 py-1.5 rounded-full text-xs font-extrabold btn-accent">✏️ تعديل القنوات</button>
           </div>
         </div>
 
@@ -599,6 +602,8 @@
           تسجيل الدخول أو إنشاء حساب
         </button>
       </div>
+
+      <p id="postLockNote" hidden class="user-only mb-6 p-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 text-center text-sm font-bold text-amber-200"></p>
 
       <form id="newPostForm" class="user-only mb-10 p-5 sm:p-6 rounded-3xl bg-[#120b08]/95 border border-orange-500/35 shadow-xl space-y-4">
         <div class="flex items-center justify-between gap-3">
@@ -807,9 +812,52 @@
           <h3 class="text-sm font-black text-orange-300" data-i18n="usersLog">سجل من سجّل الدخول والتوثيق</h3>
           <span id="usersCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
         </div>
-        <div id="usersLogList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+        <input id="userSearchInput" type="search" placeholder="ابحث باسم أو بريد..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-xs text-white" />
+        <div id="usersLogList" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs">
           <p class="text-[#c2a999] text-center py-2" data-i18n="noLogins">لا توجد تسجيلات دخول بعد...</p>
         </div>
+      </div>
+
+      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">🛡️ أدوات المشرف</h3>
+        <label class="flex items-center justify-between gap-3 text-xs text-orange-100"><span>🛠️ وضع الصيانة (إغلاق الموقع أمام الزوار)</span><input id="inMaintenance" type="checkbox" class="w-5 h-5 shrink-0" /></label>
+        <label class="flex items-center justify-between gap-3 text-xs text-orange-100"><span>🔒 إيقاف النشر والردود مؤقتاً</span><input id="inPostsLocked" type="checkbox" class="w-5 h-5 shrink-0" /></label>
+        <div class="space-y-2 pt-2 border-t border-orange-500/20">
+          <label class="block text-xs text-orange-200">📢 إعلان يظهر أعلى الموقع (اتركه فارغاً لإخفائه)</label>
+          <textarea id="inAnnounce" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+          <button id="saveAnnounceBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ الإعلان</button>
+        </div>
+      </div>
+
+      <div id="tvAdminBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">📺 إدارة قنوات T.V</h3>
+        <div id="tvAdminList" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div>
+        <div id="tvForm" class="space-y-2 pt-2 border-t border-orange-500/20">
+          <p id="tvFormTitle" class="text-xs font-bold text-white">+ إضافة قناة</p>
+          <input id="tvName" type="text" maxlength="60" placeholder="اسم القناة" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <input id="tvUrl" type="url" dir="ltr" placeholder="https://...m3u8 أو رابط فيديو يوتيوب" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <input id="tvDesc" type="text" maxlength="120" placeholder="وصف قصير (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <input id="tvTag" type="text" maxlength="20" placeholder="الوسم: أخبار، أطفال... (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <select id="tvCat" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
+            <option value="live">بث مباشر</option><option value="movies">أفلام وإعلانات</option><option value="docs">وثائقيات</option><option value="music">أجواء وموسيقى</option>
+          </select>
+          <div class="flex gap-2">
+            <button id="tvSaveBtn" type="button" class="flex-1 py-2 rounded-xl font-bold text-xs btn-accent">إضافة القناة</button>
+            <button id="tvTestBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200">▶ تجربة</button>
+            <button id="tvCancelBtn" type="button" hidden class="px-3 py-2 rounded-xl text-xs font-bold border border-red-500/40 text-red-300">إلغاء</button>
+          </div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-orange-500/20">
+          <label class="block text-xs text-orange-200">شريط الأخبار (كل خبر في سطر)</label>
+          <textarea id="tvNewsInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+          <button id="tvNewsSaveBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ شريط الأخبار</button>
+          <button id="tvResetBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-red-500/40 text-red-300">استعادة القنوات الأصلية</button>
+        </div>
+      </div>
+
+      <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">⛔ المحظورون والمحذوفون</h3>
+        <div id="bannedList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
       </div>
 
       <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200 hover:bg-orange-500/15 transition" data-i18n="adminLogout">تسجيل خروج المشرف</button>
@@ -937,6 +985,13 @@
   </div>
 
   <!-- Auth Modal -->
+  <div id="maintenanceScreen" class="hidden fixed inset-0 z-[57] flex-col items-center justify-center gap-4 bg-[#090605] p-6 text-center">
+    <div class="text-5xl">🛠️</div>
+    <h2 class="text-2xl font-black text-orange-300">الموقع تحت الصيانة</h2>
+    <p class="text-sm text-[#e8d5c8]">سنعود قريباً. Under maintenance.</p>
+    <button id="maintLoginBtn" type="button" class="mt-4 px-5 py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200">دخول المشرف</button>
+  </div>
+
   <div id="loginBox" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
       <div class="text-center">
@@ -1014,7 +1069,7 @@
     #laraSend { width: 52px; height: 52px; border-radius: 50%; border: 0; flex: none; display: grid; place-items: center; cursor: pointer; color: #160900; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
     #laraSend:disabled { opacity: .45; }
 
-    #laraBtn { width: 66px; height: 66px; border: 2px solid var(--accent-2); background: #0a0706; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); left: 20px; }
+    #laraBtn { width: 58px; height: 58px; border: 2px solid var(--accent-2); background: #0a0706; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); left: 20px; }
     #laraBtn img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     #laraBtn.dragging { cursor: grabbing; animation: none; transform: scale(1.08); }
     body:has(#laraPanel:not([hidden])) #laraBtn { visibility: hidden; }
@@ -1479,7 +1534,13 @@
       } else {
         c.games = c.games.map(g => ({ ...g, category: g.category || c.categories[0], openMode: g.openMode || 'both' }));
       }
+      if (!Array.isArray(c.tvChannels) || !c.tvChannels.length) c.tvChannels = defaultTvChannels();
+      if (!Array.isArray(c.tvNews)) c.tvNews = [];
       return c;
+    }
+
+    function defaultTvChannels() {
+      return tvShows.map(({ channel, headlines, headlinesEn, ...rest }) => ({ ...rest }));
     }
 
     function normalizeHandle(raw) {
@@ -1648,12 +1709,13 @@
       const lang = currentLang();
       const isEn = lang === 'en';
       const lbl = TV_LABELS[lang];
-      const lead = tvShows.find(s => Array.isArray(s.headlines) && s.headlines.length) || tvShows[0];
+      const lead = config.tvChannels[0];
+      const count = config.tvChannels.length;
       const gridVisible = document.getElementById('tv-grid').style.display !== 'none';
 
       document.getElementById('tv-badge-text').textContent = lbl.badge;
       document.getElementById('tv-ticker-label').textContent = lbl.ticker;
-      document.getElementById('tv-hero-chip').textContent = lbl.chip;
+      document.getElementById('tv-hero-chip').textContent = isEn ? `● ON AIR • ${count} Channels` : `● على الهواء الآن • ${count} قناة متاحة`;
       document.getElementById('tv-hero-browse').textContent = gridVisible ? lbl.hideChannels : lbl.browse;
 
       document.querySelectorAll('.tv-filter').forEach(btn => {
@@ -1661,7 +1723,8 @@
         if (lbl.filters[key]) btn.textContent = lbl.filters[key];
       });
 
-      const list = isEn ? (lead.headlinesEn || lead.headlines || []) : (lead.headlines || []);
+      const list = config.tvNews.length ? config.tvNews
+        : (isEn ? [`${count} live channels`, 'If one fails, try another'] : [`${count} قناة مباشرة، اضغط مشاهدة القنوات`, 'إذا لم تعمل قناة فجرّب غيرها']);
       document.getElementById('tv-ticker-items').innerHTML = list.map(h => `<span>• ${escapeHtml(h)}</span>`).join('');
 
       const heroTitle = isEn ? (lead.titleEn || lead.title) : lead.title;
@@ -1673,7 +1736,8 @@
     function renderTvGrid(filter = 'all') {
       const isEn = currentLang() === 'en';
       const grid = document.getElementById('tv-grid');
-      const items = filter === 'all' ? tvShows : tvShows.filter(s => s.category === filter);
+      const all = config.tvChannels.map((s, i) => ({ ...s, channel: 'CH ' + String(i + 1).padStart(2, '0') }));
+      const items = filter === 'all' ? all : all.filter(s => s.category === filter);
       grid.innerHTML = '';
       items.forEach(show => {
         const title = isEn ? (show.titleEn || show.title) : show.title;
@@ -1683,7 +1747,7 @@
         const card = document.createElement('div');
         card.className = 'tv-card';
         card.innerHTML = `
-          <div class="tv-thumb" style="background: ${show.bg};">
+          <div class="tv-thumb" style="background: ${TV_BG[show.category] || TV_BG.live};">
             <span class="tv-ch-num">${escapeHtml(show.channel)}</span>
             ▶
             <span class="tv-duration ${show.isLive ? 'live' : ''}">${escapeHtml(show.duration)}</span>
@@ -1726,6 +1790,12 @@
       const v = document.getElementById('tv-video');
       v.onerror = null;
       v.pause(); v.removeAttribute('src'); v.load();
+      v.style.display = '';
+      document.getElementById('tv-yt')?.remove();
+    }
+    function youtubeId(url) {
+      const m = String(url).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
     }
     async function openTvPlayer(url, title) {
       const request = ++tvRequest;
@@ -1736,6 +1806,16 @@
       err.hidden = true;
       document.getElementById('tv-modal-title').textContent = title;
       document.getElementById('tv-modal').classList.add('open');
+      const yt = youtubeId(url);
+      if (yt) {
+        const f = document.createElement('iframe');
+        f.id = 'tv-yt'; f.src = `https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1`;
+        f.allow = 'autoplay; encrypted-media; fullscreen'; f.allowFullscreen = true;
+        f.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;background:#000';
+        v.style.display = 'none'; v.after(f);
+        return;
+      }
+      if (/\.mp4(\?|$)/i.test(url)) { v.onerror = fail; v.src = url; v.play().catch(() => {}); return; }
       try { await loadHlsLib(); } catch (e) {}
       if (request !== tvRequest) return;
       if (window.Hls && window.Hls.isSupported()) {
@@ -1893,6 +1973,7 @@
     }
 
     function renderSite() {
+      applySiteState();
       const t = I18N[currentLang()];
       const isEn = currentLang() === 'en';
       document.documentElement.style.setProperty('--accent', config.accent);
@@ -2067,6 +2148,7 @@
 
     document.getElementById('sendSupportBtn').addEventListener('click', async () => {
       if (!cloud || !currentUser) return;
+      if (myBan) return showToast(blockedMsg());
       const type = supportReqType.value;
       const requestedDisplayName = document.getElementById('supportReqDisplayName').value.trim();
       const desired = normalizeHandle(document.getElementById('supportReqHandle').value);
@@ -2198,6 +2280,7 @@
       e.preventDefault();
       if (!cloud || !currentUser) return showToast(currentLang() === 'en' ? 'Sign in first' : 'سجّل دخولك أولاً لنشر مشاركة');
       if (!currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password')) return showToast(currentLang() === 'en' ? 'Verify your email first (check Spam)' : 'يرجى تفعيل بريدك الإلكتروني أولاً لتتمكن من النشر (تفقّد مجلد Spam)');
+      if (postingBlocked()) return showToast(blockedMsg());
       const text = document.getElementById('postText').value.trim();
       if (!text && !selectedPostImage) return showToast(currentLang() === 'en' ? 'Write text or pick an image' : 'اكتب كلاماً أو اختر صورة قبل النشر');
       const t = I18N[currentLang()];
@@ -2303,7 +2386,11 @@
                 <p class="text-[11px] text-[#c2a999]">${escapeHtml(post.createdAtText || '')}</p>
               </div>
             </div>
+            <div class="flex items-center gap-2 shrink-0">
+            ${post.pinned ? `<span class="text-[11px] font-bold text-amber-300">📌 ${isEn() ? 'Pinned' : 'مثبّت'}</span>` : ''}
+            ${isAdmin ? `<button type="button" data-pin-post class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-amber-400/40 text-amber-200">${post.pinned ? 'إلغاء التثبيت' : '📌 تثبيت'}</button>` : ''}
             ${canDelete ? `<button type="button" data-del-post="${escapeHtml(post.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition shrink-0">${escapeHtml(t.delete)}</button>` : ''}
+            </div>
           </div>
           ${post.text ? `<p class="text-sm sm:text-base text-[#f0dfd3] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.text)}</p>` : ''}
           ${post.image ? `<div class="rounded-2xl overflow-hidden border border-orange-500/20 bg-black/50"><img src="${escapeHtml(post.image)}" alt="Post image" class="w-full max-h-[480px] object-contain mx-auto" /></div>` : ''}
@@ -2322,6 +2409,10 @@
               ` : `<p class="text-[11px] text-[#c2a999]">${escapeHtml(t.replyLoginNote)}</p>`}
             </div>
           </div>`;
+        card.querySelector('[data-pin-post]')?.addEventListener('click', async () => {
+          try { await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'posts', post.id), { pinned: !post.pinned }, { merge: true }); showToast(t.savedOk); }
+          catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+        });
         card.querySelector('[data-del-post]')?.addEventListener('click', async () => {
           if (!confirm(currentLang() === 'en' ? 'Delete this post?' : 'هل تريد حذف هذه المشاركة؟')) return;
           try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'posts', post.id)); showToast(t.savedOk); }
@@ -2341,6 +2432,7 @@
           const submitBtn = ev.target.querySelector('button[type="submit"]');
           const replyText = (input.value || '').trim();
           if (!replyText) return;
+          if (postingBlocked()) return showToast(blockedMsg());
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
           try {
             const { collection, addDoc, serverTimestamp } = cloud.fs;
@@ -2366,7 +2458,7 @@
       postsUnsub = cloud.fs.onSnapshot(cloud.fs.collection(cloud.db, 'posts'), snap => {
         const posts = [];
         snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
-        posts.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+        posts.sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
         latestPostsCache = posts;
         renderPostsList(posts);
       }, () => {});
@@ -2486,7 +2578,8 @@
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
       if (!confirm(currentLang() === 'en' ? 'Restore default settings?' : 'هل أنت متأكد من استعادة الإعدادات الافتراضية؟')) return;
-      config = normalizeConfig(); saveConfig(); renderSite(); resetGameForm(); closeDrawer();
+      const keep = { tvChannels: config.tvChannels, tvNews: config.tvNews, announcement: config.announcement || '', maintenance: !!config.maintenance, postsLocked: !!config.postsLocked };
+      config = normalizeConfig(keep); saveConfig(); renderSite(); resetGameForm(); closeDrawer();
     });
 
     const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d');
@@ -2528,6 +2621,7 @@
     async function recordUserLogin(user, customName = '', customHandle = '') {
       if (!cloud || !user) return;
       const { doc, getDoc, setDoc, increment, serverTimestamp } = cloud.fs;
+      if ((await getBan(user.uid))?.deleted) return;
       const ref = doc(cloud.db, 'users', user.uid);
       const existing = await getDoc(ref).catch(() => null);
       const oldData = existing && existing.exists() ? existing.data() : {};
@@ -2585,6 +2679,7 @@
       if (!currentUser || !currentUser.reload) return;
       try {
         await currentUser.reload();
+        await currentUser.getIdToken?.(true);
         const isUnverified = !currentUser.emailVerified && currentUser.providerData?.some(p => p.providerId === 'password');
         document.body.classList.toggle('is-unverified', isUnverified);
         showToast(!isUnverified ? langText('savedOk') : langText('verifySpam'));
@@ -2640,6 +2735,7 @@
             await cloud.auth.signOut(cloud.authInstance);
             return showToast(langText('verifySpam'));
           }
+          if ((await getBan(res.user.uid))?.deleted) { await cloud.auth.signOut(cloud.authInstance); return showToast(deletedMsg()); }
           await recordUserLogin(res.user); showToast(langText('savedOk'));
         }
         document.getElementById('loginPass').value = ''; showLogin(false);
@@ -2702,41 +2798,270 @@
       }, () => {}));
 
       statUnsubs.push(onSnapshot(collection(cloud.db, 'users'), snap => {
-        const t = I18N[currentLang()];
-        const listEl = document.getElementById('usersLogList'), badgeEl = document.getElementById('usersCountBadge');
-        const users = []; snap.forEach(d => users.push(d.data()));
-        users.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
-        badgeEl.textContent = users.length;
-        if (!users.length) { listEl.innerHTML = `<p class="text-[#c2a999] text-center py-2">${escapeHtml(t.noLogins)}</p>`; return; }
-        listEl.innerHTML = users.map(u => {
-          const isMe = u.uid === ADMIN_UID;
-          const isVer = isMe || !!u.isVerified;
-          const avatar = u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" class="w-8 h-8 rounded-full object-cover border border-orange-400/50 shrink-0" alt="" />`
-            : `<div class="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-400/40 flex items-center justify-center font-bold text-orange-200 shrink-0">${escapeHtml((u.displayName || u.email || 'U').charAt(0).toUpperCase())}</div>`;
-          return `
-            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-black/50 border border-orange-500/20">
+        adminUsers = []; snap.forEach(d => adminUsers.push({ ...d.data(), uid: d.id }));
+        adminUsers.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
+        renderUsersLog();
+      }, () => {}));
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'banned'), snap => {
+        adminBans = new Map(); snap.forEach(d => adminBans.set(d.id, d.data()));
+        renderUsersLog(); renderBannedList();
+      }, () => showToast('انشر قواعد Firestore الجديدة لتعمل صلاحيات المشرف')));
+    }
+
+    /* ========= أدوات المشرف ========= */
+    let myBan = null, myBanUnsub = null;
+    let adminUsers = [], adminBans = new Map();
+    let tvEditIndex = -1;
+    let maintLocked = false;
+    const TV_BG = {
+      live: 'linear-gradient(135deg, #991b1b, #1c1917)', movies: 'linear-gradient(135deg, #5b21b6, #1c1917)',
+      docs: 'linear-gradient(135deg, #115e59, #1c1917)', music: 'linear-gradient(135deg, #166534, #1c1917)'
+    };
+    function isEn() { return currentLang() === 'en'; }
+    function deletedMsg() { return isEn() ? 'This account was removed from the site' : 'تم حذف هذا الحساب من الموقع'; }
+    function postingBlocked() { return !isAdmin && (!!myBan || !!config.postsLocked); }
+    function blockedMsg() {
+      if (myBan) return isEn() ? 'Your account is banned from posting' : 'حسابك محظور من النشر';
+      return isEn() ? 'Posting is paused for now' : 'النشر متوقف مؤقتاً';
+    }
+    async function getBan(uid) {
+      try { const s = await cloud.fs.getDoc(cloud.fs.doc(cloud.db, 'banned', uid)); return s.exists() ? s.data() : null; }
+      catch (e) { return null; }
+    }
+
+    function applySiteState() {
+      const bar = document.getElementById('announceBar');
+      bar.hidden = !config.announcement;
+      bar.textContent = config.announcement ? '📢 ' + config.announcement : '';
+
+      const closed = !!config.maintenance && !isAdmin;
+      const screen = document.getElementById('maintenanceScreen');
+      screen.classList.toggle('hidden', !closed);
+      screen.classList.toggle('flex', closed);
+      if (closed) { document.getElementById('welcome')?.remove(); closeTvPlayer(); document.body.style.overflow = 'hidden'; maintLocked = true; }
+      else if (maintLocked) { document.body.style.overflow = ''; maintLocked = false; }
+
+      const blocked = postingBlocked();
+      const note = document.getElementById('postLockNote');
+      note.hidden = !blocked; note.textContent = blocked ? blockedMsg() : '';
+      document.getElementById('newPostForm').style.display = blocked ? 'none' : '';
+
+      document.getElementById('inMaintenance').checked = !!config.maintenance;
+      document.getElementById('inPostsLocked').checked = !!config.postsLocked;
+      const ann = document.getElementById('inAnnounce');
+      if (document.activeElement !== ann) ann.value = config.announcement || '';
+      const news = document.getElementById('tvNewsInput');
+      if (document.activeElement !== news) news.value = config.tvNews.join('\n');
+      renderTvAdminList();
+      renderTvNewsTicker();
+      if (document.getElementById('tv-grid').style.display !== 'none') {
+        renderTvGrid(document.querySelector('.tv-filter.active')?.dataset.filter || 'all');
+      }
+    }
+
+    async function commitConfig() {
+      renderSite();
+      if (!cloud || !isAdmin) return;
+      try { await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), config); showToast(langText('savedOk')); }
+      catch (e) { showToast(langText('saveFailed', 'تعذّر الحفظ، تحقق من الاتصال والصلاحيات')); }
+    }
+
+    /* قنوات التلفزيون */
+    function resetTvForm() {
+      tvEditIndex = -1;
+      ['tvName', 'tvUrl', 'tvDesc', 'tvTag'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('tvCat').value = 'live';
+      document.getElementById('tvFormTitle').textContent = '+ إضافة قناة';
+      document.getElementById('tvSaveBtn').textContent = 'إضافة القناة';
+      document.getElementById('tvCancelBtn').hidden = true;
+    }
+    function renderTvAdminList() {
+      const list = document.getElementById('tvAdminList');
+      list.innerHTML = config.tvChannels.map((c, i) => `
+        <div class="flex items-center gap-1 p-2 rounded-xl bg-black/50 border border-orange-500/20">
+          <span class="flex-1 min-w-0 truncate text-white font-bold">${i + 1}. ${escapeHtml(c.title)}</span>
+          <button type="button" data-tv="up" data-i="${i}" aria-label="للأعلى" class="px-2 py-1 rounded-lg border border-orange-500/30">↑</button>
+          <button type="button" data-tv="down" data-i="${i}" aria-label="للأسفل" class="px-2 py-1 rounded-lg border border-orange-500/30">↓</button>
+          <button type="button" data-tv="edit" data-i="${i}" aria-label="تعديل" class="px-2 py-1 rounded-lg border border-orange-500/30">✏️</button>
+          <button type="button" data-tv="del" data-i="${i}" aria-label="حذف" class="px-2 py-1 rounded-lg border border-red-500/40">🗑️</button>
+        </div>`).join('');
+    }
+    document.getElementById('tvAdminList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tv]');
+      if (!btn || !isAdmin) return;
+      const i = Number(btn.dataset.i), action = btn.dataset.tv, list = config.tvChannels;
+      const c = list[i];
+      if (!c) return;
+      if (action === 'edit') {
+        tvEditIndex = i;
+        document.getElementById('tvName').value = c.title || '';
+        document.getElementById('tvUrl').value = c.streamUrl || '';
+        document.getElementById('tvDesc').value = c.desc || '';
+        document.getElementById('tvTag').value = c.tag || '';
+        document.getElementById('tvCat').value = c.category || 'live';
+        document.getElementById('tvFormTitle').textContent = 'تعديل: ' + c.title;
+        document.getElementById('tvSaveBtn').textContent = 'حفظ التعديل';
+        document.getElementById('tvCancelBtn').hidden = false;
+        document.getElementById('tvForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      if (action === 'del') {
+        if (list.length <= 1) return showToast('يجب إبقاء قناة واحدة على الأقل');
+        if (!confirm(`حذف قناة "${c.title}"؟`)) return;
+        list.splice(i, 1);
+      } else {
+        const j = action === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      resetTvForm(); commitConfig();
+    });
+    function validTvUrl(url) {
+      if (!/^https:\/\/\S+$/i.test(url)) { showToast('الرابط يجب أن يبدأ بـ https://'); return false; }
+      if (/youtube\.com|youtu\.be/i.test(url) && !youtubeId(url)) { showToast('انسخ رابط الفيديو أو البث نفسه من يوتيوب، وليس رابط القناة'); return false; }
+      return true;
+    }
+    document.getElementById('tvSaveBtn').addEventListener('click', () => {
+      if (!isAdmin) return;
+      const title = document.getElementById('tvName').value.trim();
+      const streamUrl = document.getElementById('tvUrl').value.trim();
+      if (!title) return showToast('اكتب اسم القناة');
+      if (!validTvUrl(streamUrl)) return;
+      const old = config.tvChannels[tvEditIndex] || {};
+      const item = {
+        ...old, title, streamUrl,
+        desc: document.getElementById('tvDesc').value.trim(),
+        tag: document.getElementById('tvTag').value.trim() || 'قناة',
+        category: document.getElementById('tvCat').value,
+        duration: 'LIVE', isLive: true
+      };
+      if (old.title !== item.title) delete item.titleEn;
+      if (old.desc !== item.desc) delete item.descEn;
+      if (old.tag !== item.tag) delete item.tagEn;
+      if (tvEditIndex >= 0) config.tvChannels[tvEditIndex] = item; else config.tvChannels.push(item);
+      resetTvForm(); commitConfig();
+    });
+    document.getElementById('tvTestBtn').addEventListener('click', () => {
+      const url = document.getElementById('tvUrl').value.trim();
+      if (validTvUrl(url)) openTvPlayer(url, document.getElementById('tvName').value.trim() || 'تجربة');
+    });
+    document.getElementById('tvCancelBtn').addEventListener('click', resetTvForm);
+    document.getElementById('tvNewsSaveBtn').addEventListener('click', () => {
+      config.tvNews = document.getElementById('tvNewsInput').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 15);
+      commitConfig();
+    });
+    document.getElementById('tvResetBtn').addEventListener('click', () => {
+      if (!confirm('استعادة القنوات الأصلية؟ ستُحذف تعديلاتك على القنوات.')) return;
+      config.tvChannels = defaultTvChannels(); config.tvNews = []; resetTvForm(); commitConfig();
+    });
+    document.getElementById('tvManageBtn').addEventListener('click', () => {
+      openDrawer(false);
+      setTimeout(() => document.getElementById('tvAdminBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    });
+
+    /* صيانة، قفل النشر، إعلان */
+    document.getElementById('inMaintenance').addEventListener('change', e => { config.maintenance = e.target.checked; commitConfig(); });
+    document.getElementById('inPostsLocked').addEventListener('change', e => { config.postsLocked = e.target.checked; commitConfig(); });
+    document.getElementById('saveAnnounceBtn').addEventListener('click', () => {
+      config.announcement = document.getElementById('inAnnounce').value.trim(); commitConfig();
+    });
+    document.getElementById('maintLoginBtn').addEventListener('click', () => { setAuthMode('login'); showLogin(true); });
+
+    /* المستخدمون: توثيق، حظر، حذف */
+    function renderUsersLog() {
+      const t = I18N[currentLang()];
+      const listEl = document.getElementById('usersLogList');
+      const q = document.getElementById('userSearchInput').value.trim().toLowerCase();
+      document.getElementById('usersCountBadge').textContent = adminUsers.length;
+      const shown = adminUsers.filter(u => !q || `${u.displayName || ''} ${u.username || ''} ${u.email || ''}`.toLowerCase().includes(q));
+      if (!shown.length) { listEl.innerHTML = `<p class="text-[#c2a999] text-center py-2">${escapeHtml(t.noLogins)}</p>`; return; }
+      const b = 'px-2 py-1 rounded-lg text-[10px] font-bold border';
+      listEl.innerHTML = shown.map(u => {
+        const isMe = u.uid === ADMIN_UID;
+        const banned = adminBans.has(u.uid);
+        const id = escapeHtml(u.uid);
+        const avatar = u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" class="w-8 h-8 rounded-full object-cover border border-orange-400/50 shrink-0" alt="" />`
+          : `<div class="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-400/40 flex items-center justify-center font-bold text-orange-200 shrink-0">${escapeHtml((u.displayName || u.email || 'U').charAt(0).toUpperCase())}</div>`;
+        return `
+          <div class="p-2 rounded-xl bg-black/50 border border-orange-500/20 space-y-1.5">
+            <div class="flex items-center gap-2.5">
               ${avatar}
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1 flex-wrap">
                   <span class="font-bold text-white truncate">${escapeHtml(u.displayName || t.userDefault)}</span>
-                  ${badgeHtml(isVer)}
+                  ${badgeHtml(isMe || !!u.isVerified)}
                   ${u.username ? `<span class="text-[10px] font-mono text-orange-300">@${escapeHtml(u.username)}</span>` : ''}
                   ${isMe ? `<span class="text-[9px] font-black px-1 rounded bg-orange-500 text-black">${escapeHtml(t.adminBadge)}</span>` : ''}
+                  ${banned ? '<span class="text-[9px] font-black px-1 rounded bg-red-600 text-white">محظور</span>' : ''}
                 </div>
                 <p class="text-[10px] text-[#c2a999] truncate" dir="ltr">${escapeHtml(u.email || '')}</p>
-                <p class="text-[10px] text-orange-300/80">${escapeHtml(u.lastLoginText || '')} • (${u.loginCount || 1})</p>
+                <p class="text-[10px] text-orange-300/80">${escapeHtml(u.lastLoginText || '')} • (${Number(u.loginCount) || 1})</p>
               </div>
-              ${!isMe ? `<button type="button" data-toggle-verify="${escapeHtml(u.uid)}" data-current="${u.isVerified ? '1' : '0'}" class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 ${u.isVerified ? 'border border-orange-400/50 text-orange-200' : 'btn-accent'}">${escapeHtml(u.isVerified ? t.unverifyBtn : t.verifyBtn)}</button>` : ''}
-            </div>`;
-        }).join('');
-        listEl.querySelectorAll('[data-toggle-verify]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            try { await setDoc(doc(cloud.db, 'users', btn.dataset.toggleVerify), { isVerified: btn.dataset.current !== '1' }, { merge: true }); showToast(langText('savedOk')); }
-            catch (e) { showToast('Error'); }
-          });
-        });
-      }, () => {}));
+            </div>
+            ${isMe ? '' : `<div class="flex gap-1.5 flex-wrap">
+              <button type="button" data-u="verify" data-uid="${id}" class="${b} border-emerald-500/50 text-emerald-200">${u.isVerified ? 'إلغاء التوثيق' : '✔️ توثيق'}</button>
+              <button type="button" data-u="ban" data-uid="${id}" class="${b} border-amber-400/50 text-amber-200">${banned ? 'فك الحظر' : '⛔ حظر'}</button>
+              <button type="button" data-u="delete" data-uid="${id}" class="${b} border-red-500/60 text-red-300">🗑️ حذف الحساب</button>
+            </div>`}
+          </div>`;
+      }).join('');
     }
+    function renderBannedList() {
+      const list = document.getElementById('bannedList');
+      if (!adminBans.size) { list.innerHTML = '<p class="text-[#c2a999] text-center py-2">لا يوجد أحد</p>'; return; }
+      list.innerHTML = [...adminBans].map(([uid, x]) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-black/50 border border-red-500/25">
+          <div class="flex-1 min-w-0">
+            <p class="text-white font-bold truncate">${escapeHtml(x.name || 'مستخدم')} <span class="text-[10px] text-red-300">(${x.deleted ? 'محذوف' : 'محظور'})</span></p>
+            <p class="text-[10px] text-[#c2a999] truncate" dir="ltr">${escapeHtml(x.email || '')}</p>
+          </div>
+          <button type="button" data-unban="${escapeHtml(uid)}" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-emerald-500/50 text-emerald-200">السماح من جديد</button>
+        </div>`).join('');
+    }
+    async function banUser(u, deleted) {
+      const { doc, setDoc, serverTimestamp } = cloud.fs;
+      await setDoc(doc(cloud.db, 'banned', u.uid), { deleted, name: u.displayName || '', email: u.email || '', at: serverTimestamp() });
+    }
+    async function deleteAccount(u) {
+      const { doc, collection, getDocs, deleteDoc } = cloud.fs;
+      const all = async (...path) => { const out = []; (await getDocs(collection(cloud.db, ...path))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
+      // المنع أولاً حتى لا يعيد الحساب إنشاء بياناته أثناء الحذف
+      await banUser(u, true);
+      for (const post of await all('posts')) {
+        const own = post.uid === u.uid;
+        for (const r of await all('posts', post.id, 'replies')) {
+          if (own || r.uid === u.uid) await deleteDoc(doc(cloud.db, 'posts', post.id, 'replies', r.id));
+        }
+        if (own) await deleteDoc(doc(cloud.db, 'posts', post.id));
+      }
+      for (const n of await all('usernames')) if (n.uid === u.uid) await deleteDoc(doc(cloud.db, 'usernames', n.id));
+      for (const q of await all('support_requests')) if (q.uid === u.uid) await deleteDoc(doc(cloud.db, 'support_requests', q.id));
+      await deleteDoc(doc(cloud.db, 'users', u.uid));
+    }
+    document.getElementById('userSearchInput').addEventListener('input', renderUsersLog);
+    document.getElementById('usersLogList').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-u]');
+      if (!btn || !isAdmin || !cloud) return;
+      const u = adminUsers.find(x => x.uid === btn.dataset.uid);
+      if (!u || u.uid === ADMIN_UID) return;
+      const action = btn.dataset.u;
+      if (action === 'delete' && !confirm(`حذف حساب "${u.displayName || u.email}" من الموقع؟\nستُحذف بياناته ومشاركاته وردوده، ولا يمكن استرجاعها.`)) return;
+      btn.disabled = true;
+      try {
+        if (action === 'verify') await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', u.uid), { isVerified: !u.isVerified }, { merge: true });
+        else if (action === 'ban') {
+          if (adminBans.has(u.uid)) await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'banned', u.uid));
+          else await banUser(u, false);
+        } else await deleteAccount(u);
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); btn.disabled = false; }
+    });
+    document.getElementById('bannedList').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-unban]');
+      if (!btn || !isAdmin || !cloud) return;
+      try { await cloud.fs.deleteDoc(cloud.fs.doc(cloud.db, 'banned', btn.dataset.unban)); showToast(langText('savedOk')); }
+      catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    });
 
     async function initCloud() {
       try {
@@ -2747,6 +3072,18 @@
         if (auth.setPersistence && auth.browserLocalPersistence) await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); }, () => {});
         auth.onAuthStateChanged(cloud.authInstance, async user => {
+          if (myBanUnsub) { myBanUnsub(); myBanUnsub = null; }
+          myBan = null;
+          if (user && user.uid !== ADMIN_UID) {
+            const ban = await getBan(user.uid);
+            if (ban?.deleted) { showToast(deletedMsg()); await auth.signOut(cloud.authInstance); return; }
+            myBan = ban;
+            myBanUnsub = fs.onSnapshot(fs.doc(cloud.db, 'banned', user.uid), snap => {
+              myBan = snap.exists() ? snap.data() : null;
+              if (myBan?.deleted) { showToast(deletedMsg()); auth.signOut(cloud.authInstance); }
+              applySiteState();
+            }, () => {});
+          }
           currentUser = user || null;
           const loggedIn = !!user;
           isAdmin = loggedIn && user.uid === ADMIN_UID;
@@ -2791,7 +3128,7 @@
             localStorage.removeItem('lara_auth_hint');
             currentProfile = { displayName: '', username: '', photoURL: '', isVerified: false, usernameInitialChangeUsed: false, lastUsernameChangeMs: 0, lastDisplayNameChangeMs: 0 };
           }
-          watchStats(); watchPosts();
+          applySiteState(); watchStats(); watchPosts();
         });
       } catch (e) { cloud = null; }
     }
@@ -2811,7 +3148,7 @@
 
     function laraOverlayOpen() {
       const shown = id => !document.getElementById(id)?.classList.contains('hidden') && document.getElementById(id)?.isConnected;
-      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar'].some(shown)
+      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar', 'maintenanceScreen'].some(shown)
         || document.getElementById('tv-modal').classList.contains('open');
     }
     function syncLara() {
@@ -2900,7 +3237,7 @@
     const LARA_POS = 'lara_btn_pos';
     let laraDrag = null, laraMoved = false;
     function placeLara(x, y) {
-      const size = 66, pad = 6;
+      const size = 58, pad = 6;
       x = Math.min(Math.max(pad, x), document.documentElement.clientWidth - size - pad);
       y = Math.min(Math.max(pad, y), window.innerHeight - size - pad);
       laraBtn.style.left = x + 'px';
