@@ -698,14 +698,14 @@
   <div id="supportModal" class="fixed inset-0 z-[59] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black text-orange-300" data-i18n="supportTitle">الدعم (طلب للمشرف)</h2>
+        <h2 class="text-lg font-black text-orange-300" data-i18n="supportTitle">التواصل مع الدعم</h2>
         <button id="closeSupportModalBtn" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div id="supportNotices" class="space-y-2"></div>
       <div id="appealBox" hidden class="space-y-2 p-3 rounded-2xl border border-orange-500/30 bg-black/40">
         <p id="appealPending" hidden class="text-sm font-bold text-amber-200 text-center"></p>
         <div id="appealForm" class="space-y-2">
-          <h3 class="text-sm font-black text-orange-300">✍️ تقديم طعن للمشرف</h3>
+          <h3 class="text-sm font-black text-orange-300">✍️ تقديم طعن للدعم</h3>
           <textarea id="appealText" rows="3" maxlength="1000" placeholder="اشرح سبب اعتراضك..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
           <label class="block text-xs text-orange-200">إرفاق صورة (اختياري)
             <input id="appealFile" type="file" accept="image/*" class="mt-1 block w-full text-[11px] text-[#c2a999]" />
@@ -724,7 +724,7 @@
         <div>
           <label class="block text-xs text-orange-200 mb-1" data-i18n="reqType">نوع الطلب</label>
           <select id="supportReqType" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400">
-            <option value="problem" data-i18n="reqProblem">تقديم مشكلة للدعم</option>
+            <option value="problem" data-i18n="reqProblem">إرسال مشكلتك للدعم</option>
             <option value="display_name" data-i18n="reqDisplayName">طلب تغيير الاسم الظاهر</option>
             <option value="username" data-i18n="reqUsername">طلب تغيير اسم المستخدم</option>
             <option value="verify" data-i18n="reqVerify">طلب توثيق الحساب (العلامة البرتقالية)</option>
@@ -740,7 +740,7 @@
         </div>
         <div>
           <label id="supportReasonLabel" class="block text-xs text-orange-200 mb-1">سبب الطلب (اختياري)</label>
-          <textarea id="supportReqReason" rows="3" maxlength="1000" placeholder="اكتب رسالتك للمشرف هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none focus:outline-none focus:border-orange-400"></textarea>
+          <textarea id="supportReqReason" rows="3" maxlength="1000" placeholder="اكتب مشكلتك أو رسالتك للدعم هنا..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none focus:outline-none focus:border-orange-400"></textarea>
         </div>
         <div id="supportImagesWrap" class="space-y-2">
           <label class="block text-xs text-orange-200">إرفاق صور (اختياري، حتى 3)
@@ -749,7 +749,7 @@
           <div id="supportImagesPreview" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
-      <button id="sendSupportBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm" data-i18n="sendReq">إرسال الطلب للمشرف</button>
+      <button id="sendSupportBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm" data-i18n="sendReq">إرسال إلى الدعم</button>
       </div>
     </div>
   </div>
@@ -776,7 +776,7 @@
           <input id="profileEditUsername" type="text" dir="ltr" maxlength="20" placeholder="example_user" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm font-mono text-white focus:outline-none focus:border-orange-400" />
           <p id="usernameCooldownHint" class="mt-1 text-[11px] text-[#c2a999]">متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم كل 14 يوماً.</p>
           <button id="profileSupportShortcutBtn" type="button" class="mt-1.5 text-[11px] font-bold text-orange-300 hover:underline" data-i18n="supportShortcut">
-            اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←
+            اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من الدعم ←
           </button>
         </div>
         <div>
@@ -1249,18 +1249,18 @@
 
 4. الممنوعات: الإساءة والشتم والتهديد والتنمر، وخطاب الكراهية والطائفية، والمحتوى الإباحي أو العنيف الصادم، ونشر معلومات أو صور الآخرين دون إذنهم، والاحتيال والإعلانات المزعجة والروابط الضارة، ومحاولة اختراق الموقع أو تعطيله.
 
-5. المشاركات: ما تنشره يراه الجميع. تبقى مسؤولاً عنه، وتسمح للموقع بعرضه. للمشرف حذف المخالف.
+5. المشاركات: ما تنشره يراه الجميع. تبقى مسؤولاً عنه، وتسمح للموقع بعرضه. للدعم حذف المخالف.
 
 6. العقوبات: حسب المخالفة: تحذير، أو إيقاف النشر، أو تعطيل الحساب، أو حذفه. والمخالفات الخطيرة قد تؤدي إلى الحذف مباشرة.
 
-7. الطعن: يحق لك الطعن من زر الدعم، ويراجعه المشرف.
+7. الطعن: يحق لك الطعن من زر الدعم، ويراجعه الدعم.
 
-8. التوثيق والأسماء: التوثيق وتغيير الأسماء بموافقة المشرف أو حسب مدد الموقع، ويجوز سحب التوثيق عند المخالفة.
+8. التوثيق والأسماء: التوثيق وتغيير الأسماء بموافقة الدعم أو حسب مدد الموقع، ويجوز سحب التوثيق عند المخالفة.
 
 9. الخصوصية:
 
 • نحفظ بريدك واسمك واسم المستخدم وصورتك ومشاركاتك وطلباتك وطعونك ووقت دخولك.
-• يطّلع المشرف عليها لإدارة الموقع، ولا نبيعها.
+• يطّلع فريق الدعم عليها لإدارة الموقع، ولا نبيعها.
 • تُستضاف البيانات لدى خدمات Google.
 • عند حذف الحساب قد نحتفظ ببريدك واسمك وسبب الحذف لمنع العودة المخالفة.
 • لطلب حذف بياناتك راسلنا من زر الدعم.
@@ -1735,16 +1735,16 @@
         playNow: 'Play Now', openNow: 'Open Now', newTab: 'New Tab', openNewTabFull: 'Open in New Tab', close: 'Close',
         edit: 'Edit', delete: 'Delete', replies: 'Replies', noReplies: 'No replies yet.', replyPh: 'Write your reply...',
         send: 'Send', replyLoginNote: 'Sign in to reply to this post.', adminBadge: 'Admin', userDefault: 'User',
-        supportTitle: 'Support (Request to Admin)', reqProblem: 'Report a problem', reqType: 'Request Type', reqDisplayName: 'Change display name',
+        supportTitle: 'Contact Support', reqProblem: 'Report a problem', reqType: 'Request Type', reqDisplayName: 'Change display name',
         reqUsername: 'Change username', reqVerify: 'Verify account (orange badge)', newDisplayName: 'Requested display name',
         newDisplayNamePh: 'Enter new display name...', newUsername: 'Requested username', reqReason: 'Reason (optional)',
-        reqReasonPh: 'Write your message to the admin...', sendReq: 'Send Request to Admin', editProfile: 'Edit Profile',
+        reqReasonPh: 'Write your problem or message to support...', sendReq: 'Send to Support', editProfile: 'Edit Profile',
         pickPhoto: 'Choose Photo from Device', uniqueUsername: 'Unique username (not taken)',
         usernameHintFree: 'You can change your username once now, then locked for 14 days.',
         usernameHintLocked: (d) => `Username change locked. Available in ${d} day(s).`,
         displayNameHint: 'Display name can be changed once every 7 days.',
         displayNameHintLocked: (d) => `Display name locked. Available in ${d} day(s).`,
-        supportShortcut: 'Request name, username, or verification from admin ←', displayNameLabel: 'Display name on site',
+        supportShortcut: 'Request name, username, or verification from support ←', displayNameLabel: 'Display name on site',
         displayNamePh: 'Enter your name...', avatarUrlLabel: 'Or profile photo URL (optional)', saveChanges: 'Save Changes',
         adminTitle: 'Admin Control Panel', adminSub: 'Changes publish to all visitors immediately', totalVisits: 'Total Visits',
         todayVisits: 'Today Visits', supportQueue: 'Support Requests & Problems', noPendingReqs: 'No pending requests',
@@ -1788,16 +1788,16 @@
         playNow: 'العب الآن', openNow: 'فتح الآن', newTab: 'تبويب جديد', openNewTabFull: 'فتح في تبويب جديد', close: 'إغلاق',
         edit: 'تعديل', delete: 'حذف', replies: 'ردود', noReplies: 'لا توجد ردود بعد.', replyPh: 'اكتب ردك هنا...',
         send: 'إرسال', replyLoginNote: 'سجّل دخولك للرد على هذه المشاركة.', adminBadge: 'مشرف', userDefault: 'مستخدم',
-        supportTitle: 'الدعم (طلب للمشرف)', reqProblem: 'تقديم مشكلة للدعم', reqType: 'نوع الطلب', reqDisplayName: 'طلب تغيير الاسم الظاهر',
+        supportTitle: 'التواصل مع الدعم', reqProblem: 'إرسال مشكلتك للدعم', reqType: 'نوع الطلب', reqDisplayName: 'طلب تغيير الاسم الظاهر',
         reqUsername: 'طلب تغيير اسم المستخدم', reqVerify: 'طلب توثيق الحساب (العلامة البرتقالية)', newDisplayName: 'الاسم الظاهر الجديد المطلوب',
         newDisplayNamePh: 'اكتب الاسم الجديد هنا...', newUsername: 'اسم المستخدم الجديد المطلوب', reqReason: 'سبب الطلب (اختياري)',
-        reqReasonPh: 'اكتب رسالتك للمشرف هنا...', sendReq: 'إرسال الطلب للمشرف', editProfile: 'تعديل الملف الشخصي',
+        reqReasonPh: 'اكتب مشكلتك أو رسالتك للدعم هنا...', sendReq: 'إرسال إلى الدعم', editProfile: 'تعديل الملف الشخصي',
         pickPhoto: 'اختيار صورة من الجهاز', uniqueUsername: 'اسم المستخدم الفريد (غير مكرر)',
         usernameHintFree: 'متاح لك تغيير اسم المستخدم مرة واحدة الآن، ثم يُقفل لمدة 14 يوماً.',
         usernameHintLocked: (d) => `تم قفل تغيير اسم المستخدم. يمكنك تغييره بعد ${d} يوم.`,
         displayNameHint: 'يمكن تغيير الاسم الظاهر مرة واحدة كل 7 أيام.',
         displayNameHintLocked: (d) => `تم قفل تغيير الاسم الظاهر. يمكنك تغييره بعد ${d} يوم.`,
-        supportShortcut: 'اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من المشرف ←', displayNameLabel: 'الاسم الظاهر في الموقع',
+        supportShortcut: 'اطلب تغيير الاسم أو اسم المستخدم أو التوثيق من الدعم ←', displayNameLabel: 'الاسم الظاهر في الموقع',
         displayNamePh: 'اكتب اسمك هنا', avatarUrlLabel: 'أو رابط صورة شخصية (اختياري)', saveChanges: 'حفظ التغييرات',
         adminTitle: 'لوحة تحكم المشرف', adminSub: 'تُنشر التعديلات لجميع الزوار فور حفظها', totalVisits: 'إجمالي الدخول',
         todayVisits: 'دخول اليوم', supportQueue: 'طلبات الدعم والمشاكل', noPendingReqs: 'لا توجد طلبات معلّقة',
@@ -2340,7 +2340,7 @@
           createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
         });
         closeSupportModal();
-        showToast(currentLang() === 'en' ? 'Request sent to admin' : 'تم إرسال طلبك للمشرف بنجاح');
+        showToast(currentLang() === 'en' ? 'Sent to support' : 'تم الإرسال إلى الدعم بنجاح');
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
       finally { sendBtn.disabled = false; }
     });
@@ -3145,9 +3145,9 @@
     };
     function noticeTitle(kind) {
       const pair = LIFT_TITLES[kind]
-        || (kind === 'reply' ? ['📩 رد المشرف على طعنك', '📩 Admin reply to your appeal']
+        || (kind === 'reply' ? ['📩 رد الدعم على طعنك', '📩 Support reply to your appeal']
           : kind === 'support_reply' ? ['📩 رد الدعم على مشكلتك', '📩 Support reply to your problem']
-          : ['⚠️ تحذير من المشرف', '⚠️ Warning from the admin']);
+          : ['⚠️ تحذير من الدعم', '⚠️ Warning from support']);
       return pair[isEn() ? 1 : 0];
     }
     function noticeText(n) {
@@ -3172,10 +3172,10 @@
       document.getElementById('appealForm').hidden = !!myAppeal;
       const pending = document.getElementById('appealPending');
       pending.hidden = !myAppeal;
-      pending.textContent = isEn() ? '⏳ Your appeal is under review' : '⏳ طعنك قيد المراجعة لدى المشرف';
+      pending.textContent = isEn() ? '⏳ Your appeal is under review' : '⏳ طعنك قيد المراجعة لدى الدعم';
       document.getElementById('supportGuestText').textContent = isEn()
         ? (blockNotice ? 'Sign in to your account to submit an appeal.' : 'Sign in to report a problem or send a request.')
-        : (blockNotice ? 'لتقديم طعن سجّل دخولك بحسابك.' : 'سجّل دخولك لتقديم مشكلتك أو طلبك للمشرف.');
+        : (blockNotice ? 'لتقديم طعن سجّل دخولك بحسابك.' : 'سجّل دخولك لإرسال مشكلتك إلى الدعم.');
       document.getElementById('supportLoginBtn').textContent = isEn() ? 'Sign in / Create account' : 'تسجيل الدخول أو إنشاء حساب';
 
       const unread = me ? myNotices.filter(n => !n.read).length : 0;
@@ -3196,7 +3196,7 @@
         const unread = myNotices.filter(n => !n.read).length;
         if (unread > announced) {
           const latest = myNotices.find(n => !n.read);
-          showToast(LIFT_TITLES[latest.kind] ? noticeTitle(latest.kind) : (isEn() ? '📩 New message from the admin — open Support' : '📩 وصلتك رسالة من المشرف، افتح زر الدعم'));
+          showToast(LIFT_TITLES[latest.kind] ? noticeTitle(latest.kind) : (isEn() ? '📩 New message from support — open Support' : '📩 وصلتك رسالة من الدعم، افتح زر الدعم'));
         }
         announced = unread;
         renderSupport();
@@ -3277,7 +3277,7 @@
           text, image: appealImage, createdAt: cloud.fs.serverTimestamp(),
           createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
         });
-        resetAppealForm(); showToast('تم إرسال طعنك للمشرف');
+        resetAppealForm(); showToast('تم إرسال طعنك للدعم');
       } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
       finally { btn.disabled = false; }
     });
@@ -3826,7 +3826,7 @@
       const ai = await import(base + 'firebase-ai.js');
       const model = ai.getGenerativeModel(ai.getAI(instance, { backend: new ai.GoogleAIBackend() }), {
         model: LARA_MODEL,
-        systemInstruction: 'أنت Lara.Ai، المساعد الآلي لموقع لارا شو. أجب باختصار ولطف بلغة المستخدم. في الموقع: ألعاب رعب وغموض تفاعلية (الشقة القديمة، فخ المصعد)، وقسم T.V لقنوات البث المباشر، وقسم المشاركات، وزر الدعم لمراسلة المشرف. المحتوى يناسب الجميع.'
+        systemInstruction: 'أنت Lara.Ai، المساعد الآلي لموقع لارا شو. أجب باختصار ولطف بلغة المستخدم. في الموقع: ألعاب رعب وغموض تفاعلية (الشقة القديمة، فخ المصعد)، وقسم T.V لقنوات البث المباشر، وقسم المشاركات، وزر الدعم للتواصل مع الدعم وإرسال المشاكل. المحتوى يناسب الجميع.'
       });
       return model.startChat();
     }
