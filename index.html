@@ -2770,19 +2770,34 @@
 
     const gameModal = document.getElementById('gameModal');
     const gameFrame = document.getElementById('gameFrame');
+    // فتح تطبيقات Streamlit داخل الموقع، وإرسال هوية المشرف لتطبيق الفيديو فقط
+    let frameRequest = 0;
+    async function loadFrame(address) {
+      const request = ++frameRequest;
+      let url = null;
+      try { url = new URL(address, location.href); } catch (e) {}
+      if (!url || url.protocol !== 'https:' || !url.hostname.endsWith('.streamlit.app')) { gameFrame.src = address; return; }
+      url.searchParams.set('embed', 'true');
+      url.searchParams.set('embed_options', 'dark_theme');
+      url.searchParams.delete('lt');
+      if (url.hostname === 'lara-vio1.streamlit.app' && isAdmin && currentUser) {
+        try { url.searchParams.set('lt', await currentUser.getIdToken()); } catch (e) {}
+      }
+      if (request === frameRequest) gameFrame.src = url.href;
+    }
     function openGameModal(game) {
       document.getElementById('modalTitle').textContent = game.title;
       document.getElementById('modalBadge').textContent = game.tag || (currentLang() === 'en' ? 'Game' : 'لعبة');
       document.getElementById('modalNewTab').href = game.url;
       document.getElementById('modalNewTab').textContent = langText('openNewTabFull');
       document.getElementById('modalNewTab').style.display = game.openMode === 'modal' ? 'none' : '';
-      gameFrame.src = game.url;
+      loadFrame(game.url);
       gameModal.classList.remove('hidden'); gameModal.classList.add('flex');
       document.body.style.overflow = 'hidden';
     }
     document.getElementById('closeModalBtn').addEventListener('click', () => {
       gameModal.classList.add('hidden'); gameModal.classList.remove('flex');
-      gameFrame.src = 'about:blank'; document.body.style.overflow = '';
+      frameRequest++; gameFrame.src = 'about:blank'; document.body.style.overflow = '';
     });
 
     const editDrawer = document.getElementById('editDrawer');
