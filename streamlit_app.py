@@ -2,49 +2,97 @@ import os
 import tempfile
 
 import edge_tts
+import numpy as np
 import streamlit as st
-from moviepy import AudioFileClip, ColorClip, ImageClip
+from moviepy import AudioFileClip, VideoClip
+from PIL import Image, ImageOps
 
-W, H = 720, 1280
-VOICES = {"صوت رجل": "ar-SA-HamedNeural", "صوت امرأة": "ar-SA-ZariyahNeural"}
+W, H, FADE = 720, 1280, 0.6
+VOICES = {
+    "مصري - امرأة (سلمى)": "ar-EG-SalmaNeural",
+    "مصري - رجل (شاكر)": "ar-EG-ShakirNeural",
+    "سعودي - امرأة (زارية)": "ar-SA-ZariyahNeural",
+    "سعودي - رجل (حامد)": "ar-SA-HamedNeural",
+    "إماراتي - امرأة (فاطمة)": "ar-AE-FatimaNeural",
+    "إماراتي - رجل (حمدان)": "ar-AE-HamdanNeural",
+}
+
+CSS = """
+<style>
+.stApp {background: linear-gradient(160deg, #0f0c29, #302b63 55%, #6a1b6e);}
+.stApp h1, .stApp label p {color: #fff; direction: rtl; text-align: right;}
+.stApp h1 {text-align: center;}
+.stButton button, .stDownloadButton button {
+  width: 100%; border: 0; border-radius: 14px; padding: .8rem;
+  background: linear-gradient(90deg, #ff4e88, #ff9a3c); color: #fff; font-weight: bold;}
+</style>
+"""
 
 
-def make_video(text, voice, image, folder):
-    audio_path = os.path.join(folder, "audio.mp3")
-    edge_tts.Communicate(text, voice).save_sync(audio_path)
+def prepare(file):
+    """صورة أكبر قليلاً من الشاشة حتى يمكن تحريكها."""
+    image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+    return ImageOps.fit(image, (int(W * 1.2), int(H * 1.2)))
+
+
+def moving_frame(image, index, progress):
+    """تقريب في صورة وتبعيد في التالية."""
+    p = progress if index % 2 == 0 else 1 - progress
+    scale = 1 - 0.16 * p
+    cw, ch = image.width * scale, image.height * scale
+    x, y = (image.width - cw) / 2, (image.height - ch) / 2
+    return image.resize((W, H), Image.BILINEAR, box=(x, y, x + cw, y + ch))
+
+
+def make_video(images, audio_path, folder):
     audio = AudioFileClip(audio_path)
+    part = audio.duration / len(images)
 
-    if image is None:
-        clip = ColorClip(size=(W, H), color=(30, 40, 90))
-    else:
-        image_path = os.path.join(folder, "image" + os.path.splitext(image.name)[1])
-        with open(image_path, "wb") as file:
-            file.write(image.getvalue())
-        clip = ImageClip(image_path)
-        clip = clip.resized(max(W / clip.w, H / clip.h))
-        clip = clip.cropped(x_center=clip.w / 2, y_center=clip.h / 2, width=W, height=H)
+    def frame(t):
+        i = min(int(t / part), len(images) - 1)
+        local = t - i * part
+        current = moving_frame(images[i], i, min(local / part, 1))
+        if i > 0 and local < FADE:
+            previous = moving_frame(images[i - 1], i - 1, 1)
+            current = Image.blend(previous, current, local / FADE)
+        return np.asarray(current)
 
     output = os.path.join(folder, "video.mp4")
-    video = clip.with_duration(audio.duration).with_audio(audio)
-    video.write_videofile(output, fps=24, codec="libx264", audio_codec="aac", logger=None)
+    video = VideoClip(frame, duration=audio.duration).with_audio(audio)
+    video.write_videofile(output, fps=24, codec="libx264", audio_codec="aac",
+                          preset="veryfast", logger=None)
     audio.close()
     with open(output, "rb") as file:
         return file.read()
 
 
-st.title("صانع الفيديو")
-text = st.text_area("نص الإعلان", max_chars=300)
+st.markdown(CSS, unsafe_allow_html=True)
+st.title("🎬 صانع الفيديو")
+files = st.file_uploader("الصور (حتى 6)", type=["jpg", "jpeg", "png"],
+                         accept_multiple_files=True)
+text = st.text_area("نص الإعلان", max_chars=400)
 voice = st.selectbox("الصوت", list(VOICES))
-image = st.file_uploader("صورة الخلفية (اختياري)", type=["jpg", "jpeg", "png"])
+speed = st.slider("سرعة الكلام %", -30, 30, 0)
+own = st.file_uploader("أو ارفع تسجيلك الصوتي (أفضل جودة)", type=["mp3", "m4a", "wav", "ogg"])
 
-if st.button("اصنع الفيديو"):
-    if not text.strip():
-        st.warning("اكتب النص أولاً")
+if st.button("✨ اصنع الفيديو"):
+    if not files:
+        st.warning("ارفع صورة واحدة على الأقل")
+    elif not (own or text.strip()):
+        st.warning("اكتب النص أو ارفع تسجيلاً")
     else:
         try:
             with st.spinner("جاري صنع الفيديو..."), tempfile.TemporaryDirectory() as folder:
-                data = make_video(text.strip(), VOICES[voice], image, folder)
+                if own:
+                    path = os.path.join(folder, "own" + os.path.splitext(own.name)[1])
+                    with open(path, "wb") as file:
+                        file.write(own.getvalue())
+                else:
+                    path = os.path.join(folder, "voice.mp3")
+                    edge_tts.Communicate(text.strip(), VOICES[voice],
+                                         rate=f"{speed:+d}%").save_sync(path)
+                data = make_video([prepare(f) for f in files[:6]], path, folder)
             st.video(data)
-            st.download_button("تنزيل الفيديو", data, "video.mp4", "video/mp4")
+            st.download_button("⬇️ تنزيل الفيديو", data, "video.mp4", "video/mp4")
         except Exception as error:
             st.error(f"حدث خطأ: {error}")
