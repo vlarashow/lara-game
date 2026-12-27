@@ -883,6 +883,12 @@
       </div>
 
       <div class="space-y-2 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">🎨 أسماء وألوان الأزرار</h3>
+        <div id="btnEditor" class="space-y-2"></div>
+        <button id="saveButtonsBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ الأزرار</button>
+      </div>
+
+      <div class="space-y-2 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <h3 class="text-sm font-black text-orange-300">📜 السياسات والشروط</h3>
         <textarea id="inTerms" rows="10" maxlength="20000" dir="rtl" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
         <label class="flex items-center justify-between gap-3 text-xs text-orange-100"><span>تغيير مهم: اطلب موافقة المستخدمين من جديد</span><input id="inTermsMajor" type="checkbox" class="w-5 h-5 shrink-0" /></label>
@@ -2746,6 +2752,87 @@
 
     const editDrawer = document.getElementById('editDrawer');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const EDITABLE_BUTTONS = [
+      ['auth', '#openAuthBtn', 'تسجيل الدخول'],
+      ['support', '#openSupportBtn', 'الدعم'],
+      ['tvTop', 'header a[href="#lara-tv-section"]', 'التلفاز (الشريط العلوي)'],
+      ['postsTop', 'header a[href="#posts"]', 'المشاركات (الشريط العلوي)'],
+      ['search', '#searchToggleBtn', 'البحث'],
+      ['install', '#installBtn', 'تثبيت التطبيق'],
+      ['explore', 'a.btn-accent[href="#games"]', 'استكشاف المكتبة'],
+      ['tvHero', 'section a.px-6[href="#lara-tv-section"]', 'التلفاز (الواجهة)'],
+      ['postsHero', 'section a.px-6[href="#posts"]', 'المشاركات (الواجهة)'],
+      ['manage', '#toggleManageBtn', 'إدارة الموقع (للمشرف)'],
+      ['add', '#quickAddBtn', 'إضافة (للمشرف)'],
+      ['heroManage', '#heroManageBtn', 'إعدادات الموقع (للمشرف)']
+    ];
+    function buttonTextNode(el) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let best = null, node;
+      while ((node = walker.nextNode())) {
+        if (/\p{L}/u.test(node.nodeValue) && (!best || node.nodeValue.trim().length > best.nodeValue.trim().length)) best = node;
+      }
+      return best;
+    }
+    function applyButtons() {
+      EDITABLE_BUTTONS.forEach(([key, selector]) => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const custom = (config.buttons || {})[key] || {};
+        const node = buttonTextNode(el);
+        if (node) {
+          if (custom.label && currentLang() === 'ar') {
+            if (node._orig === undefined) node._orig = node.nodeValue;
+            node.nodeValue = custom.label;
+          } else if (node._orig !== undefined) node.nodeValue = node._orig;
+        }
+        const color = /^#[0-9a-f]{6}$/i.test(custom.color || '') ? custom.color : '';
+        const n = parseInt(color.slice(1), 16);
+        const light = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140;
+        const styles = { background: color, 'border-color': color, color: color && (light ? '#000000' : '#ffffff') };
+        Object.entries(styles).forEach(([prop, value]) => value ? el.style.setProperty(prop, value, 'important') : el.style.removeProperty(prop));
+      });
+    }
+    function fillButtonEditor() {
+      const box = document.getElementById('btnEditor');
+      box.innerHTML = '';
+      EDITABLE_BUTTONS.forEach(([key, , title]) => {
+        const custom = (config.buttons || {})[key] || {};
+        const row = document.createElement('div');
+        row.dataset.key = key;
+        row.dataset.color = custom.color || '';
+        row.innerHTML = `<label class="block text-xs text-orange-200 mb-1">${title}</label>
+          <div class="flex items-center gap-2">
+            <input type="text" maxlength="30" placeholder="الاسم الأصلي" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white">
+            <input type="color" aria-label="لون ${title}" class="w-10 h-9 shrink-0 bg-transparent">
+            <button type="button" class="shrink-0 text-[11px] font-bold text-red-300">الأصلي</button>
+          </div>`;
+        const [name, picker] = row.querySelectorAll('input');
+        name.value = custom.label || '';
+        picker.value = custom.color || '#ff6b00';
+        picker.oninput = () => { row.dataset.color = picker.value; };
+        row.querySelector('button').onclick = () => { name.value = ''; picker.value = '#ff6b00'; row.dataset.color = ''; };
+        box.appendChild(row);
+      });
+    }
+    document.getElementById('saveButtonsBtn').onclick = async () => {
+      if (!isAdmin || !cloud) return;
+      const buttons = {};
+      document.querySelectorAll('#btnEditor > div').forEach(row => {
+        buttons[row.dataset.key] = { label: row.querySelector('input').value.trim(), color: row.dataset.color };
+      });
+      try {
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), { buttons }, { merge: true });
+        config.buttons = buttons;
+        applyButtons();
+        showToast('تم حفظ الأزرار');
+      } catch { showToast('تعذّر الحفظ'); }
+    };
+    const baseApplyLang = applyLang;
+    applyLang = function (...args) { baseApplyLang(...args); applyButtons(); };
+    const baseRenderSite = renderSite;
+    renderSite = function (...args) { baseRenderSite(...args); applyButtons(); };
+
     async function loadSupportTeam() {
       if (!isAdmin || !cloud) return;
       const btn = document.getElementById('saveSupportBtn');
@@ -2767,6 +2854,7 @@
 
     function openDrawer(focusAdd = false) {
       loadSupportTeam();
+      fillButtonEditor();
       if (!isAdmin) return;
       document.getElementById('inBrand').value = config.brand;
       document.getElementById('inTitle').value = config.heroTitle;
