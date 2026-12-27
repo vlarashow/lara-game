@@ -3,20 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>لارا شو | Lara Show</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>مكتبة لارا شو | Lara Books</title>
   <meta name="theme-color" content="#090605" />
-  <script>
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.laraInstall = e; document.dispatchEvent(new Event('lara-installable')); });
-  </script>
-  <link rel="icon" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="description" content="عالم لارا شو للألعاب والكتب والقصص التفاعلية الغامضة." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
-
   <style>
     :root {
       --bg: #090605;
@@ -26,10 +18,7 @@
       --ink: #fff4ec;
       --muted: #c2a999;
     }
-
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -38,111 +27,44 @@
       font-family: 'Cairo', system-ui, sans-serif;
       overflow-x: hidden;
     }
-
     .font-display { font-family: 'Aref Ruqaa', serif; }
-
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
     .ambient-glow {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 65% 45% at 50% -5%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 65%),
-        radial-gradient(ellipse 45% 35% at 85% 75%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%),
-        radial-gradient(ellipse 40% 35% at 15% 80%, rgba(255, 60, 0, 0.12), transparent 70%);
+        radial-gradient(ellipse 65% 45% at 50% -5%, rgba(255, 107, 0, 0.24), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 85% 75%, rgba(255, 158, 0, 0.14), transparent 70%);
     }
-
     .glass-nav {
-      background: rgba(9, 6, 5, 0.78);
+      background: rgba(9, 6, 5, 0.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      border-bottom: 1px solid rgba(255, 107, 0, 0.22);
     }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    @keyframes pulseGlow {
-      0%, 100% {
-        box-shadow:
-          0 0 28px color-mix(in srgb, var(--accent) 55%, transparent),
-          0 0 65px color-mix(in srgb, var(--accent-2) 28%, transparent);
-      }
-      50% {
-        box-shadow:
-          0 0 44px color-mix(in srgb, var(--accent) 85%, transparent),
-          0 0 95px color-mix(in srgb, var(--accent-2) 45%, transparent);
-      }
-    }
-    .lara-avatar-ring {
-      animation: floatSlow 5.5s ease-in-out infinite, pulseGlow 3.2s ease-in-out infinite;
-      border: 3px solid var(--accent-2);
-    }
-
-    .game-card {
-      position: relative;
+    .book-card {
       background: linear-gradient(155deg, rgba(24, 14, 9, 0.94), rgba(11, 7, 5, 0.98));
       border: 1px solid rgba(255, 158, 0, 0.18);
       border-radius: 22px;
-      transform-style: preserve-3d;
-      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.35s ease;
       overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.35s ease;
     }
-    .game-card:hover {
-      border-color: color-mix(in srgb, var(--accent-2) 75%, transparent);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.72),
-        0 0 36px color-mix(in srgb, var(--accent) 26%, transparent);
+    .book-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 158, 0, 0.72);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 107, 0, 0.2);
     }
-    .card-sheen {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-    .game-card:hover .card-sheen { opacity: 1; }
-
-    .post-card {
-      background: linear-gradient(155deg, rgba(24, 14, 9, 0.92), rgba(12, 7, 5, 0.96));
-      border: 1px solid rgba(255, 158, 0, 0.18);
-      border-radius: 22px;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .post-card:hover {
-      border-color: rgba(255, 158, 0, 0.42);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
-    }
-
     .btn-accent {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #160900;
-      box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 42%, transparent);
-      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.38);
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
-    .btn-accent:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-      box-shadow: 0 0 36px color-mix(in srgb, var(--accent-2) 60%, transparent);
-    }
-
-    #editDrawer {
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #editDrawer.open { transform: translateX(0); }
-
+    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    body:not(.is-admin) .admin-only { display: none !important; }
+    body.is-logged-in .guest-only { display: none !important; }
+    body:not(.is-logged-in) .user-only { display: none !important; }
     #toast {
       opacity: 0;
       transform: translateY(14px);
@@ -150,320 +72,137 @@
       pointer-events: none;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
-
-    body:not(.is-admin) .admin-only { display: none !important; }
-    body.is-logged-in .guest-only { display: none !important; }
-    body:not(.is-logged-in) .user-only { display: none !important; }
-    body:not(.is-unverified) .unverified-only { display: none !important; }
-
-    .lara-tv {
-      --tv-bg: #120b08;
-      --tv-card: #19100c;
-      --tv-accent: var(--accent);
-      --tv-text: var(--ink);
-      --tv-muted: var(--muted);
-      background: linear-gradient(160deg, rgba(24, 14, 9, 0.96), rgba(11, 7, 5, 0.98));
-      color: var(--tv-text);
-      padding: 26px 20px;
-      border-radius: 22px;
-      border: 1px solid rgba(255, 158, 0, 0.22);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-    .tv-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .tv-title-wrap { display: flex; align-items: center; gap: 10px; }
-    .tv-title-wrap h2 { margin: 0; font-size: 1.5rem; font-weight: 900; }
-    .tv-live-dot { width: 10px; height: 10px; background: #ff3b30; border-radius: 50%; box-shadow: 0 0 10px #ff3b30; animation: tvPulse 1.5s infinite; }
-    @keyframes tvPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.2); } }
-    .tv-badge { font-size: 0.78rem; background: rgba(255, 122, 24, 0.16); color: var(--tv-accent); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 122, 24, 0.35); font-weight: 700; }
-    .tv-news-ticker { display: flex; align-items: center; gap: 10px; background: rgba(255, 122, 24, 0.1); border: 1px solid rgba(255, 122, 24, 0.3); border-radius: 12px; padding: 8px 12px; margin-bottom: 18px; overflow: hidden; }
-    .tv-ticker-label { background: #d92d20; color: #fff; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
-    .tv-ticker-track { overflow: hidden; flex: 1; }
-    .tv-ticker-items { display: flex; gap: 28px; white-space: nowrap; font-size: 0.86rem; color: #fff4ec; }
-    .tv-filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tv-filter { background: var(--tv-card); color: var(--tv-muted); border: 1px solid rgba(255, 158, 0, 0.2); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: 0.2s; }
-    .tv-filter.active, .tv-filter:hover { background: var(--tv-accent); color: #160900; border-color: var(--tv-accent); }
-    .tv-hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 230px; background: linear-gradient(90deg, rgba(15, 10, 8, 0.94) 0%, rgba(15, 10, 8, 0.65) 58%, rgba(15, 10, 8, 0.25) 100%), radial-gradient(circle at 25% 30%, #6b1d1d, #140d0a 70%); border: 1px solid rgba(255, 158, 0, 0.22); margin-bottom: 22px; display: flex; align-items: flex-end; }
-    .tv-hero-overlay { padding: 26px; max-width: 580px; }
-    .tv-chip { display: inline-block; font-size: 0.78rem; color: #fff; background: #d92d20; padding: 3px 10px; border-radius: 6px; margin-bottom: 10px; font-weight: 700; }
-    .tv-hero h3 { margin: 0 0 8px; font-size: 1.55rem; font-weight: 900; }
-    .tv-hero p { margin: 0 0 16px; color: #e8d5c8; line-height: 1.6; font-size: 0.94rem; }
-    .tv-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .tv-btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
-    .tv-card { background: var(--tv-card); border: 1px solid rgba(255, 158, 0, 0.2); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
-    .tv-card:hover { transform: translateY(-4px); border-color: var(--tv-accent); }
-    .tv-thumb { height: 132px; position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.94); font-size: 2rem; }
-    .tv-duration { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.78); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; }
-    .tv-duration.live { background: #d92d20; font-weight: 700; }
-    .tv-ch-num { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); }
-    .tv-card-body { padding: 14px; }
-    .tv-card-tag { font-size: 0.75rem; color: var(--tv-accent); margin-bottom: 4px; display: block; font-weight: 700; }
-    .tv-card-title { margin: 0 0 6px; font-size: 1rem; font-weight: 800; color: #fff; }
-    .tv-card-desc { margin: 0; font-size: 0.84rem; color: var(--tv-muted); line-height: 1.5; }
-    .tv-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
-    .tv-modal.open { display: flex; }
-    .tv-modal-box { background: #140d0a; border: 1px solid rgba(255, 158, 0, 0.35); border-radius: 16px; width: 100%; max-width: 820px; overflow: hidden; }
-    .tv-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255, 158, 0, 0.2); }
-    .tv-modal-head h4 { margin: 0; color: #fff; font-weight: 800; }
-    .tv-close { background: transparent; color: #fff; border: none; font-size: 1.2rem; cursor: pointer; }
-    .tv-player-frame { position: relative; padding-top: 56.25%; background: #000; }
-    .tv-player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   </style>
 </head>
 <body class="selection:bg-orange-500/40 selection:text-white">
-  <script>
-    (function () {
-      try {
-        const hint = JSON.parse(localStorage.getItem('lara_auth_hint') || 'null');
-        if (hint && hint.loggedIn) {
-          document.body.classList.add('is-logged-in');
-          if (hint.isAdmin) document.body.classList.add('is-admin');
-        }
-      } catch (e) {}
-    })();
-  </script>
-
-  <canvas id="bgCanvas"></canvas>
   <div class="ambient-glow"></div>
 
-  <!-- Navbar -->
+  <!-- الشريط العلوي -->
   <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
-      <a href="#home" class="flex items-center gap-2.5 group min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-orange-400 shadow-[0_0_16px_rgba(255,107,0,0.55)] shrink-0 bg-[#120b08]">
-          <img id="navAvatar" src="1000043105.png" alt="لارا" onerror="this.onerror=null;this.src='https://placehold.co/120x120/120b08/ff9e00?text=LARA';" class="w-full h-full object-cover" />
-        </div>
-        <span id="navBrand" class="font-display text-xl sm:text-2xl tracking-wide text-white group-hover:text-orange-300 transition truncate">لارا شو</span>
-      </a>
-
-      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 max-w-full">
-        <button id="installBtn" type="button" hidden class="btn-accent px-3 py-1.5 rounded-xl text-xs font-extrabold" data-i18n="installApp">📲 تثبيت</button>
-
-        <button id="searchToggleBtn" type="button" aria-label="بحث" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-          </svg>
-          <span class="hidden sm:inline">بحث</span>
-        </button>
-
-        <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          EN
-        </button>
-
-        <a href="#books" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
-          الكتب
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
+          ← العودة للموقع
         </a>
-
-        <a href="#lara-tv-section" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
-          T.V
-        </a>
-
-        <a href="#posts" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-orange-100 hover:bg-orange-500/15 transition">
-          المشاركات
-        </a>
-
-        <button id="openSupportBtn" type="button" class="relative px-2.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          <span id="supportBtnText">الدعم</span>
-          <span id="supportDot" hidden class="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black leading-[18px]"></span>
-        </button>
-
-        <button id="openAuthBtn" type="button" class="guest-only px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition flex items-center gap-1.5">
-          <span>دخول / حساب</span>
-        </button>
-
-        <div class="user-only flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-xl border border-orange-500/30 bg-black/50">
-          <button id="openProfileBtn" type="button" title="تعديل الملف الشخصي" class="flex items-center gap-1.5 hover:opacity-85 transition">
-            <img id="userChipAvatar" src="https://placehold.co/64x64/120b08/ff9e00?text=U" class="w-6 h-6 rounded-full object-cover border border-orange-400/60" alt="حسابي" />
-            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-orange-100 max-w-[180px] truncate">
-              <span id="userChipName" class="truncate">مستخدم</span>
-              <span id="userChipBadge"></span>
-              <span id="userChipHandle" class="text-[10px] font-mono text-orange-300/90 shrink-0"></span>
-            </span>
-          </button>
-          <span id="userAdminBadge" class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
-          <button id="navLogoutBtn" type="button" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1.5 py-0.5 rounded hover:bg-red-500/15 transition">خروج</button>
-        </div>
-
-        <button id="toggleManageBtn" type="button" class="admin-only px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border border-orange-500/50 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 transition flex items-center gap-1.5">
-          <span class="hidden sm:inline">إدارة الموقع</span>
-          <span class="sm:hidden" data-i18n="manageShort">إدارة</span>
-        </button>
-
-        <button id="quickAddBtn" type="button" class="admin-only btn-accent px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
-          <span>+ إضافة</span>
-        </button>
+        <span class="font-display text-xl sm:text-2xl text-white">مكتبة لارا</span>
       </div>
-    </div>
 
-    <div id="siteSearchBar" class="hidden border-t border-orange-500/20 bg-[#0d0806]/95">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2">
-        <input id="siteSearchInput" type="search" placeholder="ابحث في الكتب والألعاب والقصص والمشاركات..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/70 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
-        <button id="clearSearchBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-orange-500/30 text-orange-200 hover:bg-orange-500/15 transition">مسح</button>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openLoginBtn" type="button" class="guest-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition">
+          دخول المشرف
+        </button>
+
+        <div class="user-only flex items-center gap-2 px-2.5 py-1 rounded-xl border border-orange-500/30 bg-black/50">
+          <span id="userLabel" class="text-xs font-bold text-orange-100 max-w-[140px] truncate">مستخدم</span>
+          <span class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
+          <button id="logoutBtn" type="button" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1">خروج</button>
+        </div>
+
+        <button id="addBookBtn" type="button" class="admin-only btn-accent px-4 py-1.5 rounded-xl text-xs font-extrabold">
+          + إضافة كتاب
+        </button>
       </div>
     </div>
   </header>
 
-  <div id="announceBar" hidden class="relative z-30 border-b border-orange-400/40 bg-orange-500/15 px-4 py-3 text-center text-sm font-bold text-orange-100 whitespace-pre-wrap break-words"></div>
-
-  <main class="relative z-10">
-    <section id="home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-16 text-center">
-      <div class="flex justify-center mb-6">
-        <div class="lara-avatar-ring w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-[#120b08] p-1">
-          <img id="heroAvatar" src="1000043105.png" alt="صورة لارا شو" onerror="this.onerror=null;this.src='https://placehold.co/320x320/120b08/ff9e00?text=Lara+Show';" class="w-full h-full object-cover rounded-full" />
-        </div>
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <!-- عنوان المكتبة والبحث -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
+          <span class="w-1.5 h-9 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
+          <span>مكتبة الكتب والروايات</span>
+        </h1>
+        <p class="mt-2 text-sm text-[#c2a999]">تصفح الكتب، اقرأ أو حمّل مباشرة. التعديل والإضافة متاحة للمشرف فقط.</p>
       </div>
 
-      <h1 id="heroTitle" class="font-display text-5xl sm:text-7xl md:text-8xl font-bold leading-tight text-white drop-shadow-[0_0_32px_rgba(255,107,0,0.45)]">لارا شو</h1>
-      <p id="heroSubtitle" class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-[#e8d5c8] leading-relaxed">
-        ادخل إلى كواليس الغموض والكتب والقصص التفاعلية.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href="#books" class="btn-accent px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
-          <span>استكشف الكتب</span>
-        </a>
-        <a href="#games" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          الألعاب
-        </a>
-        <a href="#lara-tv-section" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          Lara Show T.V
-        </a>
-        <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="heroManage">
-          إعدادات الموقع وسجل الدخول
-        </button>
+      <div class="flex items-center gap-2 w-full md:w-auto">
+        <input id="searchInput" type="search" placeholder="ابحث عن كتاب أو مؤلف..." class="flex-1 md:w-72 px-4 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
+        <span id="booksCount" class="text-xs font-bold px-3.5 py-2.5 rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-200 shrink-0">0</span>
       </div>
     </section>
 
-    <!-- قسم الكتب -->
-    <section id="books" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>مكتبة الكتب</span>
-          </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الكتب؛ يظهر التعديل والحذف لحساب المشرف فقط.</p>
-        </div>
-        <span id="booksCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200 self-start sm:self-auto">
-          0 كتب
-        </span>
-      </div>
-      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"></div>
-    </section>
+    <!-- أزرار التصنيفات -->
+    <div id="catsBar" class="flex gap-2 overflow-x-auto pb-1"></div>
 
-    <!-- قسم الألعاب -->
-    <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>مكتبة لارا شو</span>
-          </h2>
-          <p class="mt-1.5 text-sm text-[#c2a999]">تصفح الأقسام واضغط للتشغيل أو الفتح مباشرة.</p>
-        </div>
-        <span id="gamesCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200">
-          2 عناصر متاحة
-        </span>
-      </div>
-      <div id="gamesGrid" class="space-y-12"></div>
-    </section>
-
-    <!-- قسم T.V -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-      <section id="lara-tv-section" class="lara-tv">
-        <div class="tv-header">
-          <div class="tv-title-wrap">
-            <span class="tv-live-dot"></span>
-            <h2 id="tv-heading">Lara Show T.V</h2>
-            <span class="tv-badge" id="tv-badge-text">قنوات وأخبار مباشرة</span>
-          </div>
-          <div class="tv-filters">
-            <button type="button" class="tv-filter active" data-filter="all">الكل</button>
-            <button type="button" class="tv-filter" data-filter="live">بث مباشر</button>
-            <button type="button" class="tv-filter" data-filter="movies">أفلام وإعلانات</button>
-            <button type="button" class="tv-filter" data-filter="docs">وثائقيات</button>
-            <button type="button" class="tv-filter" data-filter="music">أجواء وموسيقى</button>
-            <button type="button" id="tvManageBtn" class="admin-only px-3 py-1.5 rounded-full text-xs font-extrabold btn-accent">✏️ تعديل القنوات</button>
-          </div>
-        </div>
-        <div class="tv-news-ticker" id="tv-news-ticker">
-          <span class="tv-ticker-label" id="tv-ticker-label">أخبار</span>
-          <div class="tv-ticker-track"><div class="tv-ticker-items" id="tv-ticker-items"></div></div>
-        </div>
-        <div class="tv-hero">
-          <div class="tv-hero-overlay">
-            <span class="tv-chip" id="tv-hero-chip">● على الهواء الآن</span>
-            <h3 id="hero-title">لارا نيوز</h3>
-            <p id="hero-desc">متابعة فورية لأحدث المقاطع.</p>
-            <div class="tv-hero-actions">
-              <button type="button" class="tv-btn-ghost" id="tv-hero-browse">مشاهدة القنوات</button>
-            </div>
-          </div>
-        </div>
-        <div class="tv-grid" id="tv-grid" style="display: none;"></div>
-      </section>
-    </div>
-
-    <!-- المشاركات -->
-    <section id="posts" class="max-w-4xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-            <span>المشاركات</span>
-          </h2>
-        </div>
-        <span id="postsCount" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-200">0 مشاركات</span>
-      </div>
-      <div id="postsList" class="space-y-6"></div>
-    </section>
+    <!-- شبكة الكتب -->
+    <section id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
   </main>
 
-  <!-- لوحة تحكم المشرف -->
-  <div id="drawerBackdrop" class="admin-only fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
-  <aside id="editDrawer" class="admin-only fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-[#120b08] border-r border-orange-500/30 shadow-2xl flex flex-col">
-    <div class="px-5 py-4 border-b border-orange-500/20 flex items-center justify-between">
-      <div>
-        <h2 class="text-lg font-black text-orange-300">لوحة تحكم المشرف</h2>
-        <p class="text-xs text-[#c2a999]">تُنشر التعديلات لجميع الزوار فور حفظها</p>
+  <!-- نافذة إضافة / تعديل كتاب (للمشرف فقط) -->
+  <div id="bookModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="bookModalTitle" class="text-lg font-black text-orange-300">+ إضافة كتاب جديد</h2>
+        <button id="closeBookModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
       </div>
-      <button id="closeEditBtn" type="button" class="p-2 rounded-lg text-orange-200 hover:bg-orange-500/15">✕</button>
-    </div>
 
-    <div class="flex-1 overflow-y-auto p-5 space-y-6">
-      <!-- نموذج إضافة / تعديل الكتب -->
-      <div id="bookFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
-        <div class="flex items-center justify-between">
-          <h3 id="bookFormTitle" class="text-sm font-black text-orange-300">+ إضافة / تعديل كتاب</h3>
-          <button id="cancelBookEditBtn" type="button" class="hidden text-[11px] font-bold text-red-400 hover:text-red-300">إلغاء التعديل</button>
+      <form id="bookForm" class="space-y-3">
+        <input id="bId" type="hidden" />
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">اسم الكتاب</label>
+          <input id="bTitle" type="text" required placeholder="مثال: المرآة التي لا تعكس الغرفة" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
-        <input id="bEditId" type="hidden" value="" />
-        <input id="bTitle" type="text" placeholder="اسم الكتاب" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <input id="bAuthor" type="text" placeholder="المؤلف" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <input id="bCategory" type="text" placeholder="التصنيف (مثال: رعب، غموض)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <textarea id="bDesc" rows="2" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white"></textarea>
-        <input id="bUrl" type="text" dir="ltr" placeholder="رابط القراءة أو التحميل (PDF / HTML)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <input id="bCover" type="text" dir="ltr" placeholder="رابط صورة الغلاف (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <button id="saveBookBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">حفظ الكتاب</button>
-      </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">المؤلف</label>
+          <input id="bAuthor" type="text" placeholder="مثال: لارا" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">التصنيف</label>
+          <input id="bCategory" type="text" placeholder="مثال: رعب وغموض / روايات / تقنية" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">وصف مختصر</label>
+          <textarea id="bDesc" rows="3" placeholder="نبذة قصيرة عن الكتاب..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400 resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">رابط القراءة / PDF</label>
+          <input id="bUrl" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-orange-200 mb-1">رابط صورة الغلاف (اختياري)</label>
+          <input id="bCover" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        </div>
 
-      <!-- نموذج إضافة / تعديل الألعاب -->
-      <div id="gameFormBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
-        <h3 class="text-sm font-black text-orange-300">+ إضافة عنصر / لعبة</h3>
-        <input id="gEditId" type="hidden" value="" />
-        <input id="gTitle" type="text" placeholder="اسم اللعبة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <select id="gCategory" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white"></select>
-        <input id="gUrl" type="text" dir="ltr" placeholder="الرابط أو ملف HTML" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">+ إضافة العنصر</button>
-      </div>
+        <button id="saveBookBtn" type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">
+          حفظ الكتاب
+        </button>
+      </form>
     </div>
-  </aside>
+  </div>
 
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] text-center px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
-    تم الحفظ بنجاح
+  <!-- نافذة تسجيل دخول المشرف -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-orange-300">تسجيل الدخول</h2>
+        <button id="closeLoginModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+      </div>
+
+      <button id="googleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm hover:bg-gray-100 transition">
+        المتابعة بحساب جوجل
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] text-[#c2a999]">
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+        <span>أو بالبريد الإلكتروني</span>
+        <span class="flex-1 h-px bg-orange-500/20"></span>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <input id="loginEmail" type="email" dir="ltr" required placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <input id="loginPass" type="password" dir="ltr" required placeholder="كلمة المرور" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
+    تم
   </div>
 
   <script>
+    // نفس إعدادات Firebase الموجودة في موقعك الأصلي
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
       authDomain: 'lara-show.firebaseapp.com',
@@ -472,259 +211,240 @@
     };
     const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
 
-    const DEFAULT_CATEGORIES = ['الألعاب التفاعلية', 'قصص الغموض', 'روابط وأعمال أخرى'];
-    const DEFAULT_CONFIG = {
-      brand: 'لارا شو',
-      heroTitle: 'لارا شو',
-      heroSubtitle: 'ادخل إلى كواليس الغموض والكتب والقصص التفاعلية.',
-      accent: '#ff6b00',
-      avatar: '1000043105.png',
-      categories: [...DEFAULT_CATEGORIES],
-      games: [
-        { id: 'old-apt', title: 'الشقة القديمة', category: 'الألعاب التفاعلية', openMode: 'both', tag: 'جديد', desc: 'لعبة رعب نفسي تفاعلية.', url: 'sheqa.html', cover: '' },
-        { id: 'elevator-trap', title: 'فخ المصعد', category: 'الألعاب التفاعلية', openMode: 'both', tag: 'ثلاثية الأبعاد', desc: 'لعبة رعب ثلاثية الأبعاد.', url: 'ElevatorTrap.html', cover: '' }
-      ],
-      books: [
-        {
-          id: 'book-mirror',
-          title: 'المرآة التي لا تعكس الغرفة',
-          author: 'لارا',
-          category: 'رعب وغموض',
-          desc: 'رواية رعب نفسي مرتبطة بعالم لارا شو.',
-          url: '',
-          cover: ''
-        }
-      ],
-      tvChannels: [],
-      tvNews: []
-    };
-
-    let config = normalizeConfig();
     let cloud = null;
-    let currentUser = null;
     let isAdmin = false;
+    let books = [];
+    let activeCat = 'الكل';
     let searchQuery = '';
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => t.classList.remove('show'), 3500);
     }
 
-    function normalizeConfig(data) {
-      const c = Object.assign({}, DEFAULT_CONFIG, data || {});
-      if (!Array.isArray(c.categories) || !c.categories.length) c.categories = [...DEFAULT_CATEGORIES];
-      if (!Array.isArray(c.games)) c.games = DEFAULT_CONFIG.games.map(g => ({ ...g }));
-      if (!Array.isArray(c.books)) c.books = DEFAULT_CONFIG.books.map(b => ({ ...b }));
-      if (!Array.isArray(c.tvNews)) c.tvNews = [];
-      return c;
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     }
 
-    async function saveConfig() {
-      if (!cloud || !isAdmin) return;
-      try {
-        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), config);
-        showToast('تم الحفظ بنجاح');
-      } catch (e) {
-        showToast('تعذّر الحفظ، تحقق من الصلاحيات');
-      }
-    }
+    function renderCats() {
+      const bar = document.getElementById('catsBar');
+      const unique = ['الكل', ...new Set(books.map(b => (b.category || 'عام').trim()).filter(Boolean))];
+      if (!unique.includes(activeCat)) activeCat = 'الكل';
 
-    function resetBookForm() {
-      document.getElementById('bEditId').value = '';
-      ['bTitle', 'bAuthor', 'bCategory', 'bDesc', 'bUrl', 'bCover'].forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('bookFormTitle').textContent = '+ إضافة / تعديل كتاب';
-      document.getElementById('cancelBookEditBtn').classList.add('hidden');
-    }
+      bar.innerHTML = unique.map(cat => `
+        <button type="button" data-cat="${esc(cat)}" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
+          activeCat === cat
+            ? 'bg-orange-500 text-black border-orange-500'
+            : 'bg-black/50 text-[#c2a999] border-orange-500/25 hover:border-orange-400'
+        }">${esc(cat)}</button>
+      `).join('');
 
-    function startEditBook(book) {
-      if (!isAdmin) return;
-      openDrawer(false);
-      document.getElementById('bEditId').value = book.id;
-      document.getElementById('bTitle').value = book.title || '';
-      document.getElementById('bAuthor').value = book.author || '';
-      document.getElementById('bCategory').value = book.category || '';
-      document.getElementById('bDesc').value = book.desc || '';
-      document.getElementById('bUrl').value = book.url || '';
-      document.getElementById('bCover').value = book.cover || '';
-      document.getElementById('bookFormTitle').textContent = `تعديل كتاب: ${book.title}`;
-      document.getElementById('cancelBookEditBtn').classList.remove('hidden');
-      document.getElementById('bookFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      bar.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          renderCats();
+          renderBooks();
+        });
+      });
     }
 
     function renderBooks() {
       const grid = document.getElementById('booksGrid');
       const countEl = document.getElementById('booksCount');
-      if (!grid) return;
+      const q = searchQuery.trim().toLowerCase();
 
-      const list = (config.books || []).filter(b => {
-        if (!searchQuery) return true;
-        return `${b.title || ''} ${b.author || ''} ${b.category || ''} ${b.desc || ''}`.toLowerCase().includes(searchQuery);
+      const filtered = books.filter(b => {
+        const matchCat = activeCat === 'الكل' || (b.category || 'عام') === activeCat;
+        const matchQ = !q || `${b.title} ${b.author} ${b.category} ${b.desc}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
-      if (countEl) countEl.textContent = `${list.length} كتب`;
-      grid.innerHTML = '';
+      countEl.textContent = `${filtered.length} كتاب`;
 
-      if (!list.length) {
-        grid.innerHTML = `<p class="col-span-full text-center text-sm text-[#c2a999] py-8 rounded-2xl border border-orange-500/15 bg-black/30">لا توجد كتب مطابقة.</p>`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#c2a999] rounded-2xl border border-dashed border-orange-500/25 bg-black/30">لا توجد كتب لعرضها حالياً.</div>`;
         return;
       }
 
-      list.forEach((book, idx) => {
+      grid.innerHTML = '';
+      filtered.forEach(book => {
         const card = document.createElement('article');
-        card.className = 'game-card p-6 flex flex-col justify-between gap-4';
+        card.className = 'book-card flex flex-col';
         card.innerHTML = `
-          <div>
-            ${book.cover ? `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" class="w-full h-44 object-cover rounded-xl mb-4 border border-orange-500/20" />` : ''}
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-orange-300 border border-orange-500/40">${escapeHtml(book.category || 'كتاب')}</span>
-              <span class="text-xs font-mono text-orange-300/60">#${idx + 1}</span>
-            </div>
-            <h3 class="text-xl font-black text-white">${escapeHtml(book.title)}</h3>
-            <p class="text-xs text-orange-300/90 mt-1">${escapeHtml(book.author || '')}</p>
-            <p class="text-sm text-[#e2cfc2] mt-2">${escapeHtml(book.desc || '')}</p>
-          </div>
-          <div class="space-y-2">
-            ${book.url ? `<a href="${escapeHtml(book.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center">فتح / قراءة</a>` : ''}
-            <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
-              <button type="button" data-edit-book class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200">تعديل</button>
-              <button type="button" data-del-book class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300">حذف</button>
+          ${book.cover ? `<img src="${esc(book.cover)}" alt="${esc(book.title)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-56 object-cover border-b border-orange-500/20" />` : ''}
+          <div class="p-5 flex flex-col flex-1 gap-2">
+            <span class="text-[11px] font-black text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full self-start">${esc(book.category || 'عام')}</span>
+            <h3 class="text-lg font-black text-white leading-snug">${esc(book.title)}</h3>
+            ${book.author ? `<p class="text-xs text-orange-200/80">تأليف: ${esc(book.author)}</p>` : ''}
+            ${book.desc ? `<p class="text-sm text-[#e2cfc2] leading-relaxed mt-1">${esc(book.desc)}</p>` : ''}
+            <div class="mt-auto pt-4 space-y-2">
+              ${book.url ? `<a href="${esc(book.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center">قراءة / فتح الكتاب</a>` : ''}
+              <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
+                <button type="button" data-edit class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25">تعديل</button>
+                <button type="button" data-del class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25">حذف</button>
+              </div>
             </div>
           </div>`;
-        card.querySelector('[data-edit-book]')?.addEventListener('click', () => startEditBook(book));
-        card.querySelector('[data-del-book]')?.addEventListener('click', async () => {
-          if (!isAdmin) return;
-          config.books = (config.books || []).filter(b => b.id !== book.id);
-          await saveConfig();
-          renderBooks();
+
+        card.querySelector('[data-edit]')?.addEventListener('click', () => {
+          document.getElementById('bId').value = book.id;
+          document.getElementById('bTitle').value = book.title || '';
+          document.getElementById('bAuthor').value = book.author || '';
+          document.getElementById('bCategory').value = book.category || '';
+          document.getElementById('bDesc').value = book.desc || '';
+          document.getElementById('bUrl').value = book.url || '';
+          document.getElementById('bCover').value = book.cover || '';
+          document.getElementById('bookModalTitle').textContent = `تعديل: ${book.title}`;
+          openModal('bookModal');
         });
+
+        card.querySelector('[data-del]')?.addEventListener('click', async () => {
+          if (!isAdmin || !confirm(`حذف كتاب "${book.title}"؟`)) return;
+          const next = books.filter(b => b.id !== book.id);
+          await persistBooks(next);
+        });
+
         grid.appendChild(card);
       });
     }
 
-    function renderGames() {
-      const grid = document.getElementById('gamesGrid');
-      const countEl = document.getElementById('gamesCount');
-      if (!grid) return;
-      const list = (config.games || []).filter(g => !searchQuery || `${g.title} ${g.desc} ${g.category}`.toLowerCase().includes(searchQuery));
-      if (countEl) countEl.textContent = `${list.length} عناصر متاحة`;
-      grid.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">` + list.map(g => `
-        <article class="game-card p-6 space-y-3">
-          <h3 class="text-xl font-black text-white">${escapeHtml(g.title)}</h3>
-          <p class="text-sm text-[#e2cfc2]">${escapeHtml(g.desc || '')}</p>
-          ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent inline-flex px-5 py-2.5 rounded-xl text-xs font-extrabold">العب الآن</a>` : ''}
-        </article>
-      `).join('') + `</div>`;
-    }
-
-    function renderSite() {
-      document.documentElement.style.setProperty('--accent', config.accent || '#ff6b00');
-      document.getElementById('navBrand').textContent = config.brand || 'لارا شو';
-      document.getElementById('heroSubtitle').textContent = config.heroSubtitle || '';
-      const select = document.getElementById('gCategory');
-      if (select) {
-        select.innerHTML = config.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    async function persistBooks(nextBooks) {
+      if (!cloud || !isAdmin) return showToast('الصلاحية للمشرف فقط');
+      try {
+        // يُحفظ داخل حقل books في site/config مع merge حتى لا تتأثر الألعاب أو القنوات
+        await cloud.fs.setDoc(
+          cloud.fs.doc(cloud.db, 'site', 'config'),
+          { books: nextBooks },
+          { merge: true }
+        );
+        showToast('تم حفظ التعديلات');
+      } catch (e) {
+        showToast(`تعذّر الحفظ (${e?.code || 'rules'})`);
       }
+    }
+
+    // أحداث الواجهة
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
       renderBooks();
-      renderGames();
-    }
+    });
 
-    function openDrawer() {
+    document.getElementById('addBookBtn').addEventListener('click', () => {
+      document.getElementById('bookForm').reset();
+      document.getElementById('bId').value = '';
+      document.getElementById('bookModalTitle').textContent = '+ إضافة كتاب جديد';
+      openModal('bookModal');
+    });
+
+    document.getElementById('closeBookModal').addEventListener('click', () => closeModal('bookModal'));
+    document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
+    document.getElementById('closeLoginModal').addEventListener('click', () => closeModal('loginModal'));
+
+    document.getElementById('bookForm').addEventListener('submit', async e => {
+      e.preventDefault();
       if (!isAdmin) return;
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-      document.getElementById('editDrawer').classList.add('open');
-    }
-    function closeDrawer() {
-      document.getElementById('editDrawer').classList.remove('open');
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-    }
-
-    document.getElementById('toggleManageBtn')?.addEventListener('click', openDrawer);
-    document.getElementById('heroManageBtn')?.addEventListener('click', openDrawer);
-    document.getElementById('quickAddBtn')?.addEventListener('click', () => { resetBookForm(); openDrawer(); });
-    document.getElementById('closeEditBtn')?.addEventListener('click', closeDrawer);
-    document.getElementById('drawerBackdrop')?.addEventListener('click', closeDrawer);
-    document.getElementById('cancelBookEditBtn')?.addEventListener('click', resetBookForm);
-
-    document.getElementById('saveBookBtn')?.addEventListener('click', async () => {
-      if (!isAdmin) return;
-      const title = document.getElementById('bTitle').value.trim();
-      if (!title) return showToast('أدخل اسم الكتاب أولاً');
-
-      const editId = document.getElementById('bEditId').value;
+      const editId = document.getElementById('bId').value;
       const item = {
         id: editId || ('book-' + Date.now()),
-        title,
+        title: document.getElementById('bTitle').value.trim(),
         author: document.getElementById('bAuthor').value.trim(),
         category: document.getElementById('bCategory').value.trim() || 'عام',
         desc: document.getElementById('bDesc').value.trim(),
         url: document.getElementById('bUrl').value.trim(),
         cover: document.getElementById('bCover').value.trim()
       };
+      if (!item.title) return;
 
-      config.books = config.books || [];
-      const i = config.books.findIndex(b => b.id === item.id);
-      if (i !== -1) config.books[i] = item;
-      else config.books.push(item);
+      const next = [...books];
+      const idx = next.findIndex(b => b.id === item.id);
+      if (idx !== -1) next[idx] = item;
+      else next.unshift(item);
 
-      await saveConfig();
-      renderBooks();
-      resetBookForm();
+      await persistBooks(next);
+      closeModal('bookModal');
     });
 
-    document.getElementById('searchToggleBtn')?.addEventListener('click', () => {
-      const bar = document.getElementById('siteSearchBar');
-      bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden')) document.getElementById('siteSearchInput')?.focus();
+    document.getElementById('googleBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      try {
+        const provider = new cloud.auth.GoogleAuthProvider();
+        await cloud.auth.signInWithPopup(cloud.authInstance, provider);
+        closeModal('loginModal');
+      } catch (e) {
+        showToast('تعذّر تسجيل الدخول بجوجل');
+      }
     });
-    document.getElementById('siteSearchInput')?.addEventListener('input', e => {
-      searchQuery = (e.target.value || '').trim().toLowerCase();
-      renderSite();
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!cloud) return;
+      try {
+        await cloud.auth.signInWithEmailAndPassword(
+          cloud.authInstance,
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPass').value
+        );
+        closeModal('loginModal');
+      } catch (err) {
+        showToast('بيانات الدخول غير صحيحة');
+      }
     });
-    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
-      searchQuery = '';
-      const inp = document.getElementById('siteSearchInput');
-      if (inp) inp.value = '';
-      renderSite();
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (cloud) cloud.auth.signOut(cloud.authInstance);
     });
 
     async function initCloud() {
       try {
         const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-        const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+        const [app, auth, fs] = await Promise.all([
+          'firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'
+        ].map(f => import(base + f)));
+
         const instance = app.initializeApp(FIREBASE_CONFIG);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
 
+        if (auth.setPersistence && auth.browserLocalPersistence) {
+          await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
+        }
+
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
-          config = normalizeConfig(snap.exists() ? snap.data() : null);
-          renderSite();
+          const data = snap.exists() ? snap.data() : {};
+          books = Array.isArray(data.books) ? data.books : [];
+          renderCats();
+          renderBooks();
         }, () => {});
 
         auth.onAuthStateChanged(cloud.authInstance, user => {
-          currentUser = user || null;
           isAdmin = !!(user && user.uid === ADMIN_UID);
           document.body.classList.toggle('is-logged-in', !!user);
           document.body.classList.toggle('is-admin', isAdmin);
           if (user) {
-            document.getElementById('userChipName').textContent = user.displayName || user.email || 'مستخدم';
-            localStorage.setItem('lara_auth_hint', JSON.stringify({ loggedIn: true, isAdmin }));
-          } else {
-            localStorage.removeItem('lara_auth_hint');
+            document.getElementById('userLabel').textContent = user.displayName || user.email || 'مستخدم';
           }
-          renderSite();
+          renderBooks();
         });
       } catch (e) {
-        cloud = null;
+        showToast('تعذّر الاتصال بقاعدة البيانات');
       }
     }
 
-    renderSite();
+    renderCats();
+    renderBooks();
     initCloud();
   </script>
 </body>
