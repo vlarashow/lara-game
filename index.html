@@ -1242,6 +1242,26 @@
   </div>
 
   <script>
+    // ▼▼▼ الصق معرّف (ID) مفتاح lara-web بين علامتي التنصيص ▼▼▼
+    const RECAPTCHA_SITE_KEY = '6LdAW1IuAAAAAAd5oARtEDiKDR_Rqt1dwto3xTvv';
+    // ▲▲▲ لا تحتاج إلى تعديل أي شيء آخر ▲▲▲
+
+    // تهيئة Firebase مع App Check مرة واحدة، قبل أي خدمة
+    let firebaseAppReady = null;
+    function getFirebaseApp(base) {
+      return firebaseAppReady || (firebaseAppReady = (async () => {
+        const app = await import(base + 'firebase-app.js');
+        const instance = app.getApps()[0] || app.initializeApp(FIREBASE_CONFIG);
+        if (RECAPTCHA_SITE_KEY) {
+          try {
+            const check = await import(base + 'firebase-app-check.js');
+            check.initializeAppCheck(instance, { provider: new check.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+          } catch (e) { console.error('App Check', e); }
+        }
+        return instance;
+      })().catch(e => { firebaseAppReady = null; throw e; }));
+    }
+
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
       authDomain: 'lara-show.firebaseapp.com',
@@ -4033,8 +4053,8 @@
     async function initCloud() {
       try {
         const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-        const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
-        const instance = app.initializeApp(FIREBASE_CONFIG);
+        const [auth, fs] = await Promise.all(['firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+        const instance = await getFirebaseApp(base);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
         if (auth.setPersistence && auth.browserLocalPersistence) await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); configLoaded = true; checkTerms(); }, () => {});
@@ -4129,7 +4149,6 @@
     initCloud();
 
     /* ========= Lara.Ai ========= */
-    const RECAPTCHA_SITE_KEY = '';   // مفتاح App Check (reCAPTCHA Enterprise) الصقه هنا لاحقاً
     const LARA_MODEL = 'gemini-3.5-flash-lite';
     const laraBtn = document.getElementById('laraBtn');
     const laraPanel = document.getElementById('laraPanel');
@@ -4173,12 +4192,7 @@
     }
     async function laraStart() {
       const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-      const app = await import(base + 'firebase-app.js');
-      const instance = app.getApps()[0] || app.initializeApp(FIREBASE_CONFIG);
-      if (RECAPTCHA_SITE_KEY) {
-        const check = await import(base + 'firebase-app-check.js');
-        check.initializeAppCheck(instance, { provider: new check.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
-      }
+      const instance = await getFirebaseApp(base);
       const ai = await import(base + 'firebase-ai.js');
       const model = ai.getGenerativeModel(ai.getAI(instance, { backend: new ai.GoogleAIBackend() }), {
         model: LARA_MODEL,
