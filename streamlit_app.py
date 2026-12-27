@@ -79,7 +79,11 @@ def write_ad():
     password = secret("APP_PASSWORD")
     typed = st.session_state.get("password", "")
     idea = st.session_state.get("idea", "").strip()
-    if not password or not hmac.compare_digest(typed.encode(), str(password).encode()):
+    if not password:
+        st.session_state.note = "لم تُضبط APP_PASSWORD في إعدادات Secrets"
+    elif not secret("GEMINI_API_KEY"):
+        st.session_state.note = "لم يُضبط GEMINI_API_KEY في إعدادات Secrets"
+    elif not hmac.compare_digest(typed.encode(), str(password).encode()):
         st.session_state.note = "كلمة السر غير صحيحة"
     elif not idea:
         st.session_state.note = "اكتب الفكرة أولاً"
