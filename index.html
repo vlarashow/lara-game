@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>لارا شو | Lara Show</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#090605" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="description" content="عالم لارا شو للألعاب والقصص التفاعلية الغامضة." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -512,6 +516,7 @@
         <a href="#posts" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="posts">
           المشاركات
         </a>
+        <button id="installBtn" type="button" hidden class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="installApp">📲 تثبيت التطبيق</button>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="heroManage">
           إعدادات الموقع وسجل الدخول
         </button>
@@ -1724,7 +1729,7 @@
 
     const I18N = {
       en: {
-        termsLink: 'Terms & Policies', agree: 'I agree',
+        termsLink: 'Terms & Policies', agree: 'I agree', installApp: '📲 Install app',
         btn: 'AR', search: 'Search', searchPh: 'Search games, stories, and posts...', clear: 'Clear',
         posts: 'Posts', support: 'Support', auth: 'Sign In', logout: 'Logout', manage: 'Manage', manageShort: 'Manage',
         add: '+ Add', explore: 'Explore Content', heroBadge: 'Interactive Mystery & Horror World',
@@ -1777,7 +1782,7 @@
         saveFailed: 'Could not save. Check connection and permissions.', savedOk: 'Saved successfully'
       },
       ar: {
-        termsLink: 'السياسات والشروط', agree: 'موافق',
+        termsLink: 'السياسات والشروط', agree: 'موافق', installApp: '📲 تثبيت التطبيق',
         btn: 'EN', search: 'بحث', searchPh: 'ابحث في الألعاب والقصص والمشاركات...', clear: 'مسح',
         posts: 'المشاركات', support: 'الدعم', auth: 'دخول / حساب', logout: 'خروج', manage: 'إدارة الموقع', manageShort: 'إدارة',
         add: '+ إضافة', explore: 'استكشف المحتوى', heroBadge: 'عالم الغموض والرعب التفاعلي',
@@ -3910,6 +3915,24 @@
       } catch (e) { cloud = null; }
     }
 
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    /* تثبيت التطبيق */
+    (function () {
+      const btn = document.getElementById('installBtn');
+      // داخل التطبيق المثبّت لا يظهر الزر
+      if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone || document.referrer.startsWith('android-app://')) return;
+      let prompt = null;
+      btn.hidden = false;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
+      window.addEventListener('appinstalled', () => { btn.hidden = true; prompt = null; });
+      btn.addEventListener('click', async () => {
+        if (prompt) { const p = prompt; prompt = null; p.prompt(); return; }
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        showToast(ios
+          ? (isEn() ? 'In Safari: tap Share, then “Add to Home Screen”' : 'في Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»')
+          : (isEn() ? 'Open the browser menu ⋮ then “Add to Home screen”' : 'افتح قائمة المتصفح ⋮ ثم «إضافة إلى الشاشة الرئيسية»'));
+      });
+    })();
     applyLang((() => { try { return localStorage.getItem('lara_lang') || 'ar'; } catch (e) { return 'ar'; } })());
     try { resizeCanvas(); renderSite(); } catch (e) {}
     document.body.style.overflow = 'hidden';
