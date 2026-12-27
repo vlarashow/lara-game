@@ -46,6 +46,7 @@
       color: #160900;
     }
     body:not(.is-admin) .admin-only { display: none !important; }
+    body:not(.is-staff) .staff-only { display: none !important; }
     body.is-logged-in .guest-only { display: none !important; }
     body:not(.is-logged-in) .user-only { display: none !important; }
     #toast {
@@ -76,7 +77,7 @@
           نشر كتاب
         </button>
 
-        <button id="openReviewBtn" type="button" class="admin-only relative px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-amber-400/60 bg-amber-500/15 text-amber-200">
+        <button id="openReviewBtn" type="button" class="staff-only relative px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-amber-400/60 bg-amber-500/15 text-amber-200">
           مراجعة الكتب
           <span id="pendingBadge" class="hidden mr-1 px-1.5 py-0.5 rounded-full text-[10px] bg-red-600 text-white">0</span>
         </button>
@@ -164,7 +165,7 @@
   </div>
 
   <!-- نافذة مراجعة طلبات الكتب للمشرف -->
-  <div id="reviewModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+  <div id="reviewModal" class="staff-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black text-orange-300">مراجعة الكتب المرسلة من المستخدمين</h2>
@@ -208,6 +209,8 @@
     let cloud = null;
     let currentUser = null;
     let isAdmin = false;
+    let isStaff = false; // المشرف أو فريق الدعم
+    let unsubSupport = null;
     let books = [];
     let favorites = [];
     let submissions = [];
@@ -420,27 +423,36 @@
           </div>`;
 
         row.querySelector('[data-approve]').onclick = async () => {
-          if (!isAdmin || !cloud) return;
-          const newBook = {
-            id: 'book-' + Date.now(),
-            title: item.title,
-            author: item.author || '',
-            category: item.category || 'عام',
-            desc: item.desc || '',
-            url: item.url || '',
-            cover: item.cover || ''
-          };
-          await saveBooks([newBook, ...books]);
-          await cloud.fs.updateDoc(cloud.fs.doc(cloud.db, 'book_submissions', item.id), {
-            status: 'approved',
-            rejectReason: '',
-            reviewedAt: Date.now()
-          });
-          showToast('تمت الموافقة على النشر');
+          if (!isStaff || !cloud) return;
+          const { fs, db } = cloud;
+          const configRef = fs.doc(db, 'site', 'config');
+          const subRef = fs.doc(db, 'book_submissions', item.id);
+          try {
+            // عملية واحدة: ينشر الكتاب ويحدّث الطلب معاً، ولا يتكرر النشر لو راجعه شخصان
+            await fs.runTransaction(db, async tx => {
+              const sub = await tx.get(subRef);
+              const config = await tx.get(configRef);
+              if (sub.data()?.status !== 'pending') throw new Error('done');
+              const newBook = {
+                id: 'book-' + item.id,
+                title: item.title,
+                author: item.author || '',
+                category: item.category || 'عام',
+                desc: item.desc || '',
+                url: item.url || '',
+                cover: item.cover || ''
+              };
+              tx.set(configRef, { books: [newBook, ...(config.data()?.books || [])] }, { merge: true });
+              tx.update(subRef, { status: 'approved', rejectReason: '', reviewedAt: Date.now(), reviewedBy: currentUser.email || currentUser.uid });
+            });
+            showToast('تمت الموافقة على النشر');
+          } catch {
+            showToast('تعذّر النشر، ربما تمت مراجعة الطلب');
+          }
         };
 
         row.querySelector('[data-reject]').onclick = async () => {
-          if (!isAdmin || !cloud) return;
+          if (!isStaff || !cloud) return;
           const reason = row.querySelector('[data-reason]').value.trim();
           if (!reason) return showToast('اكتب سبب الرفض أولاً');
           await cloud.fs.updateDoc(cloud.fs.doc(cloud.db, 'book_submissions', item.id), {
@@ -581,7 +593,11 @@
           document.body.classList.toggle('is-admin', isAdmin);
           if (user) document.getElementById('userLabel').textContent = user.displayName || user.email || 'مستخدم';
 
-          if (unsubSubs) { unsubSubs(); unsubSubs = null; }
+          if (unsubSupport) { unsubSupport(); unsubSupport = null; }
+        isStaff = isAdmin;
+        document.body.classList.toggle('is-staff', isStaff);
+
+        if (unsubSubs) { unsubSubs(); unsubSubs = null; }
           if (unsubFavs) { unsubFavs(); unsubFavs = null; }
           submissions = [];
 
@@ -596,16 +612,29 @@
               }
             });
 
-            const q = isAdmin
-              ? fs.collection(cloud.db, 'book_submissions')
-              : fs.query(fs.collection(cloud.db, 'book_submissions'), fs.where('uid', '==', user.uid));
-
+            const watchSubmissions = () => {
+            if (unsubSubs) unsubSubs();
+            const all = fs.collection(cloud.db, 'book_submissions');
+            const q = isStaff ? all : fs.query(all, fs.where('uid', '==', user.uid));
             unsubSubs = fs.onSnapshot(q, snap => {
               submissions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
               updateCounts();
               if (activeView === 'mine') renderMine();
               if (!document.getElementById('reviewModal').classList.contains('hidden')) renderReviewList();
             });
+          };
+          watchSubmissions();
+
+          if (!isAdmin) {
+            unsubSupport = fs.onSnapshot(fs.doc(cloud.db, 'staff', 'support'), snap => {
+              const next = user.emailVerified && (snap.data()?.emails || []).includes((user.email || '').toLowerCase());
+              if (next === isStaff) return;
+              isStaff = next;
+              document.body.classList.toggle('is-staff', isStaff);
+              if (!isStaff) closeModal('reviewModal');
+              watchSubmissions();
+            }, () => {});
+          }
           } else {
             favorites = [];
             setView('all');
