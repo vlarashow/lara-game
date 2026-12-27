@@ -654,6 +654,7 @@
   <footer class="relative z-10 border-t border-orange-500/20 bg-black/50 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#c2a999]">
       <p id="footerText" class="font-semibold">لارا شو — جميع الحقوق محفوظة © 2026</p>
+      <button type="button" class="open-terms text-xs font-bold text-orange-300 underline" data-i18n="termsLink">السياسات والشروط</button>
       <p class="text-xs text-orange-300/70">Lara Show | Interactive Mystery &amp; Horror</p>
     </div>
   </footer>
@@ -701,6 +702,19 @@
         <button id="closeSupportModalBtn" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div id="supportNotices" class="space-y-2"></div>
+      <div id="appealBox" hidden class="space-y-2 p-3 rounded-2xl border border-orange-500/30 bg-black/40">
+        <p id="appealPending" hidden class="text-sm font-bold text-amber-200 text-center"></p>
+        <div id="appealForm" class="space-y-2">
+          <h3 class="text-sm font-black text-orange-300">✍️ تقديم طعن للمشرف</h3>
+          <textarea id="appealText" rows="3" maxlength="1000" placeholder="اشرح سبب اعتراضك..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+          <label class="block text-xs text-orange-200">إرفاق صورة (اختياري)
+            <input id="appealFile" type="file" accept="image/*" class="mt-1 block w-full text-[11px] text-[#c2a999]" />
+          </label>
+          <img id="appealPreview" hidden alt="" class="max-h-40 rounded-xl mx-auto" />
+          <button id="appealSendBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">إرسال الطعن</button>
+        </div>
+      </div>
+      <button id="restrictedLogoutBtn" type="button" hidden class="w-full py-2 rounded-xl text-xs font-bold border border-orange-500/40 text-orange-200">تسجيل الخروج من هذا الحساب</button>
       <div id="supportGuest" hidden class="space-y-3 text-center">
         <p id="supportGuestText" class="text-sm text-[#e8d5c8] font-bold"></p>
         <button id="supportLoginBtn" type="button" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm"></button>
@@ -804,6 +818,14 @@
 
       <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
         <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-orange-300">✍️ الطعون</h3>
+          <span id="appealsBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
+        </div>
+        <div id="appealsList" class="space-y-2 max-h-96 overflow-y-auto text-xs"><p class="text-[#c2a999] text-center py-2">لا توجد طعون</p></div>
+      </div>
+
+      <div class="space-y-2.5 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <div class="flex items-center justify-between">
           <h3 class="text-sm font-black text-orange-300" data-i18n="supportQueue">طلبات الدعم (الاسم، اسم المستخدم، التوثيق)</h3>
           <span id="supportCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200">0</span>
         </div>
@@ -832,6 +854,13 @@
           <textarea id="inAnnounce" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
           <button id="saveAnnounceBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ الإعلان</button>
         </div>
+      </div>
+
+      <div class="space-y-2 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
+        <h3 class="text-sm font-black text-orange-300">📜 السياسات والشروط</h3>
+        <textarea id="inTerms" rows="10" maxlength="20000" dir="rtl" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
+        <label class="flex items-center justify-between gap-3 text-xs text-orange-100"><span>تغيير مهم: اطلب موافقة المستخدمين من جديد</span><input id="inTermsMajor" type="checkbox" class="w-5 h-5 shrink-0" /></label>
+        <button id="saveTermsBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ السياسات</button>
       </div>
 
       <div id="tvAdminBox" class="space-y-3 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
@@ -1016,6 +1045,14 @@
         <p id="authSubtitle" class="text-xs text-[#c2a999] mt-1" data-i18n="authSub">سجّل دخولك بحسابك أو عبر جوجل مباشرة</p>
       </div>
 
+      <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-orange-500/35 bg-black/50">
+        <button type="button" class="open-terms text-sm font-bold text-orange-300 underline" data-i18n="termsLink">السياسات والشروط</button>
+        <label class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
+          <input id="termsCheck" type="checkbox" class="w-5 h-5 accent-orange-500 cursor-pointer" />
+          <span data-i18n="agree">موافق</span>
+        </label>
+      </div>
+
       <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm flex items-center justify-center gap-2.5 hover:bg-gray-100 transition shadow">
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
@@ -1057,6 +1094,29 @@
         <button id="toggleAuthModeBtn" type="button" class="text-orange-300 font-bold hover:underline">إنشاء حساب جديد</button>
         <button id="loginCancel" type="button" class="text-[#c2a999] hover:text-white" data-i18n="cancel">إلغاء</button>
       </div>
+    </div>
+  </div>
+
+  <!-- إعادة الموافقة للمسجلين -->
+  <div id="termsGate" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[57] items-center justify-center bg-black/95 p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4 text-center">
+      <button type="button" class="open-terms text-lg font-black text-orange-300 underline" data-i18n="termsLink">السياسات والشروط</button>
+      <label class="flex items-center justify-center gap-2 text-sm font-bold text-white cursor-pointer">
+        <input id="termsGateCheck" type="checkbox" class="w-5 h-5 accent-orange-500 cursor-pointer" />
+        <span data-i18n="agree">موافق</span>
+      </label>
+      <button id="termsGateLogout" type="button" class="text-xs font-bold text-[#c2a999] underline" data-i18n="logout">خروج</button>
+    </div>
+  </div>
+
+  <!-- نص السياسات -->
+  <div id="termsModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[59] items-center justify-center bg-black/90 p-4">
+    <div class="w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-[#120b08] border border-orange-500/40">
+      <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-orange-500/25">
+        <h2 class="text-base font-black text-orange-300" data-i18n="termsLink">السياسات والشروط</h2>
+        <button id="closeTermsBtn" type="button" aria-label="إغلاق" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+      </div>
+      <div id="termsBody" dir="rtl" class="overflow-y-auto p-5 text-sm leading-7 text-[#f0dfd3] whitespace-pre-wrap break-words text-right"></div>
     </div>
   </div>
 
@@ -1171,6 +1231,38 @@
         }
       ]
     };
+
+    const DEFAULT_TERMS = `سياسات وشروط موقع لارا شو
+
+1. القبول: باستخدامك الموقع أو إنشائك حساباً فأنت توافق على هذه الشروط.
+
+2. العمر: الموقع لمن بلغ 18 عاماً فأكثر، ويحتوي على محتوى رعب وغموض.
+
+3. حسابك: استخدم بريدك الحقيقي، واحفظ كلمة مرورك، ولا تنتحل شخصية غيرك. أنت مسؤول عما يُنشر من حسابك.
+
+4. الممنوعات: الإساءة والشتم والتهديد والتنمر، وخطاب الكراهية والطائفية، والمحتوى الإباحي أو العنيف الصادم، ونشر معلومات أو صور الآخرين دون إذنهم، والاحتيال والإعلانات المزعجة والروابط الضارة، ومحاولة اختراق الموقع أو تعطيله.
+
+5. المشاركات: ما تنشره يراه الجميع. تبقى مسؤولاً عنه، وتسمح للموقع بعرضه. للمشرف حذف المخالف.
+
+6. العقوبات: حسب المخالفة: تحذير، أو إيقاف النشر، أو تعطيل الحساب، أو حذفه. والمخالفات الخطيرة قد تؤدي إلى الحذف مباشرة.
+
+7. الطعن: يحق لك الطعن من زر الدعم، ويراجعه المشرف.
+
+8. التوثيق والأسماء: التوثيق وتغيير الأسماء بموافقة المشرف أو حسب مدد الموقع، ويجوز سحب التوثيق عند المخالفة.
+
+9. الخصوصية:
+
+• نحفظ بريدك واسمك واسم المستخدم وصورتك ومشاركاتك وطلباتك وطعونك ووقت دخولك.
+• يطّلع المشرف عليها لإدارة الموقع، ولا نبيعها.
+• تُستضاف البيانات لدى خدمات Google.
+• عند حذف الحساب قد نحتفظ ببريدك واسمك وسبب الحذف لمنع العودة المخالفة.
+• لطلب حذف بياناتك راسلنا من زر الدعم.
+
+10. المساعد Lara.Ai: قد يخطئ. لا تكتب له معلومات خاصة، فقد تستخدمها Google لتحسين خدماتها ويطّلع عليها مراجعون.
+
+11. قنوات T.V: يبثّها أصحابها من خارج الموقع، وقد تتوقف. حقوقها لأصحابها.
+
+12. التعديلات: قد تتغير الشروط، وسنطلب موافقتك من جديد عند التغييرات المهمة.`;
 
     const CATEGORY_TRANSLATIONS = {
       'الألعاب التفاعلية': 'Interactive Games',
@@ -1553,6 +1645,8 @@
       }
       if (!Array.isArray(c.tvChannels) || !c.tvChannels.length) c.tvChannels = defaultTvChannels();
       if (!Array.isArray(c.tvNews)) c.tvNews = [];
+      c.terms = typeof c.terms === 'string' && c.terms.trim() ? c.terms : DEFAULT_TERMS;
+      c.termsVersion = Number(c.termsVersion) || 1;
       return c;
     }
 
@@ -1608,6 +1702,7 @@
 
     const I18N = {
       en: {
+        termsLink: 'Terms & Policies', agree: 'I agree',
         btn: 'AR', search: 'Search', searchPh: 'Search games, stories, and posts...', clear: 'Clear',
         posts: 'Posts', support: 'Support', auth: 'Sign In', logout: 'Logout', manage: 'Manage', manageShort: 'Manage',
         add: '+ Add', explore: 'Explore Content', heroBadge: 'Interactive Mystery & Horror World',
@@ -1660,6 +1755,7 @@
         saveFailed: 'Could not save. Check connection and permissions.', savedOk: 'Saved successfully'
       },
       ar: {
+        termsLink: 'السياسات والشروط', agree: 'موافق',
         btn: 'EN', search: 'بحث', searchPh: 'ابحث في الألعاب والقصص والمشاركات...', clear: 'مسح',
         posts: 'المشاركات', support: 'الدعم', auth: 'دخول / حساب', logout: 'خروج', manage: 'إدارة الموقع', manageShort: 'إدارة',
         add: '+ إضافة', explore: 'استكشف المحتوى', heroBadge: 'عالم الغموض والرعب التفاعلي',
@@ -2507,6 +2603,8 @@
       document.getElementById('inSubtitle').value = config.heroSubtitle;
       document.getElementById('inAccent').value = config.accent;
       document.getElementById('inAvatarUrl').value = config.avatar;
+      document.getElementById('inTerms').value = config.terms;
+      document.getElementById('inTermsMajor').checked = false;
       renderCategoryControls();
       drawerBackdrop.classList.remove('hidden'); editDrawer.classList.add('open');
       if (focusAdd) { resetGameForm(); setTimeout(() => document.getElementById('gameFormBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200); }
@@ -2595,7 +2693,7 @@
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
       if (!confirm(currentLang() === 'en' ? 'Restore default settings?' : 'هل أنت متأكد من استعادة الإعدادات الافتراضية؟')) return;
-      const keep = { tvChannels: config.tvChannels, tvNews: config.tvNews, announcement: config.announcement || '', maintenance: !!config.maintenance, postsLocked: !!config.postsLocked };
+      const keep = { tvChannels: config.tvChannels, tvNews: config.tvNews, announcement: config.announcement || '', maintenance: !!config.maintenance, postsLocked: !!config.postsLocked, terms: config.terms, termsVersion: config.termsVersion };
       config = normalizeConfig(keep); saveConfig(); renderSite(); resetGameForm(); closeDrawer();
     });
 
@@ -2711,8 +2809,92 @@
       catch (err) { showToast('Error'); }
     });
 
+    /* ========= السياسات والشروط ========= */
+    let configLoaded = false;
+    const termsCheck = document.getElementById('termsCheck');
+    const termsGate = document.getElementById('termsGate');
+    const termsModal = document.getElementById('termsModal');
+    let gateLocked = false;
+
+    function showTerms(show) {
+      if (show) document.getElementById('termsBody').textContent = config.terms;
+      termsModal.classList.toggle('hidden', !show);
+      termsModal.classList.toggle('flex', show);
+    }
+    document.querySelectorAll('.open-terms').forEach(b => b.addEventListener('click', () => showTerms(true)));
+    document.getElementById('closeTermsBtn').addEventListener('click', () => showTerms(false));
+
+    // يمنع أي تسجيل دخول قبل وضع علامة الموافقة
+    function requireTerms() {
+      if (!termsCheck.checked) {
+        showToast(isEn() ? 'Agree to the Terms & Policies first' : 'يجب الموافقة على السياسات والشروط أولاً');
+        return false;
+      }
+      try { sessionStorage.setItem('lara_terms_pending', String(config.termsVersion)); } catch (e) {}
+      return true;
+    }
+
+    function saveAcceptance(user) {
+      try { localStorage.setItem('lara_terms_' + user.uid, String(config.termsVersion)); } catch (e) {}
+      // كتابة منفصلة حتى لا يتعطل تسجيل الدخول إذا رفضتها قواعد Firestore
+      cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'users', user.uid),
+        { termsVersion: config.termsVersion, termsAcceptedAt: cloud.fs.serverTimestamp() }, { merge: true }).catch(() => {});
+    }
+
+    function setTermsGate(show) {
+      termsGate.classList.toggle('hidden', !show);
+      termsGate.classList.toggle('flex', show);
+      if (show) { document.body.style.overflow = 'hidden'; gateLocked = true; }
+      else if (gateLocked) { document.body.style.overflow = ''; gateLocked = false; }
+    }
+
+    async function checkTerms() {
+      const user = currentUser;
+      if (!cloud || !user || isAdmin || !configLoaded || (config.maintenance && !isAdmin)) return setTermsGate(false);
+      const version = config.termsVersion;
+      let accepted = 0, pending = 0;
+      try {
+        accepted = Number(localStorage.getItem('lara_terms_' + user.uid)) || 0;
+        pending = Number(sessionStorage.getItem('lara_terms_pending')) || 0;
+      } catch (e) {}
+      if (pending >= version) {
+        try { sessionStorage.removeItem('lara_terms_pending'); } catch (e) {}
+        saveAcceptance(user);
+        return setTermsGate(false);
+      }
+      if (accepted < version) {
+        try {
+          const snap = await cloud.fs.getDoc(cloud.fs.doc(cloud.db, 'users', user.uid));
+          accepted = Math.max(accepted, (snap.exists() && Number(snap.data().termsVersion)) || 0);
+        } catch (e) {}
+        if (currentUser !== user) return;
+      }
+      if (accepted >= config.termsVersion) return setTermsGate(false);
+      document.getElementById('termsGateCheck').checked = false;
+      setTermsGate(true);
+    }
+
+    document.getElementById('termsGateCheck').addEventListener('change', e => {
+      if (!e.target.checked || !currentUser) return;
+      saveAcceptance(currentUser);
+      setTermsGate(false);
+    });
+    document.getElementById('termsGateLogout').addEventListener('click', () => { setTermsGate(false); doLogout(); });
+
+    document.getElementById('saveTermsBtn').addEventListener('click', () => {
+      if (!isAdmin) return;
+      const text = document.getElementById('inTerms').value.trim();
+      if (!text) return showToast('اكتب نص السياسات أولاً');
+      const major = document.getElementById('inTermsMajor');
+      if (major.checked && !confirm('سيُطلب من جميع المستخدمين الموافقة من جديد. متابعة؟')) return;
+      config.terms = text;
+      if (major.checked) config.termsVersion += 1;
+      major.checked = false;
+      commitConfig();
+    });
+
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
-      if (!cloud) return;
+      if (!requireTerms() || !cloud) return;
       const provider = new cloud.auth.GoogleAuthProvider();
       try {
         const res = await cloud.auth.signInWithPopup(cloud.authInstance, provider);
@@ -2727,7 +2909,7 @@
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!cloud) return;
+      if (!requireTerms() || !cloud) return;
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPass').value;
       const customName = document.getElementById('signupName').value.trim();
@@ -2753,7 +2935,7 @@
             return showToast(langText('verifySpam'));
           }
           const ban = await getBan(res.user.uid);
-          if (isShutOut(ban)) { await cloud.auth.signOut(cloud.authInstance); showLogin(false); return showBlocked(ban); }
+          if (isShutOut(ban)) { showLogin(false); return showBlocked(ban); }
           await recordUserLogin(res.user); showToast(langText('savedOk'));
         }
         document.getElementById('loginPass').value = ''; showLogin(false);
@@ -2820,6 +3002,14 @@
         adminUsers.sort((a, b) => ((b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0)));
         renderUsersLog();
       }, () => {}));
+      appealsSeen = 0;
+      statUnsubs.push(onSnapshot(collection(cloud.db, 'appeals'), snap => {
+        adminAppeals = []; snap.forEach(d => adminAppeals.push({ ...d.data(), uid: d.id }));
+        adminAppeals.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        if (adminAppeals.length > appealsSeen) showToast(`✍️ لديك ${adminAppeals.length} طعن بانتظار المراجعة`);
+        appealsSeen = adminAppeals.length;
+        renderAppeals();
+      }, () => {}));
       statUnsubs.push(onSnapshot(collection(cloud.db, 'banned'), snap => {
         adminBans = new Map(); snap.forEach(d => adminBans.set(d.id, d.data()));
         renderUsersLog(); renderBannedList();
@@ -2868,19 +3058,27 @@
     function renderSupport() {
       const red = 'border-red-500/50 bg-red-500/10', amber = 'border-amber-400/50 bg-amber-500/10';
       let html = '';
-      const block = currentUser ? (myBan ? { kind: banKind(myBan), reason: myBan.reason || DEFAULT_REASONS[banKind(myBan)] } : null) : blockNotice;
+      const me = currentUser || restrictedUser;
+      const block = me ? (myBan ? { kind: banKind(myBan), reason: myBan.reason || DEFAULT_REASONS[banKind(myBan)] } : null) : blockNotice;
       if (block) html += noticeHtml(banTitle(block.kind), block.reason, '', red);
-      if (currentUser) html += myNotices.map(n => noticeHtml(isEn() ? '⚠️ Warning from the admin' : '⚠️ تحذير من المشرف', n.text || '', n.createdAtText, amber)).join('');
+      if (me) html += myNotices.map(n => noticeHtml(n.kind === 'reply' ? (isEn() ? '📩 Admin reply to your appeal' : '📩 رد المشرف على طعنك') : (isEn() ? '⚠️ Warning from the admin' : '⚠️ تحذير من المشرف'), n.text || '', n.createdAtText, amber)).join('');
       document.getElementById('supportNotices').innerHTML = html;
 
       document.getElementById('supportForm').hidden = !currentUser || !!myBan;
-      document.getElementById('supportGuest').hidden = !!currentUser;
+      document.getElementById('supportGuest').hidden = !!me;
+      document.getElementById('restrictedLogoutBtn').hidden = !restrictedUser;
+      const canAppeal = !!me && me.uid !== ADMIN_UID && (!!block || myNotices.some(n => n.kind !== 'reply'));
+      document.getElementById('appealBox').hidden = !canAppeal;
+      document.getElementById('appealForm').hidden = !!myAppeal;
+      const pending = document.getElementById('appealPending');
+      pending.hidden = !myAppeal;
+      pending.textContent = isEn() ? '⏳ Your appeal is under review' : '⏳ طعنك قيد المراجعة لدى المشرف';
       document.getElementById('supportGuestText').textContent = isEn()
-        ? 'Sign in to request verification or a change of name or username.'
-        : 'سجّل دخولك لطلب توثيق الحساب أو تغيير الاسم أو اسم المستخدم.';
+        ? (blockNotice ? 'Sign in to your account to submit an appeal.' : 'Sign in to request verification or a change of name or username.')
+        : (blockNotice ? 'لتقديم طعن سجّل دخولك بحسابك.' : 'سجّل دخولك لطلب توثيق الحساب أو تغيير الاسم أو اسم المستخدم.');
       document.getElementById('supportLoginBtn').textContent = isEn() ? 'Sign in / Create account' : 'تسجيل الدخول أو إنشاء حساب';
 
-      const unread = currentUser ? myNotices.filter(n => !n.read).length : 0;
+      const unread = me ? myNotices.filter(n => !n.read).length : 0;
       const dot = document.getElementById('supportDot');
       const count = unread || (block ? 1 : 0);
       dot.hidden = !count; dot.textContent = count || '';
@@ -2896,7 +3094,7 @@
         myNotices = []; snap.forEach(d => myNotices.push({ id: d.id, ...d.data() }));
         myNotices.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         const unread = myNotices.filter(n => !n.read).length;
-        if (unread > announced) showToast(isEn() ? '📩 New warning from the admin — open Support' : '📩 وصلك تحذير من المشرف، افتح زر الدعم');
+        if (unread > announced) showToast(isEn() ? '📩 New message from the admin — open Support' : '📩 وصلتك رسالة من المشرف، افتح زر الدعم');
         announced = unread;
         renderSupport();
         if (!supportModal.classList.contains('hidden')) markNoticesRead();
@@ -2908,6 +3106,124 @@
         cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'notices', noticesUid, 'items', n.id), { read: true }, { merge: true }).catch(() => {});
       });
     }
+    let restrictedUser = null, myAppeal = null, myAppealUnsub = null, appealImage = '';
+    function enterRestricted(user, ban) {
+      // يبقى مسجلاً في Firebase ليقدّم الطعن، لكن الموقع يعامله كزائر
+      restrictedUser = user; currentUser = null; isAdmin = false; myBan = ban;
+      document.body.classList.remove('is-logged-in', 'is-admin', 'is-unverified');
+      localStorage.removeItem('lara_auth_hint');
+      watchNotices(user); watchMyAppeal(user);
+      myBanUnsub = cloud.fs.onSnapshot(cloud.fs.doc(cloud.db, 'banned', user.uid), snap => {
+        const next = snap.exists() ? snap.data() : null;
+        if (!isShutOut(next)) { setBlockNotice(null); return location.reload(); }
+        myBan = next; renderSupport();
+      }, () => {});
+      watchStats(); watchPosts(); applySiteState(); setTermsGate(false);
+      document.getElementById('welcome')?.remove(); document.body.style.overflow = '';
+      showBlocked(ban);
+    }
+    function watchMyAppeal(user) {
+      if (myAppealUnsub) { myAppealUnsub(); myAppealUnsub = null; }
+      myAppeal = null;
+      if (!user || user.uid === ADMIN_UID) return;
+      myAppealUnsub = cloud.fs.onSnapshot(cloud.fs.doc(cloud.db, 'appeals', user.uid), snap => {
+        myAppeal = snap.exists() ? snap.data() : null; renderSupport();
+      }, () => {});
+    }
+    function resetAppealForm() {
+      appealImage = '';
+      document.getElementById('appealText').value = '';
+      document.getElementById('appealFile').value = '';
+      document.getElementById('appealPreview').hidden = true;
+    }
+    document.getElementById('appealFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      appealImage = ''; document.getElementById('appealPreview').hidden = true;
+      if (!file) return;
+      const img = new Image();
+      img.onerror = () => showToast('تعذّر فتح الصورة، جرّب صورة أخرى');
+      img.onload = () => {
+        let side = 1000, q = 0.8, data = '';
+        do {
+          const k = Math.min(1, side / Math.max(img.width, img.height));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          data = c.toDataURL('image/jpeg', q); side *= 0.8; q -= 0.08;
+        } while (data.length > 700000 && q > 0.3);
+        URL.revokeObjectURL(img.src);
+        appealImage = data;
+        const pv = document.getElementById('appealPreview'); pv.src = data; pv.hidden = false;
+      };
+      img.src = URL.createObjectURL(file);
+    });
+    document.getElementById('appealSendBtn').addEventListener('click', async () => {
+      const me = currentUser || restrictedUser;
+      if (!cloud || !me) return;
+      const text = document.getElementById('appealText').value.trim();
+      if (text.length < 5) return showToast('اكتب سبب الطعن أولاً');
+      const warning = myNotices.find(n => n.kind !== 'reply');
+      const about = myBan ? banKind(myBan) : 'warning';
+      const btn = document.getElementById('appealSendBtn');
+      btn.disabled = true;
+      try {
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'appeals', me.uid), {
+          uid: me.uid, email: me.email || '',
+          name: (myBan && myBan.name) || currentProfile.displayName || me.displayName || '',
+          about, aboutText: String(myBan ? (myBan.reason || '') : (warning?.text || '')).slice(0, 500),
+          noticeId: myBan ? '' : (warning?.id || ''),
+          text, image: appealImage, createdAt: cloud.fs.serverTimestamp(),
+          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+        });
+        resetAppealForm(); showToast('تم إرسال طعنك للمشرف');
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+      finally { btn.disabled = false; }
+    });
+    document.getElementById('restrictedLogoutBtn').addEventListener('click', () => { closeSupportModal(); resetAppealForm(); doLogout(); });
+
+    /* الطعون عند المشرف */
+    let adminAppeals = [], appealsSeen = 0;
+    const ABOUT_LABELS = { deleted: 'حذف الحساب', disabled: 'تعطيل الحساب', ban: 'إيقاف النشر', warning: 'تحذير' };
+    function renderAppeals() {
+      document.getElementById('appealsBadge').textContent = adminAppeals.length;
+      const list = document.getElementById('appealsList');
+      if (!adminAppeals.length) { list.innerHTML = '<p class="text-[#c2a999] text-center py-2">لا توجد طعون</p>'; return; }
+      list.innerHTML = adminAppeals.map(a => `
+        <div class="p-2.5 rounded-xl bg-black/50 border border-orange-500/25 space-y-1.5">
+          <p class="font-bold text-white">${escapeHtml(a.name || 'مستخدم')} <span class="text-[10px] text-orange-300">(طعن على ${ABOUT_LABELS[a.about] || 'إجراء'})</span></p>
+          <p class="text-[10px] text-[#c2a999]" dir="ltr">${escapeHtml(a.email || '')}</p>
+          ${a.aboutText ? `<p class="text-[11px] text-[#c2a999] break-words">رسالتك: ${escapeHtml(a.aboutText)}</p>` : ''}
+          <p class="text-xs text-[#f0dfd3] whitespace-pre-wrap break-words">${escapeHtml(a.text || '')}</p>
+          ${String(a.image || '').startsWith('data:image/') ? `<img src="${escapeHtml(a.image)}" alt="صورة مرفقة" class="w-full rounded-lg border border-orange-500/20" />` : ''}
+          <p class="text-[10px] text-[#c2a999]">${escapeHtml(a.createdAtText || '')}</p>
+          <div class="flex gap-2">
+            <button type="button" data-appeal="accept" data-uid="${escapeHtml(a.uid)}" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">قبول</button>
+            <button type="button" data-appeal="reject" data-uid="${escapeHtml(a.uid)}" class="flex-1 py-1.5 rounded-lg bg-red-600/80 text-white font-bold">رفض</button>
+          </div>
+        </div>`).join('');
+    }
+    async function answerAppeal(a, accept, reply) {
+      const { doc, collection, addDoc, deleteDoc, serverTimestamp } = cloud.fs;
+      try {
+        if (accept) {
+          if (a.about !== 'warning') await deleteDoc(doc(cloud.db, 'banned', a.uid));
+          else if (a.noticeId) await deleteDoc(doc(cloud.db, 'notices', a.uid, 'items', a.noticeId));
+        }
+        await addDoc(collection(cloud.db, 'notices', a.uid, 'items'), {
+          kind: 'reply', text: reply, read: false, createdAt: serverTimestamp(),
+          createdAtText: new Date().toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' })
+        });
+        await deleteDoc(doc(cloud.db, 'appeals', a.uid));
+        showToast(langText('savedOk'));
+      } catch (err) { showToast(`Error (${err?.code || 'rules'})`); }
+    }
+    document.getElementById('appealsList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-appeal]');
+      if (!btn || !isAdmin || !cloud) return;
+      const a = adminAppeals.find(x => x.uid === btn.dataset.uid);
+      if (!a) return;
+      openActionModal(btn.dataset.appeal, { uid: a.uid, displayName: a.name, email: a.email, appeal: a });
+    });
+
     document.getElementById('supportLoginBtn').addEventListener('click', () => { closeSupportModal(); setAuthMode('login'); showLogin(true); });
     function postingBlocked() { return !isAdmin && (!!myBan || !!config.postsLocked); }
     function blockedMsg() {
@@ -3134,6 +3450,7 @@
       for (const n of await all('usernames')) if (n.uid === u.uid) await deleteDoc(doc(cloud.db, 'usernames', n.id));
       for (const q of await all('support_requests')) if (q.uid === u.uid) await deleteDoc(doc(cloud.db, 'support_requests', q.id));
       for (const n of await all('notices', u.uid, 'items')) await deleteDoc(doc(cloud.db, 'notices', u.uid, 'items', n.id));
+      await deleteDoc(doc(cloud.db, 'appeals', u.uid));
       await deleteDoc(doc(cloud.db, 'users', u.uid));
     }
     document.getElementById('userSearchInput').addEventListener('input', renderUsersLog);
@@ -3146,9 +3463,9 @@
     function openActionModal(action, u) {
       pendingAction = { action, u };
       const name = u.displayName || u.email || '';
-      const titles = { warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
+      const titles = { accept: '✅ قبول طعن', reject: '❌ رفض طعن', warn: '⚠️ تحذير', ban: '⛔ إيقاف نشر', disable: '🚫 تعطيل حساب', delete: '🗑️ حذف حساب' };
       document.getElementById('actionTitle').textContent = `${titles[action]}: ${name}` + (action === 'delete' ? ' (ستُحذف مشاركاته وردوده نهائياً)' : '');
-      document.getElementById('actionText').value = action === 'warn' ? '' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
+      document.getElementById('actionText').value = action === 'warn' ? '' : action === 'accept' ? 'تم قبول طعنك.' : action === 'reject' ? 'تمت مراجعة طعنك ولم يُقبل.' : DEFAULT_REASONS[{ ban: 'ban', disable: 'disabled', delete: 'deleted' }[action]];
       const m = document.getElementById('actionModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -3182,8 +3499,10 @@
       if (!pendingAction || !isAdmin) return;
       const { action, u } = pendingAction;
       const text = document.getElementById('actionText').value.trim();
-      if (action === 'warn' && !text) return showToast('اكتب نص التحذير أولاً');
-      closeActionModal(); runUserAction(action, u, text);
+      if (['warn', 'accept', 'reject'].includes(action) && !text) return showToast('اكتب نص الرسالة أولاً');
+      closeActionModal();
+      if (u.appeal) return answerAppeal(u.appeal, action === 'accept', text);
+      runUserAction(action, u, text);
     });
     document.getElementById('bannedList').addEventListener('click', async e => {
       const btn = e.target.closest('[data-unban]');
@@ -3199,21 +3518,25 @@
         const instance = app.initializeApp(FIREBASE_CONFIG);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
         if (auth.setPersistence && auth.browserLocalPersistence) await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
-        fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); }, () => {});
+        fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => { config = normalizeConfig(snap.exists() ? snap.data() : null); renderSite(); configLoaded = true; checkTerms(); }, () => {});
         auth.onAuthStateChanged(cloud.authInstance, async user => {
           if (myBanUnsub) { myBanUnsub(); myBanUnsub = null; }
           myBan = null;
+          restrictedUser = null;
+          if (myAppealUnsub) { myAppealUnsub(); myAppealUnsub = null; }
+          myAppeal = null;
           if (user && user.uid !== ADMIN_UID) {
             const ban = await getBan(user.uid);
-            if (isShutOut(ban)) { await auth.signOut(cloud.authInstance); showLogin(false); showBlocked(ban); return; }
+            if (isShutOut(ban)) { enterRestricted(user, ban); return; }
             myBan = ban;
             myBanUnsub = fs.onSnapshot(fs.doc(cloud.db, 'banned', user.uid), snap => {
               myBan = snap.exists() ? snap.data() : null;
-              if (isShutOut(myBan)) { const b = myBan; auth.signOut(cloud.authInstance); showBlocked(b); }
+              if (isShutOut(myBan)) return location.reload();
               applySiteState();
             }, () => {});
           }
           watchNotices(user);
+          watchMyAppeal(user);
           currentUser = user || null;
           if (user) setBlockNotice(null);
           const loggedIn = !!user;
@@ -3259,7 +3582,7 @@
             localStorage.removeItem('lara_auth_hint');
             currentProfile = { displayName: '', username: '', photoURL: '', isVerified: false, usernameInitialChangeUsed: false, lastUsernameChangeMs: 0, lastDisplayNameChangeMs: 0 };
           }
-          applySiteState(); watchStats(); watchPosts();
+          applySiteState(); watchStats(); watchPosts(); checkTerms();
         });
       } catch (e) { cloud = null; }
     }
@@ -3279,7 +3602,7 @@
 
     function laraOverlayOpen() {
       const shown = id => !document.getElementById(id)?.classList.contains('hidden') && document.getElementById(id)?.isConnected;
-      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar', 'maintenanceScreen', 'actionModal'].some(shown)
+      return ['gameModal', 'supportModal', 'profileModal', 'loginBox', 'welcome', 'drawerBackdrop', 'siteSearchBar', 'maintenanceScreen', 'actionModal', 'termsGate', 'termsModal'].some(shown)
         || document.getElementById('tv-modal').classList.contains('open');
     }
     function syncLara() {
