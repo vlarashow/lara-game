@@ -1021,7 +1021,19 @@
           <label class="block text-xs text-orange-200 mb-1" data-i18n="coverLabel">رابط صورة الغلاف (اختياري)</label>
           <input id="gCover" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
         </div>
-        <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">
+        <div class="space-y-2">
+            <label for="gBtnText" class="block text-xs text-orange-200">اسم الزر (اتركه فارغاً للاسم الأصلي)</label>
+            <input id="gBtnText" type="text" maxlength="30" placeholder="مثال: ابدأ القصة" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white">
+            <label for="gTabText" class="block text-xs text-orange-200">اسم زر التبويب الجديد</label>
+            <input id="gTabText" type="text" maxlength="30" placeholder="تبويب جديد" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white">
+            <div class="flex items-center gap-2 text-xs text-orange-200">
+              <label for="gBtnColor">لون الزر</label>
+              <input id="gBtnColor" type="color" value="#ff6b00" class="w-10 h-9 bg-transparent" oninput="this.dataset.color = this.value">
+              <button type="button" class="font-bold text-red-300" onclick="const c = document.getElementById('gBtnColor'); c.value = '#ff6b00'; c.dataset.color = '';">اللون الأصلي</button>
+            </div>
+          </div>
+
+          <button id="saveGameBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm btn-accent">
           + إضافة العنصر
         </button>
       </div>
@@ -2221,7 +2233,7 @@
               </div>
             </div>`;
           card.querySelector('[data-play]')?.addEventListener('click', () => openGameModal(game));
-          applyCardButtons(card, catName);
+          applyCardButtons(card, catName, game);
           card.querySelector('[data-edit]')?.addEventListener('click', () => startEditGame(game));
           card.querySelector('[data-del]')?.addEventListener('click', () => deleteGame(idx));
           grid.appendChild(card);
@@ -2796,9 +2808,9 @@
         Object.entries(styles).forEach(([prop, value]) => value ? el.style.setProperty(prop, value, 'important') : el.style.removeProperty(prop));
       });
     }
-    function applyCardButtons(card, category) {
-      const custom = (config.catButtons || {})[category];
-      if (!custom) return;
+    function applyCardButtons(card, category, game) {
+      const base = (config.catButtons || {})[category] || {};
+      const custom = { play: game.btnText || base.play, tab: game.tabText || base.tab, color: game.btnColor || base.color };
       const main = card.querySelector('.btn-accent');
       const tab = card.querySelector('a.px-4[target="_blank"]');
       [[main, custom.play], [tab, custom.tab]].forEach(([el, label]) => {
@@ -2961,8 +2973,10 @@
 
     function resetGameForm() {
       const t = I18N[currentLang()];
-      ['gEditId','gTitle','gTag','gDesc','gUrl','gCover'].forEach(id => document.getElementById(id).value = '');
+      ['gEditId','gTitle','gTag','gDesc','gUrl','gCover','gBtnText','gTabText'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('gOpenMode').value = 'both';
+      document.getElementById('gBtnColor').value = '#ff6b00';
+      document.getElementById('gBtnColor').dataset.color = '';
       document.getElementById('gameFormTitle').textContent = t.addItemTitle;
       document.getElementById('saveGameBtn').textContent = t.addItemBtn;
       document.getElementById('cancelGameEditBtn').classList.add('hidden');
@@ -2975,6 +2989,10 @@
       document.getElementById('gUrl').value = game.url || ''; document.getElementById('gCover').value = game.cover || '';
       document.getElementById('gCategory').value = game.category || config.categories[0];
       document.getElementById('gOpenMode').value = game.openMode || 'both';
+      document.getElementById('gBtnText').value = game.btnText || '';
+      document.getElementById('gTabText').value = game.tabText || '';
+      document.getElementById('gBtnColor').value = game.btnColor || '#ff6b00';
+      document.getElementById('gBtnColor').dataset.color = game.btnColor || '';
       document.getElementById('gameFormTitle').textContent = t.editItemTitle(game.title);
       document.getElementById('saveGameBtn').textContent = t.saveItemBtn;
       document.getElementById('cancelGameEditBtn').classList.remove('hidden');
@@ -2995,7 +3013,10 @@
         openMode: document.getElementById('gOpenMode').value || 'both',
         tag: document.getElementById('gTag').value.trim() || (currentLang() === 'en' ? 'New' : 'جديد'),
         desc: document.getElementById('gDesc').value.trim() || DEFAULT_CONFIG.games[0].desc,
-        url, cover: document.getElementById('gCover').value.trim()
+        url, cover: document.getElementById('gCover').value.trim(),
+        btnText: document.getElementById('gBtnText').value.trim(),
+        tabText: document.getElementById('gTabText').value.trim(),
+        btnColor: document.getElementById('gBtnColor').dataset.color || ''
       };
       if (editId) { const i = config.games.findIndex(g => g.id === editId); if (i !== -1) config.games[i] = data; }
       else { config.games.push(data); }
