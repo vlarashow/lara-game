@@ -6,6 +6,9 @@
   <title>لارا شو | Lara Show</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#090605" />
+  <script>
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.laraInstall = e; document.dispatchEvent(new Event('lara-installable')); });
+  </script>
   <link rel="icon" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="description" content="عالم لارا شو للألعاب والقصص التفاعلية الغامضة." />
@@ -395,6 +398,8 @@
       </a>
 
       <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 max-w-full">
+        <button id="installBtn" type="button" hidden class="btn-accent px-3 py-1.5 rounded-xl text-xs font-extrabold" data-i18n="installApp">📲 تثبيت</button>
+
         <button id="searchToggleBtn" type="button" aria-label="بحث" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-orange-400/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
@@ -516,7 +521,6 @@
         <a href="#posts" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="posts">
           المشاركات
         </a>
-        <button id="installBtn" type="button" hidden class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="installApp">📲 تثبيت التطبيق</button>
         <button id="heroManageBtn" type="button" class="admin-only px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition" data-i18n="heroManage">
           إعدادات الموقع وسجل الدخول
         </button>
@@ -1729,7 +1733,7 @@
 
     const I18N = {
       en: {
-        termsLink: 'Terms & Policies', agree: 'I agree', installApp: '📲 Install app',
+        termsLink: 'Terms & Policies', agree: 'I agree', installApp: '📲 Install',
         btn: 'AR', search: 'Search', searchPh: 'Search games, stories, and posts...', clear: 'Clear',
         posts: 'Posts', support: 'Support', auth: 'Sign In', logout: 'Logout', manage: 'Manage', manageShort: 'Manage',
         add: '+ Add', explore: 'Explore Content', heroBadge: 'Interactive Mystery & Horror World',
@@ -1782,7 +1786,7 @@
         saveFailed: 'Could not save. Check connection and permissions.', savedOk: 'Saved successfully'
       },
       ar: {
-        termsLink: 'السياسات والشروط', agree: 'موافق', installApp: '📲 تثبيت التطبيق',
+        termsLink: 'السياسات والشروط', agree: 'موافق', installApp: '📲 تثبيت',
         btn: 'EN', search: 'بحث', searchPh: 'ابحث في الألعاب والقصص والمشاركات...', clear: 'مسح',
         posts: 'المشاركات', support: 'الدعم', auth: 'دخول / حساب', logout: 'خروج', manage: 'إدارة الموقع', manageShort: 'إدارة',
         add: '+ إضافة', explore: 'استكشف المحتوى', heroBadge: 'عالم الغموض والرعب التفاعلي',
@@ -3916,22 +3920,21 @@
     }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    /* تثبيت التطبيق */
+    /* تثبيت التطبيق: يظهر الزر فقط عندما يستطيع الجهاز التثبيت */
     (function () {
       const btn = document.getElementById('installBtn');
-      // داخل التطبيق المثبّت لا يظهر الزر
       if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone || document.referrer.startsWith('android-app://')) return;
-      let prompt = null;
-      btn.hidden = false;
-      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
-      window.addEventListener('appinstalled', () => { btn.hidden = true; prompt = null; });
-      btn.addEventListener('click', async () => {
-        if (prompt) { const p = prompt; prompt = null; p.prompt(); return; }
-        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        showToast(ios
-          ? (isEn() ? 'In Safari: tap Share, then “Add to Home Screen”' : 'في Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»')
-          : (isEn() ? 'Open the browser menu ⋮ then “Add to Home screen”' : 'افتح قائمة المتصفح ⋮ ثم «إضافة إلى الشاشة الرئيسية»'));
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const refresh = () => { btn.hidden = !(window.laraInstall || ios); };
+      document.addEventListener('lara-installable', refresh);
+      window.addEventListener('appinstalled', () => { window.laraInstall = null; btn.hidden = true; });
+      btn.addEventListener('click', () => {
+        const p = window.laraInstall;
+        if (p) { window.laraInstall = null; p.prompt(); p.userChoice?.then(refresh); return; }
+        // آيفون لا يسمح للمواقع بإنشاء الاختصار
+        if (ios) showToast(isEn() ? 'In Safari: tap Share, then “Add to Home Screen”' : 'في Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»');
       });
+      refresh();
     })();
     applyLang((() => { try { return localStorage.getItem('lara_lang') || 'ar'; } catch (e) { return 'ar'; } })());
     try { resizeCanvas(); renderSite(); } catch (e) {}
