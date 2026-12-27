@@ -875,6 +875,11 @@
           <textarea id="inAnnounce" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
           <button id="saveAnnounceBtn" type="button" class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ الإعلان</button>
         </div>
+        <div class="space-y-2 pt-2 border-t border-orange-500/20">
+          <label for="inSupport" class="block text-xs text-orange-200">📚 فريق الدعم لمراجعة كتب المكتبة (بريد في كل سطر)</label>
+          <textarea id="inSupport" rows="3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-orange-500/25 text-sm text-white"></textarea>
+          <button id="saveSupportBtn" type="button" disabled class="w-full py-2 rounded-xl font-bold text-xs btn-accent">حفظ فريق الدعم</button>
+        </div>
       </div>
 
       <div class="space-y-2 p-4 rounded-2xl bg-black/40 border border-orange-500/30">
@@ -2741,7 +2746,27 @@
 
     const editDrawer = document.getElementById('editDrawer');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
+    async function loadSupportTeam() {
+      if (!isAdmin || !cloud) return;
+      const btn = document.getElementById('saveSupportBtn');
+      btn.disabled = true;
+      try {
+        const snap = await cloud.fs.getDoc(cloud.fs.doc(cloud.db, 'staff', 'support'));
+        document.getElementById('inSupport').value = (snap.data()?.emails || []).join('\n');
+        btn.disabled = false;
+      } catch { showToast('تعذّر تحميل فريق الدعم'); }
+    }
+    document.getElementById('saveSupportBtn').onclick = async () => {
+      if (!isAdmin || !cloud) return;
+      const emails = document.getElementById('inSupport').value.toLowerCase().split(/[\s,،]+/).filter(x => x.includes('@'));
+      try {
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'staff', 'support'), { emails });
+        showToast('تم حفظ فريق الدعم');
+      } catch { showToast('تعذّر الحفظ، تحقق من قواعد Firestore'); }
+    };
+
     function openDrawer(focusAdd = false) {
+      loadSupportTeam();
       if (!isAdmin) return;
       document.getElementById('inBrand').value = config.brand;
       document.getElementById('inTitle').value = config.heroTitle;
