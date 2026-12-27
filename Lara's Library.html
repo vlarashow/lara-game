@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>مكتبة لارا شو | Lara Books</title>
+  <title>المكتبة</title>
   <meta name="theme-color" content="#090605" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #090605;
-      --panel: #120b08;
       --accent: #ff6b00;
       --accent-2: #ff9e00;
       --ink: #fff4ec;
@@ -22,82 +21,60 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: 'Cairo', system-ui, sans-serif;
-      overflow-x: hidden;
-    }
-    .font-display { font-family: 'Aref Ruqaa', serif; }
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 65% 45% at 50% -5%, rgba(255, 107, 0, 0.24), transparent 65%),
-        radial-gradient(ellipse 45% 35% at 85% 75%, rgba(255, 158, 0, 0.14), transparent 70%);
     }
     .glass-nav {
-      background: rgba(9, 6, 5, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 107, 0, 0.22);
+      background: rgba(9, 6, 5, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 107, 0, 0.2);
     }
     .book-card {
-      background: linear-gradient(155deg, rgba(24, 14, 9, 0.94), rgba(11, 7, 5, 0.98));
+      background: linear-gradient(155deg, rgba(24, 14, 9, 0.95), rgba(11, 7, 5, 0.98));
       border: 1px solid rgba(255, 158, 0, 0.18);
-      border-radius: 22px;
+      border-radius: 20px;
       overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+      transition: transform 0.2s ease, border-color 0.25s ease;
     }
     .book-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(255, 158, 0, 0.72);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 107, 0, 0.2);
+      transform: translateY(-3px);
+      border-color: rgba(255, 158, 0, 0.65);
     }
     .btn-accent {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #160900;
-      box-shadow: 0 0 20px rgba(255, 107, 0, 0.38);
-      transition: transform 0.2s ease, filter 0.2s ease;
     }
-    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
     body:not(.is-admin) .admin-only { display: none !important; }
     body.is-logged-in .guest-only { display: none !important; }
     body:not(.is-logged-in) .user-only { display: none !important; }
     #toast {
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
       pointer-events: none;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
-<body class="selection:bg-orange-500/40 selection:text-white">
-  <div class="ambient-glow"></div>
-
-  <!-- الشريط العلوي -->
+<body>
   <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20 transition">
-          ← العودة للموقع
+        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20">
+          ← رجوع
         </a>
-        <span class="font-display text-xl sm:text-2xl text-white">مكتبة لارا</span>
+        <span class="text-lg font-black text-white">المكتبة</span>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="openLoginBtn" type="button" class="guest-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 transition">
+      <div class="flex items-center gap-2">
+        <button id="openLoginBtn" type="button" class="guest-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100">
           دخول المشرف
         </button>
-
         <div class="user-only flex items-center gap-2 px-2.5 py-1 rounded-xl border border-orange-500/30 bg-black/50">
-          <span id="userLabel" class="text-xs font-bold text-orange-100 max-w-[140px] truncate">مستخدم</span>
-          <span class="admin-only text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-black">مشرف</span>
-          <button id="logoutBtn" type="button" class="text-[11px] font-bold text-red-300 hover:text-red-200 px-1">خروج</button>
+          <span id="userLabel" class="text-xs font-bold text-orange-100 max-w-[140px] truncate"></span>
+          <button id="logoutBtn" type="button" class="text-[11px] font-bold text-red-300">خروج</button>
         </div>
-
         <button id="addBookBtn" type="button" class="admin-only btn-accent px-4 py-1.5 rounded-xl text-xs font-extrabold">
           + إضافة كتاب
         </button>
@@ -105,104 +82,62 @@
     </div>
   </header>
 
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <!-- عنوان المكتبة والبحث -->
-    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <h1 class="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
-          <span class="w-1.5 h-9 rounded-full" style="background: linear-gradient(180deg, var(--accent), var(--accent-2));"></span>
-          <span>مكتبة الكتب والروايات</span>
-        </h1>
-        <p class="mt-2 text-sm text-[#c2a999]">تصفح الكتب، اقرأ أو حمّل مباشرة. التعديل والإضافة متاحة للمشرف فقط.</p>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h1 class="text-2xl sm:text-3xl font-black text-white">الكتب</h1>
+      <div class="flex items-center gap-2">
+        <input id="searchInput" type="search" placeholder="بحث في الكتب..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white focus:outline-none focus:border-orange-400" />
+        <span id="booksCount" class="text-xs font-bold px-3 py-2 rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-200 shrink-0">0</span>
       </div>
+    </div>
 
-      <div class="flex items-center gap-2 w-full md:w-auto">
-        <input id="searchInput" type="search" placeholder="ابحث عن كتاب أو مؤلف..." class="flex-1 md:w-72 px-4 py-2.5 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white placeholder:text-[#9c8273] focus:outline-none focus:border-orange-400" />
-        <span id="booksCount" class="text-xs font-bold px-3.5 py-2.5 rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-200 shrink-0">0</span>
-      </div>
-    </section>
-
-    <!-- أزرار التصنيفات -->
     <div id="catsBar" class="flex gap-2 overflow-x-auto pb-1"></div>
-
-    <!-- شبكة الكتب -->
-    <section id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+    <section id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
   </main>
 
-  <!-- نافذة إضافة / تعديل كتاب (للمشرف فقط) -->
-  <div id="bookModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+  <!-- نافذة إضافة / تعديل كتاب -->
+  <div id="bookModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 id="bookModalTitle" class="text-lg font-black text-orange-300">+ إضافة كتاب جديد</h2>
-        <button id="closeBookModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+        <h2 id="bookModalTitle" class="text-base font-black text-orange-300">+ إضافة كتاب</h2>
+        <button id="closeBookModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold">×</button>
       </div>
-
-      <form id="bookForm" class="space-y-3">
+      <form id="bookForm" class="space-y-2.5">
         <input id="bId" type="hidden" />
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">اسم الكتاب</label>
-          <input id="bTitle" type="text" required placeholder="مثال: المرآة التي لا تعكس الغرفة" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">المؤلف</label>
-          <input id="bAuthor" type="text" placeholder="مثال: لارا" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">التصنيف</label>
-          <input id="bCategory" type="text" placeholder="مثال: رعب وغموض / روايات / تقنية" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">وصف مختصر</label>
-          <textarea id="bDesc" rows="3" placeholder="نبذة قصيرة عن الكتاب..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400 resize-none"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">رابط القراءة / PDF</label>
-          <input id="bUrl" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-orange-200 mb-1">رابط صورة الغلاف (اختياري)</label>
-          <input id="bCover" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        </div>
-
-        <button id="saveBookBtn" type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">
-          حفظ الكتاب
-        </button>
+        <input id="bTitle" type="text" required placeholder="عنوان الكتاب" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="bAuthor" type="text" placeholder="المؤلف" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="bCategory" type="text" placeholder="التصنيف" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <textarea id="bDesc" rows="3" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none"></textarea>
+        <input id="bUrl" type="url" dir="ltr" placeholder="رابط القراءة أو التحميل" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="bCover" type="url" dir="ltr" placeholder="رابط صورة الغلاف (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">حفظ</button>
       </form>
     </div>
   </div>
 
   <!-- نافذة تسجيل دخول المشرف -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-[#120b08] border border-orange-500/40 p-6 space-y-4">
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black text-orange-300">تسجيل الدخول</h2>
-        <button id="closeLoginModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold px-2">×</button>
+        <h2 class="text-base font-black text-orange-300">تسجيل الدخول</h2>
+        <button id="closeLoginModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold">×</button>
       </div>
-
-      <button id="googleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm hover:bg-gray-100 transition">
+      <button id="googleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-gray-900 font-bold text-sm">
         المتابعة بحساب جوجل
       </button>
-
-      <div class="flex items-center gap-2 text-[11px] text-[#c2a999]">
-        <span class="flex-1 h-px bg-orange-500/20"></span>
-        <span>أو بالبريد الإلكتروني</span>
-        <span class="flex-1 h-px bg-orange-500/20"></span>
-      </div>
-
-      <form id="loginForm" class="space-y-3">
-        <input id="loginEmail" type="email" dir="ltr" required placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
-        <input id="loginPass" type="password" dir="ltr" required placeholder="كلمة المرور" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white focus:outline-none focus:border-orange-400" />
+      <form id="loginForm" class="space-y-2.5">
+        <input id="loginEmail" type="email" dir="ltr" required placeholder="البريد الإلكتروني" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="loginPass" type="password" dir="ltr" required placeholder="كلمة المرور" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
         <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">دخول</button>
       </form>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100 shadow-2xl">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl bg-[#1a0f0a] border border-orange-400/60 text-sm font-bold text-orange-100">
     تم
   </div>
 
   <script>
-    // نفس إعدادات Firebase الموجودة في موقعك الأصلي
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',
       authDomain: 'lara-show.firebaseapp.com',
@@ -217,85 +152,63 @@
     let activeCat = 'الكل';
     let searchQuery = '';
 
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => t.classList.remove('show'), 3500);
+      window.__tt = setTimeout(() => t.classList.remove('show'), 3000);
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
+    const openModal = id => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
+    const closeModal = id => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
 
     function renderCats() {
       const bar = document.getElementById('catsBar');
-      const unique = ['الكل', ...new Set(books.map(b => (b.category || 'عام').trim()).filter(Boolean))];
-      if (!unique.includes(activeCat)) activeCat = 'الكل';
-
-      bar.innerHTML = unique.map(cat => `
-        <button type="button" data-cat="${esc(cat)}" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
-          activeCat === cat
-            ? 'bg-orange-500 text-black border-orange-500'
-            : 'bg-black/50 text-[#c2a999] border-orange-500/25 hover:border-orange-400'
-        }">${esc(cat)}</button>
+      const cats = ['الكل', ...new Set(books.map(b => (b.category || 'عام').trim()).filter(Boolean))];
+      if (!cats.includes(activeCat)) activeCat = 'الكل';
+      bar.innerHTML = cats.map(c => `
+        <button type="button" data-cat="${esc(c)}" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${
+          activeCat === c ? 'bg-orange-500 text-black border-orange-500' : 'bg-black/50 text-[#c2a999] border-orange-500/25'
+        }">${esc(c)}</button>
       `).join('');
-
       bar.querySelectorAll('[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeCat = btn.dataset.cat;
-          renderCats();
-          renderBooks();
-        });
+        btn.onclick = () => { activeCat = btn.dataset.cat; renderCats(); renderBooks(); };
       });
     }
 
     function renderBooks() {
       const grid = document.getElementById('booksGrid');
-      const countEl = document.getElementById('booksCount');
       const q = searchQuery.trim().toLowerCase();
+      const list = books.filter(b =>
+        (activeCat === 'الكل' || (b.category || 'عام') === activeCat) &&
+        (!q || `${b.title} ${b.author} ${b.category} ${b.desc}`.toLowerCase().includes(q))
+      );
+      document.getElementById('booksCount').textContent = `${list.length}`;
 
-      const filtered = books.filter(b => {
-        const matchCat = activeCat === 'الكل' || (b.category || 'عام') === activeCat;
-        const matchQ = !q || `${b.title} ${b.author} ${b.category} ${b.desc}`.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      countEl.textContent = `${filtered.length} كتاب`;
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#c2a999] rounded-2xl border border-dashed border-orange-500/25 bg-black/30">لا توجد كتب لعرضها حالياً.</div>`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#c2a999] rounded-2xl border border-dashed border-orange-500/25 bg-black/30">لا توجد كتب.</div>`;
         return;
       }
 
       grid.innerHTML = '';
-      filtered.forEach(book => {
+      list.forEach(book => {
         const card = document.createElement('article');
         card.className = 'book-card flex flex-col';
         card.innerHTML = `
-          ${book.cover ? `<img src="${esc(book.cover)}" alt="${esc(book.title)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-56 object-cover border-b border-orange-500/20" />` : ''}
+          ${book.cover ? `<img src="${esc(book.cover)}" alt="${esc(book.title)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-52 object-cover border-b border-orange-500/20" />` : ''}
           <div class="p-5 flex flex-col flex-1 gap-2">
-            <span class="text-[11px] font-black text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full self-start">${esc(book.category || 'عام')}</span>
-            <h3 class="text-lg font-black text-white leading-snug">${esc(book.title)}</h3>
-            ${book.author ? `<p class="text-xs text-orange-200/80">تأليف: ${esc(book.author)}</p>` : ''}
-            ${book.desc ? `<p class="text-sm text-[#e2cfc2] leading-relaxed mt-1">${esc(book.desc)}</p>` : ''}
+            <span class="text-[11px] font-bold text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full self-start">${esc(book.category || 'عام')}</span>
+            <h3 class="text-lg font-black text-white">${esc(book.title)}</h3>
+            ${book.author ? `<p class="text-xs text-orange-200/80">${esc(book.author)}</p>` : ''}
+            ${book.desc ? `<p class="text-sm text-[#e2cfc2] mt-1">${esc(book.desc)}</p>` : ''}
             <div class="mt-auto pt-4 space-y-2">
-              ${book.url ? `<a href="${esc(book.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center">قراءة / فتح الكتاب</a>` : ''}
+              ${book.url ? `<a href="${esc(book.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center">قراءة</a>` : ''}
               <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
-                <button type="button" data-edit class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/25">تعديل</button>
-                <button type="button" data-del class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300 hover:bg-red-500/25">حذف</button>
+                <button type="button" data-edit class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200">تعديل</button>
+                <button type="button" data-del class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300">حذف</button>
               </div>
             </div>
           </div>`;
@@ -308,48 +221,36 @@
           document.getElementById('bDesc').value = book.desc || '';
           document.getElementById('bUrl').value = book.url || '';
           document.getElementById('bCover').value = book.cover || '';
-          document.getElementById('bookModalTitle').textContent = `تعديل: ${book.title}`;
+          document.getElementById('bookModalTitle').textContent = 'تعديل كتاب';
           openModal('bookModal');
         });
 
         card.querySelector('[data-del]')?.addEventListener('click', async () => {
-          if (!isAdmin || !confirm(`حذف كتاب "${book.title}"؟`)) return;
-          const next = books.filter(b => b.id !== book.id);
-          await persistBooks(next);
+          if (!isAdmin || !confirm(`حذف "${book.title}"؟`)) return;
+          await saveBooks(books.filter(b => b.id !== book.id));
         });
 
         grid.appendChild(card);
       });
     }
 
-    async function persistBooks(nextBooks) {
-      if (!cloud || !isAdmin) return showToast('الصلاحية للمشرف فقط');
+    async function saveBooks(nextBooks) {
+      if (!cloud || !isAdmin) return showToast('للمشرف فقط');
       try {
-        // يُحفظ داخل حقل books في site/config مع merge حتى لا تتأثر الألعاب أو القنوات
-        await cloud.fs.setDoc(
-          cloud.fs.doc(cloud.db, 'site', 'config'),
-          { books: nextBooks },
-          { merge: true }
-        );
-        showToast('تم حفظ التعديلات');
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), { books: nextBooks }, { merge: true });
+        showToast('تم الحفظ');
       } catch (e) {
-        showToast(`تعذّر الحفظ (${e?.code || 'rules'})`);
+        showToast('تعذّر الحفظ');
       }
     }
 
-    // أحداث الواجهة
-    document.getElementById('searchInput').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      renderBooks();
-    });
-
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderBooks(); });
     document.getElementById('addBookBtn').addEventListener('click', () => {
       document.getElementById('bookForm').reset();
       document.getElementById('bId').value = '';
-      document.getElementById('bookModalTitle').textContent = '+ إضافة كتاب جديد';
+      document.getElementById('bookModalTitle').textContent = '+ إضافة كتاب';
       openModal('bookModal');
     });
-
     document.getElementById('closeBookModal').addEventListener('click', () => closeModal('bookModal'));
     document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
     document.getElementById('closeLoginModal').addEventListener('click', () => closeModal('loginModal'));
@@ -368,79 +269,54 @@
         cover: document.getElementById('bCover').value.trim()
       };
       if (!item.title) return;
-
       const next = [...books];
       const idx = next.findIndex(b => b.id === item.id);
-      if (idx !== -1) next[idx] = item;
-      else next.unshift(item);
-
-      await persistBooks(next);
+      if (idx !== -1) next[idx] = item; else next.unshift(item);
+      await saveBooks(next);
       closeModal('bookModal');
     });
 
     document.getElementById('googleBtn').addEventListener('click', async () => {
       if (!cloud) return;
       try {
-        const provider = new cloud.auth.GoogleAuthProvider();
-        await cloud.auth.signInWithPopup(cloud.authInstance, provider);
+        await cloud.auth.signInWithPopup(cloud.authInstance, new cloud.auth.GoogleAuthProvider());
         closeModal('loginModal');
-      } catch (e) {
-        showToast('تعذّر تسجيل الدخول بجوجل');
-      }
+      } catch (e) { showToast('تعذّر الدخول'); }
     });
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!cloud) return;
       try {
-        await cloud.auth.signInWithEmailAndPassword(
-          cloud.authInstance,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPass').value
-        );
+        await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value);
         closeModal('loginModal');
-      } catch (err) {
-        showToast('بيانات الدخول غير صحيحة');
-      }
+      } catch (e) { showToast('بيانات غير صحيحة'); }
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      if (cloud) cloud.auth.signOut(cloud.authInstance);
-    });
+    document.getElementById('logoutBtn').addEventListener('click', () => cloud && cloud.auth.signOut(cloud.authInstance));
 
     async function initCloud() {
       try {
         const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
-        const [app, auth, fs] = await Promise.all([
-          'firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'
-        ].map(f => import(base + f)));
-
+        const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
         const instance = app.initializeApp(FIREBASE_CONFIG);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
-
         if (auth.setPersistence && auth.browserLocalPersistence) {
           await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
         }
-
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
-          const data = snap.exists() ? snap.data() : {};
-          books = Array.isArray(data.books) ? data.books : [];
+          books = Array.isArray(snap.data()?.books) ? snap.data().books : [];
           renderCats();
           renderBooks();
-        }, () => {});
-
+        });
         auth.onAuthStateChanged(cloud.authInstance, user => {
           isAdmin = !!(user && user.uid === ADMIN_UID);
           document.body.classList.toggle('is-logged-in', !!user);
           document.body.classList.toggle('is-admin', isAdmin);
-          if (user) {
-            document.getElementById('userLabel').textContent = user.displayName || user.email || 'مستخدم';
-          }
+          if (user) document.getElementById('userLabel').textContent = user.displayName || user.email || 'مستخدم';
           renderBooks();
         });
-      } catch (e) {
-        showToast('تعذّر الاتصال بقاعدة البيانات');
-      }
+      } catch (e) { showToast('تعذّر الاتصال'); }
     }
 
     renderCats();
