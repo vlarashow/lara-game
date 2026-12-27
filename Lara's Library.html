@@ -26,9 +26,9 @@
       font-family: 'Cairo', system-ui, sans-serif;
     }
     .glass-nav {
-      background: rgba(9, 6, 5, 0.85);
+      background: rgba(9, 6, 5, 0.86);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 107, 0, 0.2);
+      border-bottom: 1px solid rgba(255, 107, 0, 0.22);
     }
     .book-card {
       background: linear-gradient(155deg, rgba(24, 14, 9, 0.95), rgba(11, 7, 5, 0.98));
@@ -59,7 +59,7 @@
 </head>
 <body>
   <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-orange-500/35 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20">
           ← رجوع
@@ -67,24 +67,44 @@
         <span class="text-lg font-black text-white">المكتبة</span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button id="openLoginBtn" type="button" class="guest-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100">
-          دخول المشرف
+          تسجيل الدخول
         </button>
+
+        <button id="openSubmitBtn" type="button" class="user-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/45 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20">
+          نشر كتاب
+        </button>
+
+        <button id="openReviewBtn" type="button" class="admin-only relative px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-amber-400/60 bg-amber-500/15 text-amber-200">
+          مراجعة الكتب
+          <span id="pendingBadge" class="hidden mr-1 px-1.5 py-0.5 rounded-full text-[10px] bg-red-600 text-white">0</span>
+        </button>
+
+        <button id="addBookBtn" type="button" class="admin-only btn-accent px-4 py-1.5 rounded-xl text-xs font-extrabold">
+          + نشر مباشر
+        </button>
+
         <div class="user-only flex items-center gap-2 px-2.5 py-1 rounded-xl border border-orange-500/30 bg-black/50">
-          <span id="userLabel" class="text-xs font-bold text-orange-100 max-w-[140px] truncate"></span>
+          <span id="userLabel" class="text-xs font-bold text-orange-100 max-w-[130px] truncate"></span>
           <button id="logoutBtn" type="button" class="text-[11px] font-bold text-red-300">خروج</button>
         </div>
-        <button id="addBookBtn" type="button" class="admin-only btn-accent px-4 py-1.5 rounded-xl text-xs font-extrabold">
-          + إضافة كتاب
-        </button>
       </div>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <h1 class="text-2xl sm:text-3xl font-black text-white">الكتب</h1>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" data-view="all" class="view-tab px-4 py-2 rounded-xl text-xs font-black bg-orange-500 text-black">الكتب</button>
+        <button type="button" data-view="favorites" class="user-only view-tab px-4 py-2 rounded-xl text-xs font-bold border border-orange-500/30 bg-black/50 text-orange-200">
+          المفضلة (<span id="favCount">0</span>)
+        </button>
+        <button type="button" data-view="mine" class="user-only view-tab px-4 py-2 rounded-xl text-xs font-bold border border-orange-500/30 bg-black/50 text-orange-200">
+          طلباتي (<span id="mineCount">0</span>)
+        </button>
+      </div>
+
       <div class="flex items-center gap-2">
         <input id="searchInput" type="search" placeholder="بحث في الكتب..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-black/60 border border-orange-500/30 text-sm text-white focus:outline-none focus:border-orange-400" />
         <span id="booksCount" class="text-xs font-bold px-3 py-2 rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-200 shrink-0">0</span>
@@ -92,14 +112,22 @@
     </div>
 
     <div id="catsBar" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+    <!-- شبكة الكتب / المفضلة -->
     <section id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <!-- طلبات نشر الكتب الخاصة بالمستخدم -->
+    <section id="mineSection" class="hidden space-y-3">
+      <h2 class="text-lg font-black text-orange-300">حالة الكتب التي أرسلتها للمراجعة</h2>
+      <div id="mineList" class="space-y-3"></div>
+    </section>
   </main>
 
-  <!-- نافذة إضافة / تعديل كتاب -->
+  <!-- نافذة نشر / تعديل كتاب للمشرف -->
   <div id="bookModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 id="bookModalTitle" class="text-base font-black text-orange-300">+ إضافة كتاب</h2>
+        <h2 id="bookModalTitle" class="text-base font-black text-orange-300">+ نشر كتاب</h2>
         <button id="closeBookModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold">×</button>
       </div>
       <form id="bookForm" class="space-y-2.5">
@@ -110,12 +138,43 @@
         <textarea id="bDesc" rows="3" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none"></textarea>
         <input id="bUrl" type="url" dir="ltr" placeholder="رابط القراءة أو التحميل" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
         <input id="bCover" type="url" dir="ltr" placeholder="رابط صورة الغلاف (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
-        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">حفظ</button>
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">حفظ ونشر</button>
       </form>
     </div>
   </div>
 
-  <!-- نافذة تسجيل دخول المشرف -->
+  <!-- نافذة إرسال كتاب للمستخدم (قيد المراجعة) -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black text-orange-300">إرسال كتاب للمراجعة</h2>
+        <button id="closeSubmitModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold">×</button>
+      </div>
+      <p class="text-xs text-[#c2a999]">لن يُنشر الكتاب مباشرة؛ سيبقى <strong class="text-orange-300">قيد المراجعة</strong> حتى يوافق عليه المشرف أو الدعم.</p>
+      <form id="submitForm" class="space-y-2.5">
+        <input id="sTitle" type="text" required placeholder="عنوان الكتاب" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="sAuthor" type="text" placeholder="المؤلف" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="sCategory" type="text" placeholder="التصنيف" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <textarea id="sDesc" rows="3" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white resize-none"></textarea>
+        <input id="sUrl" type="url" dir="ltr" placeholder="رابط القراءة أو التحميل" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <input id="sCover" type="url" dir="ltr" placeholder="رابط صورة الغلاف (اختياري)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white" />
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-extrabold text-sm">إرسال للمراجعة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة مراجعة طلبات الكتب للمشرف -->
+  <div id="reviewModal" class="admin-only fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black text-orange-300">مراجعة الكتب المرسلة من المستخدمين</h2>
+        <button id="closeReviewModal" type="button" class="text-[#c2a999] hover:text-white text-xl font-bold">×</button>
+      </div>
+      <div id="reviewList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل الدخول -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="w-full max-w-sm rounded-2xl bg-[#120b08] border border-orange-500/40 p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -147,8 +206,12 @@
     const ADMIN_UID = 'EkR92IGfg8QbwR3TPZ1a4qtvo5m1';
 
     let cloud = null;
+    let currentUser = null;
     let isAdmin = false;
     let books = [];
+    let favorites = [];
+    let submissions = [];
+    let activeView = 'all';
     let activeCat = 'الكل';
     let searchQuery = '';
 
@@ -159,11 +222,68 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => t.classList.remove('show'), 3000);
+      window.__tt = setTimeout(() => t.classList.remove('show'), 3600);
     }
 
     const openModal = id => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
     const closeModal = id => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+
+    function favStorageKey() {
+      return currentUser ? `lara_lib_fav_${currentUser.uid}` : 'lara_lib_fav_guest';
+    }
+
+    function loadLocalFavs() {
+      try { return JSON.parse(localStorage.getItem(favStorageKey()) || '[]'); } catch { return []; }
+    }
+
+    async function toggleFavorite(bookId) {
+      if (!currentUser) {
+        openModal('loginModal');
+        return showToast('سجّل الدخول لحفظ الكتب في المفضلة');
+      }
+      const exists = favorites.includes(bookId);
+      favorites = exists ? favorites.filter(id => id !== bookId) : [...favorites, bookId];
+      localStorage.setItem(favStorageKey(), JSON.stringify(favorites));
+      updateCounts();
+      renderBooks();
+
+      if (cloud) {
+        try {
+          await cloud.fs.setDoc(
+            cloud.fs.doc(cloud.db, 'users', currentUser.uid, 'library', 'favorites'),
+            { ids: favorites },
+            { merge: true }
+          );
+        } catch {}
+      }
+      showToast(exists ? 'تمت الإزالة من المفضلة' : 'تم الحفظ في المفضلة');
+    }
+
+    function updateCounts() {
+      document.getElementById('favCount').textContent = favorites.length;
+      const mine = currentUser ? submissions.filter(s => s.uid === currentUser.uid) : [];
+      document.getElementById('mineCount').textContent = mine.length;
+      const pending = submissions.filter(s => s.status === 'pending').length;
+      const badge = document.getElementById('pendingBadge');
+      badge.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
+    }
+
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = `view-tab px-4 py-2 rounded-xl text-xs font-black ${
+          active ? 'bg-orange-500 text-black' : 'user-only border border-orange-500/30 bg-black/50 text-orange-200'
+        }`;
+      });
+      const isMine = view === 'mine';
+      document.getElementById('mineSection').classList.toggle('hidden', !isMine);
+      document.getElementById('booksGrid').classList.toggle('hidden', isMine);
+      document.getElementById('catsBar').classList.toggle('hidden', isMine);
+      if (isMine) renderMine();
+      else renderBooks();
+    }
 
     function renderCats() {
       const bar = document.getElementById('catsBar');
@@ -182,25 +302,32 @@
     function renderBooks() {
       const grid = document.getElementById('booksGrid');
       const q = searchQuery.trim().toLowerCase();
-      const list = books.filter(b =>
+      let list = books.filter(b =>
         (activeCat === 'الكل' || (b.category || 'عام') === activeCat) &&
         (!q || `${b.title} ${b.author} ${b.category} ${b.desc}`.toLowerCase().includes(q))
       );
+      if (activeView === 'favorites') {
+        list = list.filter(b => favorites.includes(b.id));
+      }
       document.getElementById('booksCount').textContent = `${list.length}`;
 
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#c2a999] rounded-2xl border border-dashed border-orange-500/25 bg-black/30">لا توجد كتب.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#c2a999] rounded-2xl border border-dashed border-orange-500/25 bg-black/30">${activeView === 'favorites' ? 'لا توجد كتب في المفضلة.' : 'لا توجد كتب.'}</div>`;
         return;
       }
 
       grid.innerHTML = '';
       list.forEach(book => {
+        const isFav = favorites.includes(book.id);
         const card = document.createElement('article');
         card.className = 'book-card flex flex-col';
         card.innerHTML = `
           ${book.cover ? `<img src="${esc(book.cover)}" alt="${esc(book.title)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-52 object-cover border-b border-orange-500/20" />` : ''}
           <div class="p-5 flex flex-col flex-1 gap-2">
-            <span class="text-[11px] font-bold text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full self-start">${esc(book.category || 'عام')}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full">${esc(book.category || 'عام')}</span>
+              <button type="button" data-fav class="text-xs font-bold px-2.5 py-1 rounded-lg border ${isFav ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-white/15 text-[#c2a999]'}">${isFav ? '★ محفوظ' : '☆ مفضلة'}</button>
+            </div>
             <h3 class="text-lg font-black text-white">${esc(book.title)}</h3>
             ${book.author ? `<p class="text-xs text-orange-200/80">${esc(book.author)}</p>` : ''}
             ${book.desc ? `<p class="text-sm text-[#e2cfc2] mt-1">${esc(book.desc)}</p>` : ''}
@@ -212,6 +339,8 @@
               </div>
             </div>
           </div>`;
+
+        card.querySelector('[data-fav]').onclick = () => toggleFavorite(book.id);
 
         card.querySelector('[data-edit]')?.addEventListener('click', () => {
           document.getElementById('bId').value = book.id;
@@ -234,28 +363,134 @@
       });
     }
 
+    function statusBadge(item) {
+      if (item.status === 'approved') {
+        return `<span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">تمت الموافقة على النشر</span>`;
+      }
+      if (item.status === 'rejected') {
+        return `<span class="text-xs font-black px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/40">مرفوض</span>`;
+      }
+      return `<span class="text-xs font-black px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">قيد المراجعة</span>`;
+    }
+
+    function renderMine() {
+      const box = document.getElementById('mineList');
+      const mine = currentUser ? submissions.filter(s => s.uid === currentUser.uid) : [];
+      if (!mine.length) {
+        box.innerHTML = `<div class="p-6 text-center text-sm text-[#c2a999] rounded-2xl border border-orange-500/20 bg-black/30">لم ترسل أي كتب للمراجعة بعد.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(item => `
+        <div class="p-4 rounded-2xl bg-[#140d09] border border-orange-500/25 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-black text-white">${esc(item.title)}</h3>
+            ${statusBadge(item)}
+          </div>
+          ${item.author ? `<p class="text-xs text-orange-200/80">${esc(item.author)}</p>` : ''}
+          ${item.status === 'rejected' && item.rejectReason ? `<p class="text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5">سبب الرفض: ${esc(item.rejectReason)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderReviewList() {
+      const box = document.getElementById('reviewList');
+      const pending = submissions.filter(s => s.status === 'pending');
+      if (!pending.length) {
+        box.innerHTML = `<div class="p-6 text-center text-sm text-[#c2a999] rounded-2xl border border-orange-500/20 bg-black/30">لا توجد كتب بانتظار المراجعة.</div>`;
+        return;
+      }
+      box.innerHTML = '';
+      pending.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'p-4 rounded-2xl bg-black/50 border border-orange-500/25 space-y-3';
+        row.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-black text-white">${esc(item.title)}</h3>
+              <p class="text-xs text-[#c2a999]">${esc(item.author || 'غير محدد')} · ${esc(item.category || 'عام')} · ${esc(item.userEmail || '')}</p>
+              ${item.desc ? `<p class="text-xs text-[#e2cfc2] mt-1">${esc(item.desc)}</p>` : ''}
+              ${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-300 underline inline-block mt-1">معاينة الرابط</a>` : ''}
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">قيد المراجعة</span>
+          </div>
+          <input type="text" data-reason placeholder="سبب الرفض (مطلوب عند الرفض)" class="w-full px-3 py-2 rounded-xl bg-black/70 border border-red-500/30 text-xs text-white" />
+          <div class="flex items-center gap-2">
+            <button type="button" data-approve class="flex-1 py-2 rounded-xl text-xs font-black bg-emerald-500 text-black">موافقة ونشر</button>
+            <button type="button" data-reject class="flex-1 py-2 rounded-xl text-xs font-black bg-red-600 text-white">رفض مع السبب</button>
+          </div>`;
+
+        row.querySelector('[data-approve]').onclick = async () => {
+          if (!isAdmin || !cloud) return;
+          const newBook = {
+            id: 'book-' + Date.now(),
+            title: item.title,
+            author: item.author || '',
+            category: item.category || 'عام',
+            desc: item.desc || '',
+            url: item.url || '',
+            cover: item.cover || ''
+          };
+          await saveBooks([newBook, ...books]);
+          await cloud.fs.updateDoc(cloud.fs.doc(cloud.db, 'book_submissions', item.id), {
+            status: 'approved',
+            rejectReason: '',
+            reviewedAt: Date.now()
+          });
+          showToast('تمت الموافقة على النشر');
+        };
+
+        row.querySelector('[data-reject]').onclick = async () => {
+          if (!isAdmin || !cloud) return;
+          const reason = row.querySelector('[data-reason]').value.trim();
+          if (!reason) return showToast('اكتب سبب الرفض أولاً');
+          await cloud.fs.updateDoc(cloud.fs.doc(cloud.db, 'book_submissions', item.id), {
+            status: 'rejected',
+            rejectReason: reason,
+            reviewedAt: Date.now()
+          });
+          showToast('تم رفض الكتاب وحفظ السبب');
+        };
+
+        box.appendChild(row);
+      });
+    }
+
     async function saveBooks(nextBooks) {
-      if (!cloud || !isAdmin) return showToast('للمشرف فقط');
+      if (!cloud || !isAdmin) return showToast('النشر للمشرف فقط');
       try {
         await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), { books: nextBooks }, { merge: true });
         showToast('تم الحفظ');
-      } catch (e) {
+      } catch {
         showToast('تعذّر الحفظ');
       }
     }
 
-    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderBooks(); });
-    document.getElementById('addBookBtn').addEventListener('click', () => {
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.onclick = () => setView(btn.dataset.view);
+    });
+    document.getElementById('searchInput').oninput = e => { searchQuery = e.target.value; renderBooks(); };
+
+    document.getElementById('addBookBtn').onclick = () => {
       document.getElementById('bookForm').reset();
       document.getElementById('bId').value = '';
-      document.getElementById('bookModalTitle').textContent = '+ إضافة كتاب';
+      document.getElementById('bookModalTitle').textContent = '+ نشر كتاب';
       openModal('bookModal');
-    });
-    document.getElementById('closeBookModal').addEventListener('click', () => closeModal('bookModal'));
-    document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
-    document.getElementById('closeLoginModal').addEventListener('click', () => closeModal('loginModal'));
+    };
+    document.getElementById('closeBookModal').onclick = () => closeModal('bookModal');
 
-    document.getElementById('bookForm').addEventListener('submit', async e => {
+    document.getElementById('openSubmitBtn').onclick = () => {
+      document.getElementById('submitForm').reset();
+      openModal('submitModal');
+    };
+    document.getElementById('closeSubmitModal').onclick = () => closeModal('submitModal');
+
+    document.getElementById('openReviewBtn').onclick = () => { renderReviewList(); openModal('reviewModal'); };
+    document.getElementById('closeReviewModal').onclick = () => closeModal('reviewModal');
+
+    document.getElementById('openLoginBtn').onclick = () => openModal('loginModal');
+    document.getElementById('closeLoginModal').onclick = () => closeModal('loginModal');
+
+    document.getElementById('bookForm').onsubmit = async e => {
       e.preventDefault();
       if (!isAdmin) return;
       const editId = document.getElementById('bId').value;
@@ -274,26 +509,57 @@
       if (idx !== -1) next[idx] = item; else next.unshift(item);
       await saveBooks(next);
       closeModal('bookModal');
-    });
+    };
 
-    document.getElementById('googleBtn').addEventListener('click', async () => {
+    document.getElementById('submitForm').onsubmit = async e => {
+      e.preventDefault();
+      if (!currentUser || !cloud) return showToast('سجّل الدخول أولاً');
+      const id = 'sub-' + Date.now();
+      const payload = {
+        id,
+        uid: currentUser.uid,
+        userEmail: currentUser.email || currentUser.displayName || '',
+        title: document.getElementById('sTitle').value.trim(),
+        author: document.getElementById('sAuthor').value.trim(),
+        category: document.getElementById('sCategory').value.trim() || 'عام',
+        desc: document.getElementById('sDesc').value.trim(),
+        url: document.getElementById('sUrl').value.trim(),
+        cover: document.getElementById('sCover').value.trim(),
+        status: 'pending',
+        rejectReason: '',
+        createdAt: Date.now()
+      };
+      try {
+        await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'book_submissions', id), payload);
+        closeModal('submitModal');
+        showToast('قيد المراجعة');
+        setView('mine');
+      } catch {
+        showToast('تعذّر إرسال الطلب');
+      }
+    };
+
+    document.getElementById('googleBtn').onclick = async () => {
       if (!cloud) return;
       try {
         await cloud.auth.signInWithPopup(cloud.authInstance, new cloud.auth.GoogleAuthProvider());
         closeModal('loginModal');
-      } catch (e) { showToast('تعذّر الدخول'); }
-    });
+      } catch { showToast('تعذّر الدخول'); }
+    };
 
-    document.getElementById('loginForm').addEventListener('submit', async e => {
+    document.getElementById('loginForm').onsubmit = async e => {
       e.preventDefault();
       if (!cloud) return;
       try {
         await cloud.auth.signInWithEmailAndPassword(cloud.authInstance, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value);
         closeModal('loginModal');
-      } catch (e) { showToast('بيانات غير صحيحة'); }
-    });
+      } catch { showToast('بيانات غير صحيحة'); }
+    };
 
-    document.getElementById('logoutBtn').addEventListener('click', () => cloud && cloud.auth.signOut(cloud.authInstance));
+    document.getElementById('logoutBtn').onclick = () => cloud && cloud.auth.signOut(cloud.authInstance);
+
+    let unsubSubs = null;
+    let unsubFavs = null;
 
     async function initCloud() {
       try {
@@ -301,22 +567,55 @@
         const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
         const instance = app.initializeApp(FIREBASE_CONFIG);
         cloud = { auth, fs, authInstance: auth.getAuth(instance), db: fs.getFirestore(instance) };
-        if (auth.setPersistence && auth.browserLocalPersistence) {
-          await auth.setPersistence(cloud.authInstance, auth.browserLocalPersistence).catch(() => {});
-        }
+
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
           books = Array.isArray(snap.data()?.books) ? snap.data().books : [];
           renderCats();
           renderBooks();
         });
+
         auth.onAuthStateChanged(cloud.authInstance, user => {
+          currentUser = user || null;
           isAdmin = !!(user && user.uid === ADMIN_UID);
           document.body.classList.toggle('is-logged-in', !!user);
           document.body.classList.toggle('is-admin', isAdmin);
           if (user) document.getElementById('userLabel').textContent = user.displayName || user.email || 'مستخدم';
+
+          if (unsubSubs) { unsubSubs(); unsubSubs = null; }
+          if (unsubFavs) { unsubFavs(); unsubFavs = null; }
+          submissions = [];
+
+          if (user) {
+            favorites = loadLocalFavs();
+            unsubFavs = fs.onSnapshot(fs.doc(cloud.db, 'users', user.uid, 'library', 'favorites'), snap => {
+              if (snap.exists() && Array.isArray(snap.data()?.ids)) {
+                favorites = snap.data().ids;
+                localStorage.setItem(favStorageKey(), JSON.stringify(favorites));
+                updateCounts();
+                renderBooks();
+              }
+            });
+
+            const q = isAdmin
+              ? fs.collection(cloud.db, 'book_submissions')
+              : fs.query(fs.collection(cloud.db, 'book_submissions'), fs.where('uid', '==', user.uid));
+
+            unsubSubs = fs.onSnapshot(q, snap => {
+              submissions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              updateCounts();
+              if (activeView === 'mine') renderMine();
+              if (!document.getElementById('reviewModal').classList.contains('hidden')) renderReviewList();
+            });
+          } else {
+            favorites = [];
+            setView('all');
+          }
+          updateCounts();
           renderBooks();
         });
-      } catch (e) { showToast('تعذّر الاتصال'); }
+      } catch {
+        showToast('تعذّر الاتصال');
+      }
     }
 
     renderCats();
