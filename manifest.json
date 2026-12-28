@@ -9,7 +9,7 @@
   "theme_color": "#080d12",
   "icons": [
     {
-      "src": "DLB_thumbnail.icon.png",
+      "src": "192.png",
       "sizes": "192x192",
       "type": "image/png"
     }
