@@ -2770,7 +2770,7 @@
 
     const gameModal = document.getElementById('gameModal');
     const gameFrame = document.getElementById('gameFrame');
-    // فتح تطبيقات Streamlit داخل الموقع، وإرسال هوية المشرف لتطبيق الفيديو فقط
+    // فتح تطبيقات Streamlit داخل الموقع، وإرسال هوية المستخدم المسجل لتطبيق الفيديو فقط
     let frameRequest = 0;
     async function loadFrame(address) {
       const request = ++frameRequest;
@@ -2780,7 +2780,7 @@
       url.searchParams.set('embed', 'true');
       url.searchParams.set('embed_options', 'dark_theme');
       url.searchParams.delete('lt');
-      if (url.hostname === 'lara-vio1.streamlit.app' && isAdmin && currentUser) {
+      if (url.hostname === 'lara-vio1.streamlit.app' && currentUser) {
         try { url.searchParams.set('lt', await currentUser.getIdToken()); } catch (e) {}
       }
       if (request === frameRequest) gameFrame.src = url.href;
