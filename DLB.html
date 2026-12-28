@@ -699,6 +699,14 @@ document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{if(b.dataset.s
 try{localStorage.setItem('dlbMusicOff',+musicOff);localStorage.setItem('dlbMute',+allOff)}catch(e){}if(master)master.gain.value=allOff?0:1;sndMark();sndSync()});
 addEventListener('pointerup',sndSync);document.addEventListener('visibilitychange',sndSync);
 sndMark();sndSync();setInterval(sndSync,300);
+// صوت كيبورد وحركة لكل ضغطة زر
+let clickBuf=null;
+function keyClick(){try{audio=audio||new AudioContext();audio.resume();const sr=audio.sampleRate;
+if(!clickBuf){clickBuf=audio.createBuffer(1,sr*.07|0,sr);const d=clickBuf.getChannelData(0);
+for(let i=0;i<d.length;i++){const t=i/sr,u=t-.035;d[i]=(Math.random()*2-1)*(Math.exp(-t*600)+(u>0?.45*Math.exp(-u*700):0))+Math.sin(2*Math.PI*190*t)*.5*Math.exp(-t*160)}}
+const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=clickBuf;src.playbackRate.value=.92+Math.random()*.16;f.type='lowpass';f.frequency.value=5500;g.gain.value=.45;src.connect(f).connect(g).connect(sfxOut());src.start()}catch(e){}}
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;keyClick();
+if(b.animate)b.animate([{scale:1,filter:'brightness(1)'},{scale:.86,filter:'brightness(1.5)',offset:.35},{scale:1.05,offset:.7},{scale:1,filter:'brightness(1)'}],{duration:220,easing:'ease-out'})},true);
 // الدردشة
 document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
 let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
