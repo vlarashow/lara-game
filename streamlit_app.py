@@ -427,4 +427,3 @@ if st.button(label("make", "✨ Make video")):
             st.error(f"حدث خطأ: {error}")
 
 st.link_button(label("share", "📤 Share"), "https://wa.me/?text=" + quote(SITE_URL))
-st.code(SITE_URL, language=None)
