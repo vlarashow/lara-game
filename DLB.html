@@ -106,8 +106,8 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #gate{position:fixed;inset:0;z-index:999;background:#0a1118;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;color:#fff}#gate form{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);text-align:center}#gate input{padding:11px;border-radius:9px;border:1px solid #52616c;background:#111c26;color:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
 #drop{display:none;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(94px + env(safe-area-inset-bottom,0px));width:70px;height:70px;border-radius:50%;background:#843c2cdd;border:1px solid #9baab477;color:#fff;font-size:13px;z-index:5;touch-action:none}
 .tag{display:none;position:fixed;z-index:3;transform:translate(-50%,-100%);pointer-events:none;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:8px;white-space:nowrap}.tag.k{color:#ff8a7a}
-#chatBtn{display:none;position:fixed;z-index:11;top:calc(58px + env(safe-area-inset-top,0px));left:10px;padding:6px 10px;font-size:12px}
-#chat{display:none;position:fixed;z-index:20;left:8px;top:8px;width:min(320px,90vw);height:min(300px,80%);flex-direction:column;gap:6px;background:#071018f2;border:1px solid #667781;border-radius:10px;padding:8px;color:#fff;font-size:13px}
+#chatBtn{display:none;position:fixed;z-index:11;top:calc(116px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:6px 10px;font-size:12px}
+#chat{display:none;position:fixed;z-index:20;right:8px;top:8px;width:min(320px,90vw);height:min(300px,80%);flex-direction:column;gap:6px;background:#071018f2;border:1px solid #667781;border-radius:10px;padding:8px;color:#fff;font-size:13px}
 #chat .bar,#cForm{display:flex;gap:6px}#chat button{padding:5px 9px;font-size:12px}#chat button.on{background:#c96a2e}#cClose{margin-inline-start:auto}#cLog{flex:1;overflow-y:auto;overflow-wrap:anywhere}#cText{flex:1;min-width:0;font-size:16px;-webkit-user-select:text;user-select:text}
 </style></head>
 <body>
@@ -632,13 +632,22 @@ function tagsStep(){requestAnimationFrame(tagsStep);const on=active&&intro<=0&&!
 const mine=net?net.slot:role==='killer'?0:1;
 for(let s=0;s<5;s++){const el=tags[s];el.style.display='none';if(!on)continue;
 const name=net?net.names&&net.names[s]:s===mine?window.laraName:null,e=s===0?killer:s===mine?player:net&&net.S[s-1];
-if(!name||!e||['hidden','dead','out'].includes(e.state))continue;
+if(mine===0&&s!==0)continue;if(!name||!e||['hidden','dead','out'].includes(e.state))continue;
 if(s===mine&&(s===0||cameraMode==='first'||!playerRig.visible))continue;
 const eye={x:camera.position.x/.02,y:camera.position.z/.02};if(s!==mine&&(dist(eye,e)>900||!sight(eye,e)))continue;
 const v=new THREE.Vector3(e.x*.02,e.state==='carried'?3.3:e.state==='hooked'?3.2:e.state==='down'?1:s===0?2.7:2.2,e.y*.02).project(camera);
 if(v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;
 el.textContent=name;el.className=s?'tag':'tag k';Object.assign(el.style,{display:'block',left:(v.x+1)/2*innerWidth+'px',top:(1-v.y)/2*innerHeight+'px'})}}
 requestAnimationFrame(tagsStep);
+// اسم الممسوك للقاتل، وإشعار التعليق للجميع
+const note=(id,top)=>{const e=document.createElement('div');e.id=id;e.style.cssText='display:none;position:fixed;z-index:6;left:50%;top:'+top+';transform:translateX(-50%);background:#843c2cee;color:#fff;padding:7px 12px;border-radius:9px;font-size:13px;white-space:nowrap;pointer-events:none';document.body.appendChild(e);return e};
+const hookNote=note('hookNote','122px'),holdNote=note('holdNote','160px'),hookSeen=new WeakMap();let noteTimer;
+setInterval(()=>{const list=net?net.S||[]:role==='killer'?team:player?[player,...team]:[];
+const who=(e,i)=>net?(net.names&&net.names[i+1])||'ناجٍ (بوت)':e===player?window.laraName||'أنت':'ناجٍ (بوت)';let held='';
+list.forEach((e,i)=>{const old=hookSeen.get(e);hookSeen.set(e,e.hooks);
+if(old!==undefined&&e.hooks>old){hookNote.textContent=(e.hooks>=3?'💀 تمت التضحية بـ ':'🪝 تم تعليق ')+who(e,i);hookNote.style.display='block';clearTimeout(noteTimer);noteTimer=setTimeout(()=>hookNote.style.display='none',3500)}
+if(e.state==='carried'&&net&&net.slot===0&&net.names&&net.names[i+1])held=net.names[i+1]});
+holdNote.textContent='تحمل: '+held;holdNote.style.display=held&&active?'block':'none'},100);
 // الدردشة
 document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
 let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
@@ -653,12 +662,13 @@ if(!out.team||net.slot!==0)gotChat({...out,own:slot===net.slot});else seenIds.ad
 function chatTabs(){const can=!!(net&&net.started&&net.slot!==0);if(!can)team_=false;$('cTeam').style.display=can?'':'none';$('cTeam').classList.toggle('on',team_);$('cAll').classList.toggle('on',!team_)}
 $('cForm').onsubmit=e=>{e.preventDefault();const t=$('cText').value.trim();if(!t||!net)return;const m={id:Math.random().toString(36).slice(2),t,team:team_};$('cText').value='';
 if(net.isHost)relay(m,net.slot,window.laraName);else tx(net.host,{chat:m})};
-$('chatBtn').onclick=()=>{$('chat').style.display='flex';unread=0;chatTabs()};$('cClose').onclick=()=>$('chat').style.display='none';
+movable.push('chatBtn');
+$('chatBtn').onclick=()=>{if(editing)return;$('chat').style.display='flex';unread=0;chatTabs()};$('cClose').onclick=()=>$('chat').style.display='none';
 $('cAll').onclick=()=>{team_=false;chatTabs()};$('cTeam').onclick=()=>{team_=true;chatTabs()};
 $('cMute').onclick=()=>{muted=!muted;$('cMute').classList.toggle('on',muted)};
 for(const k of['keydown','keyup','pointerdown','touchstart'])$('chat').addEventListener(k,e=>e.stopPropagation());
 setInterval(()=>{if(net!==chatNet){chatNet=net;seenIds=new Set();$('cLog').textContent='';unread=0;$('chat').style.display='none'}
-const show=net&&(net.started||$('roles').style.display==='flex');$('chatBtn').style.display=show?'block':'none';if(!show)$('chat').style.display='none';else chatTabs();
+const show=net&&(net.started||$('roles').style.display==='flex');$('chatBtn').style.display=show||editing?'block':'none';if(!show)$('chat').style.display='none';else chatTabs();
 $('chatBtn').textContent=unread?`💬 دردشة (${unread})`:'💬 دردشة'},250);
 })();
 </script><div id="gate"><form id="gateForm"><h2>سجّل دخولك بحساب لارا</h2><input id="gEmail" type="email" dir="ltr" required placeholder="البريد الإلكتروني" autocomplete="username"><input id="gPass" type="password" dir="ltr" required placeholder="كلمة المرور" autocomplete="current-password"><button>دخول</button><button type="button" id="gGoogle" class="secondary">المتابعة بحساب جوجل</button><p id="gMsg">جارٍ التحقق...</p></form></div>
