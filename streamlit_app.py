@@ -1,3 +1,4 @@
+import base64
 import html
 import os
 import re
@@ -184,19 +185,24 @@ def pro_speech(text, voice, dialect, style, path):
         if count["count"] >= DAILY_LIMIT:
             return False
         count["count"] += 1
-    from google import genai
-    client = genai.Client(api_key=key)
+    body = {
+        "contents": [{"role": "user", "parts": [{
+            "text": text,
+            "speechMetadata": {"style": f"{STYLES[style]}, speaking {dialect}"},
+        }]}],
+        "generationConfig": {"responseModalities": ["AUDIO"],
+                             "speechConfig": {"voiceConfig": {"voice": voice}}},
+    }
     for model in ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"):
         try:
-            reply = client.models.generate_content(
-                model=model,
-                contents=[{"role": "user", "parts": [{
-                    "text": text,
-                    "speech_metadata": {"style": f"{STYLES[style]}, speaking {dialect}"},
-                }]}],
-                config={"response_modalities": ["AUDIO"],
-                        "speech_config": {"voice_config": {"voice": voice}}})
-            data = reply.candidates[0].content.parts[0].inline_data.data
+            # طلب مباشر إلى v1beta، فأصوات 3.8 غير مقبولة في v1
+            reply = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": key}, json=body, timeout=90)
+            if not reply.ok:
+                raise RuntimeError(f"{reply.status_code} {reply.text}")
+            part = reply.json()["candidates"][0]["content"]["parts"][0]
+            data = base64.b64decode(part["inlineData"]["data"])
             if data[:4] == b"RIFF":
                 with open(path, "wb") as file:
                     file.write(data)
