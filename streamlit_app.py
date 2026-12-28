@@ -1,7 +1,9 @@
+import html
 import os
 import re
 import tempfile
 import time
+import wave
 from urllib.parse import quote
 
 import edge_tts
@@ -26,14 +28,16 @@ VOICES = {
 PROJECT = "lara-show"
 ADMIN_UID = "EkR92IGfg8QbwR3TPZ1a4qtvo5m1"
 API_KEY = "AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ"  # مفتاح Firebase العام، نفسه في الموقع
-APP_URL = "https://lara-vio1.streamlit.app/"
-DOC = (f"https://firestore.googleapis.com/v1/projects/{PROJECT}"
-       "/databases/(default)/documents/site/videoApp")
+SITE_URL = "https://vlarashow.github.io/lara-game/"
+DB = (f"https://firestore.googleapis.com/v1/projects/{PROJECT}"
+      "/databases/(default)/documents")
+DOC = DB + "/site/videoApp"
 DEFAULTS = {
     "bg": "#09060f", "panel": "#160f22", "button": "#7c3aed",
     "title": "🎬 صانع الفيديو Lara.vo", "make": "✨ اصنع الفيديو",
     "write": "✍️ اكتب النص", "download": "⬇️ تنزيل الفيديو",
     "share": "📤 مشاركة التطبيق",
+    "support": "🛟 الدعم", "manage": "⚙️ الإدارة",
 }
 
 
@@ -55,24 +59,49 @@ def load_settings():
 
 
 def check_login():
-    """يقرأ هوية المشرف التي يرسلها موقع لارا ويتحقق من توقيعها."""
+    """يتحقق من حساب موقع لارا، ومن الحظر والتوثيق."""
     token = st.query_params.get("lt")
     if not token:
         return
     del st.query_params["lt"]
-    st.session_state.pop("token", None)
+    for name in ("user", "token", "login_error"):
+        st.session_state.pop(name, None)
     try:
         claims = id_token.verify_firebase_token(token, Request(), audience=PROJECT)
+        provider = claims.get("firebase", {}).get("sign_in_provider")
+        if (claims.get("iss") != f"https://securetoken.google.com/{PROJECT}"
+                or provider == "anonymous"):
+            return
+        uid = claims["sub"]
+        auth = {"Authorization": f"Bearer {token}"}
+        ban = requests.get(f"{DB}/banned/{uid}", headers=auth, timeout=8)
+        if ban.status_code == 200:
+            st.session_state.login_error = "حسابك محظور من استخدام التطبيق"
+            return
+        profile = requests.get(f"{DB}/users/{uid}", headers=auth, timeout=8)
+        if ban.status_code != 404 or profile.status_code not in (200, 404):
+            st.session_state.login_error = "تعذر التحقق من الحساب، أعد فتح التطبيق"
+            return
+        fields = profile.json().get("fields", {}) if profile.ok else {}
     except Exception:
+        st.session_state.login_error = "تعذر تسجيل الدخول، أعد فتح التطبيق"
         return
-    if (claims.get("iss") == f"https://securetoken.google.com/{PROJECT}"
-            and claims.get("sub") == ADMIN_UID):
-        st.session_state.token = token
-        st.session_state.expires = claims["exp"]
+    st.session_state.token = token
+    st.session_state.user = {
+        "uid": uid, "expires": claims["exp"],
+        "name": claims.get("name") or claims.get("email", "مستخدم").split("@")[0],
+        "verified": fields.get("isVerified", {}).get("booleanValue", False),
+    }
+
+
+def current_user():
+    user = st.session_state.get("user")
+    return user if user and time.time() < user["expires"] else None
 
 
 def is_admin():
-    return bool(st.session_state.get("token")) and time.time() < st.session_state.expires
+    user = current_user()
+    return bool(user) and user["uid"] == ADMIN_UID
 
 
 def save_settings(values):
@@ -92,19 +121,93 @@ def save_settings(values):
 
 
 def style(c):
+    b = c["button"]
     return f"""<style>
-.stApp {{background: {c['bg']}; color: #f4ecff;}}
+@import url('https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;700;900&display=swap');
+.stApp {{background: radial-gradient(900px 420px at 50% 0, {b}33, transparent), {c['bg']}; color: #f4ecff;}}
+.stApp, .stApp p, .stApp label, .stApp input, .stApp textarea, .stApp button
+  {{font-family: 'Cairo', sans-serif;}}
 header[data-testid="stHeader"] {{background: transparent;}}
-.stApp h1, .stApp label p {{color: #f4ecff; direction: rtl; text-align: right;}}
-.stApp h1 {{text-align: center; font-size: 2rem;}}
-[data-testid="stExpander"], [data-testid="stFileUploaderDropzone"],
+.stApp label p {{direction: rtl; text-align: right; font-weight: 700;}}
+.brand {{direction: rtl; display: flex; align-items: center; justify-content: space-between;
+  gap: .6rem; padding: .7rem 1rem; border-bottom: 1px solid {b}66;}}
+.brand b {{font-family: 'Aref Ruqaa', serif; font-size: 1.5rem;}}
+.stApp h1 {{text-align: center; direction: rtl; font-family: 'Aref Ruqaa', serif; font-size: 2.2rem;}}
+[data-testid="stExpander"] details, [data-testid="stForm"],
+[data-testid="stFileUploaderDropzone"]
+  {{background: {c['panel']}ee !important; border: 1px solid {b}55 !important; border-radius: 24px;}}
 .stTextInput input, .stTextArea textarea, [data-baseweb="select"] > div
-  {{background: {c['panel']} !important; color: #f4ecff !important;}}
-.stButton button, .stDownloadButton button, .stLinkButton a,
-.stFormSubmitButton button {{
-  width: 100%; border: 0; border-radius: 14px; padding: .8rem;
-  background: {c['button']}; color: #fff; font-weight: bold;}}
-</style>"""
+  {{background: #00000099 !important; color: #f4ecff !important; border-radius: 16px;}}
+.stButton button, .stDownloadButton button, .stLinkButton a, .stFormSubmitButton button,
+[data-testid="stFileUploaderDropzone"] button {{
+  border-radius: 16px; border: 1px solid {b}88; background: {b}26; color: #f4ecff; font-weight: 900;}}
+.stButton button, .stDownloadButton button, .stLinkButton a, .stFormSubmitButton button {{
+  width: 100%; padding: .8rem; background: linear-gradient(135deg, {b}, {b}bb);
+  box-shadow: 0 8px 22px {b}55;}}
+</style>
+<div class="brand"><b>Lara.vo</b></div>"""
+
+
+# أصوات Gemini الطبيعية: (اسم الصوت، صوت احتياطي)
+PRO_VOICES = {
+    "امرأة - واثقة": ("Kore", "ar-SA-ZariyahNeural"),
+    "امرأة - ناعمة": ("Aoede", "ar-SA-ZariyahNeural"),
+    "رجل - رصين": ("Charon", "ar-SA-HamedNeural"),
+    "رجل - حيوي": ("Puck", "ar-SA-HamedNeural"),
+}
+DIALECTS = ["العربية الفصحى", "اللهجة العراقية", "اللهجة الخليجية", "اللهجة المصرية"]
+STYLES = {
+    "إعلان حماسي": "energetic, confident commercial voice-over",
+    "هادئ وفخم": "calm, warm, premium brand narration",
+    "ودود": "friendly, natural, conversational",
+}
+DAILY_LIMIT = 30  # حد يومي لغير المشرف لحماية مفتاحك
+
+
+@st.cache_resource
+def usage():
+    return {"day": "", "count": 0}
+
+
+def pro_speech(text, voice, dialect, style, path):
+    """يولّد صوتاً طبيعياً بـ Gemini، ويعيد False إذا تعذر."""
+    key = secret("GEMINI_API_KEY")
+    if not key:
+        return False
+    if not is_admin():
+        count = usage()
+        today = time.strftime("%Y-%m-%d")
+        if count["day"] != today:
+            count.update(day=today, count=0)
+        if count["count"] >= DAILY_LIMIT:
+            return False
+        count["count"] += 1
+    from google import genai
+    client = genai.Client(api_key=key)
+    for model in ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"):
+        try:
+            reply = client.models.generate_content(
+                model=model,
+                contents=[{"role": "user", "parts": [{
+                    "text": text,
+                    "speech_metadata": {"style": f"{STYLES[style]}, speaking {dialect}"},
+                }]}],
+                config={"response_modalities": ["AUDIO"],
+                        "speech_config": {"voice_config": {"voice": voice}}})
+            data = reply.candidates[0].content.parts[0].inline_data.data
+            if data[:4] == b"RIFF":
+                with open(path, "wb") as file:
+                    file.write(data)
+            else:
+                with wave.open(path, "wb") as file:
+                    file.setnchannels(1)
+                    file.setsampwidth(2)
+                    file.setframerate(24000)
+                    file.writeframes(data)
+            return True
+        except Exception as error:
+            print("TTS", model, error)
+    return False
 
 
 def prepare(file):
@@ -179,26 +282,54 @@ def write_ad():
 check_login()
 cfg = load_settings()
 st.markdown(style(cfg), unsafe_allow_html=True)
-st.title(cfg["title"])
-files = st.file_uploader("الصور (حتى 6)", type=["jpg", "jpeg", "png"],
+user = current_user()
+if not user:
+    st.title(cfg["title"])
+    st.warning(st.session_state.get("login_error")
+               or "سجّل الدخول بحسابك في موقع لارا، ثم افتح التطبيق من داخله")
+    st.link_button("الذهاب إلى موقع لارا", SITE_URL)
+    st.stop()
+
+admin = user["uid"] == ADMIN_UID
+english = False
+if admin:
+    left, right = st.columns(2)
+    english = left.toggle("English", key="english")
+    right.link_button(cfg["support"], SITE_URL)
+
+
+def t(arabic, other):
+    return other if english else arabic
+
+
+def label(name, other):
+    return other if english else cfg[name]
+
+
+mark = " ✅" if user["verified"] else ""
+st.markdown(f'<p style="text-align:center">👤 {html.escape(user["name"])}{mark}</p>',
+            unsafe_allow_html=True)
+st.title(label("title", "🎬 Lara.vo Video Maker"))
+files = st.file_uploader(t("الصور (حتى 6)", "Images (up to 6)"), type=["jpg", "jpeg", "png"],
                          accept_multiple_files=True)
-if is_admin():
-    with st.expander("🔒 الكاتب الذكي (للمشرف)"):
-        st.text_input("فكرة الإعلان", max_chars=200, key="idea")
-        st.button(cfg["write"], on_click=write_ad)
+if admin:
+    with st.expander(label("manage", "⚙️ Manage")):
+        st.text_input(t("فكرة الإعلان", "Ad idea"), max_chars=200, key="idea")
+        st.button(label("write", "✍️ Write text"), on_click=write_ad)
         if st.session_state.get("note"):
             st.info(st.session_state.note)
-    with st.expander("🎨 تعديل الألوان والأزرار (للمشرف)"):
+        st.divider()
         with st.form("settings"):
             new = {
                 "bg": st.color_picker("لون الخلفية", cfg["bg"]),
                 "panel": st.color_picker("لون الخانات", cfg["panel"]),
                 "button": st.color_picker("لون الأزرار", cfg["button"]),
             }
-            for name, label in [("title", "العنوان"), ("make", "زر صنع الفيديو"),
+            for name, caption in [("title", "العنوان"), ("make", "زر صنع الفيديو"),
                                 ("write", "زر كتابة النص"), ("download", "زر التنزيل"),
-                                ("share", "زر المشاركة")]:
-                new[name] = st.text_input(label, cfg[name], max_chars=50)
+                                ("share", "زر المشاركة"), ("support", "زر الدعم"),
+                                ("manage", "زر الإدارة")]:
+                new[name] = st.text_input(caption, cfg[name], max_chars=50)
             save = st.form_submit_button("حفظ")
             reset = st.form_submit_button("الألوان والأسماء الأصلية")
         if save or reset:
@@ -207,12 +338,13 @@ if is_admin():
                 st.error(error)
             else:
                 st.rerun()
-text = st.text_area("نص الإعلان", max_chars=400, key="ad")
-voice = st.selectbox("الصوت", list(VOICES))
-speed = st.slider("سرعة الكلام %", -30, 30, 0)
-own = st.file_uploader("أو ارفع تسجيلك الصوتي (أفضل جودة)", type=["mp3", "m4a", "wav", "ogg"])
+text = st.text_area(t("نص الإعلان", "Ad text"), max_chars=400, key="ad")
+voice = st.selectbox(t("الصوت", "Voice"), list(PRO_VOICES))
+dialect = st.selectbox(t("اللهجة", "Dialect"), DIALECTS)
+tone = st.selectbox(t("أسلوب الأداء", "Style"), list(STYLES))
+own = st.file_uploader(t("أو ارفع تسجيلك الصوتي (أفضل جودة)", "Or upload your recording"), type=["mp3", "m4a", "wav", "ogg"])
 
-if st.button(cfg["make"]):
+if st.button(label("make", "✨ Make video")):
     if not files:
         st.warning("ارفع صورة واحدة على الأقل")
     elif not (own or text.strip()):
@@ -225,14 +357,17 @@ if st.button(cfg["make"]):
                     with open(path, "wb") as file:
                         file.write(own.getvalue())
                 else:
-                    path = os.path.join(folder, "voice.mp3")
-                    edge_tts.Communicate(text.strip(), VOICES[voice],
-                                         rate=f"{speed:+d}%").save_sync(path)
+                    name, backup = PRO_VOICES[voice]
+                    path = os.path.join(folder, "voice.wav")
+                    if not pro_speech(text.strip(), name, dialect, tone, path):
+                        st.info("الصوت الاحترافي غير متاح الآن، استُخدم الصوت العادي")
+                        path = os.path.join(folder, "voice.mp3")
+                        edge_tts.Communicate(text.strip(), backup).save_sync(path)
                 data = make_video([prepare(f) for f in files[:6]], path, folder)
             st.video(data)
-            st.download_button(cfg["download"], data, "video.mp4", "video/mp4")
+            st.download_button(label("download", "⬇️ Download"), data, "video.mp4", "video/mp4")
         except Exception as error:
             st.error(f"حدث خطأ: {error}")
 
-st.link_button(cfg["share"], "https://wa.me/?text=" + quote(APP_URL))
-st.code(APP_URL, language=None)
+st.link_button(label("share", "📤 Share"), "https://wa.me/?text=" + quote(SITE_URL))
+st.code(SITE_URL, language=None)
