@@ -13,7 +13,7 @@ import requests
 import streamlit as st
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
-from moviepy import AudioFileClip, VideoClip
+from moviepy import AudioFileClip, VideoClip, VideoFileClip
 from PIL import Image, ImageOps
 
 W, H, FADE = 720, 1280, 0.6
@@ -162,12 +162,29 @@ STYLES = {
     "هادئ وفخم": "calm, warm, premium brand narration",
     "ودود": "friendly, natural, conversational",
 }
-DAILY_LIMIT = 15  # حد يومي لغير المشرف لحماية مفتاحك
+MAX_VIDEO_MB = 20  # أقصى حجم للفيديو المرفق
+USER_LIMIT = 5    # أصوات احترافية لكل مستخدم يومياً
+DAILY_LIMIT = 15  # لكل الزوار معاً، لحماية حصتك
 
 
 @st.cache_resource
 def usage():
-    return {"day": "", "count": 0}
+    return {"day": "", "count": 0, "users": {}}
+
+
+def today_usage():
+    count = usage()
+    today = time.strftime("%Y-%m-%d")
+    if count["day"] != today:
+        count.update(day=today, count=0, users={})
+    return count
+
+
+def remaining():
+    """المتبقي للمستخدم الحالي من الأصوات الاحترافية اليوم."""
+    count = today_usage()
+    used = count["users"].get(current_user()["uid"], 0)
+    return max(0, min(USER_LIMIT - used, DAILY_LIMIT - count["count"]))
 
 
 def pro_speech(text, voice, dialect, style, path):
@@ -177,14 +194,8 @@ def pro_speech(text, voice, dialect, style, path):
     if not key:
         st.session_state.tts_error = "GEMINI_API_KEY غير موجود في Secrets"
         return False
-    if not is_admin():
-        count = usage()
-        today = time.strftime("%Y-%m-%d")
-        if count["day"] != today:
-            count.update(day=today, count=0)
-        if count["count"] >= DAILY_LIMIT:
-            return False
-        count["count"] += 1
+    if not is_admin() and remaining() <= 0:
+        return False
     body = {
         "contents": [{"role": "user", "parts": [{
             "text": text,
@@ -212,6 +223,10 @@ def pro_speech(text, voice, dialect, style, path):
                     file.setsampwidth(2)
                     file.setframerate(24000)
                     file.writeframes(data)
+            if not is_admin():
+                count, uid = today_usage(), current_user()["uid"]
+                count["count"] += 1
+                count["users"][uid] = count["users"].get(uid, 0) + 1
             return True
         except Exception as error:
             print("TTS", model, error)
@@ -219,8 +234,14 @@ def pro_speech(text, voice, dialect, style, path):
     return False
 
 
-def prepare(file):
-    """صورة أكبر قليلاً من الشاشة حتى يمكن تحريكها."""
+def prepare(file, folder, index):
+    """صورة أكبر قليلاً من الشاشة، أو مقطع فيديو."""
+    extension = os.path.splitext(file.name)[1].lower()
+    if extension in (".mp4", ".mov"):
+        path = os.path.join(folder, f"clip{index}{extension}")
+        with open(path, "wb") as target:
+            target.write(file.getvalue())
+        return VideoFileClip(path, audio=False)
     image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
     return ImageOps.fit(image, (int(W * 1.2), int(H * 1.2)))
 
@@ -234,6 +255,13 @@ def moving_frame(image, index, progress):
     return image.resize((W, H), Image.BILINEAR, box=(x, y, x + cw, y + ch))
 
 
+def scene(item, index, local, part):
+    if isinstance(item, Image.Image):
+        return moving_frame(item, index, min(local / part, 1))
+    moment = local % max(item.duration - 0.05, 0.05)
+    return ImageOps.fit(Image.fromarray(item.get_frame(moment)).convert("RGB"), (W, H))
+
+
 def make_video(images, audio_path, folder):
     audio = AudioFileClip(audio_path)
     part = audio.duration / len(images)
@@ -241,9 +269,9 @@ def make_video(images, audio_path, folder):
     def frame(t):
         i = min(int(t / part), len(images) - 1)
         local = t - i * part
-        current = moving_frame(images[i], i, min(local / part, 1))
+        current = scene(images[i], i, local, part)
         if i > 0 and local < FADE:
-            previous = moving_frame(images[i - 1], i - 1, 1)
+            previous = scene(images[i - 1], i - 1, part, part)
             current = Image.blend(previous, current, local / FADE)
         return np.asarray(current)
 
@@ -319,7 +347,8 @@ mark = " ✅" if user["verified"] else ""
 st.markdown(f'<p style="text-align:center">👤 {html.escape(user["name"])}{mark}</p>',
             unsafe_allow_html=True)
 st.title(label("title", "🎬 Lara.vo Video Maker"))
-files = st.file_uploader(t("الصور (حتى 6)", "Images (up to 6)"), type=["jpg", "jpeg", "png"],
+files = st.file_uploader(t("صور أو فيديو (حتى 6)", "Images or videos (up to 6)"),
+                         type=["jpg", "jpeg", "png", "mp4", "mov"],
                          accept_multiple_files=True)
 if admin:
     with st.expander(label("manage", "⚙️ Manage")):
@@ -353,9 +382,22 @@ dialect = st.selectbox(t("اللهجة", "Dialect"), DIALECTS)
 tone = st.selectbox(t("أسلوب الأداء", "Style"), list(STYLES))
 own = st.file_uploader(t("أو ارفع تسجيلك الصوتي (أفضل جودة)", "Or upload your recording"), type=["mp3", "m4a", "wav", "ogg"])
 
+counter = st.empty()
+
+
+def show_remaining():
+    if not admin:
+        counter.caption(f"🎙️ المتبقي لك اليوم: {remaining()} من {USER_LIMIT} أصوات احترافية")
+
+
+show_remaining()
+
 if st.button(label("make", "✨ Make video")):
     if not files:
-        st.warning("ارفع صورة واحدة على الأقل")
+        st.warning("ارفع صورة أو فيديو على الأقل")
+    elif any(f.name.lower().endswith((".mp4", ".mov")) and f.size > MAX_VIDEO_MB * 1024 * 1024
+             for f in files[:6]):
+        st.warning(f"حجم كل فيديو يجب ألا يتجاوز {MAX_VIDEO_MB} ميغابايت")
     elif not (own or text.strip()):
         st.warning("اكتب النص أو ارفع تسجيلاً")
     else:
@@ -374,7 +416,11 @@ if st.button(label("make", "✨ Make video")):
                             st.code(st.session_state.tts_error, language=None, wrap_lines=True)
                         path = os.path.join(folder, "voice.mp3")
                         edge_tts.Communicate(text.strip(), backup).save_sync(path)
-                data = make_video([prepare(f) for f in files[:6]], path, folder)
+                items = [prepare(f, folder, i) for i, f in enumerate(files[:6])]
+                data = make_video(items, path, folder)
+                for item in items:
+                    item.close()
+            show_remaining()
             st.video(data)
             st.download_button(label("download", "⬇️ Download"), data, "video.mp4", "video/mp4")
         except Exception as error:
