@@ -113,6 +113,8 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #escWheel{display:none;position:fixed;z-index:6;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;pointer-events:none;background:conic-gradient(#223 0 var(--z,63%),#3ddc6a 0 calc(var(--z,63%) + 10%),#223 0);-webkit-mask:radial-gradient(circle,#0000 40px,#000 41px);mask:radial-gradient(circle,#0000 40px,#000 41px)}
 #escNeedle{position:absolute;left:58px;top:0;width:4px;height:60px;background:#fff;transform-origin:bottom}
 #escInfo{display:none;position:fixed;z-index:6;left:50%;top:calc(50% + 70px);transform:translateX(-50%);background:#000b;color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;white-space:nowrap;pointer-events:none}
+#repair.gate{background:radial-gradient(#0b151ccc 56%,#0000 57%),conic-gradient(#ffc04d var(--v,0%),#ffffff40 0)}
+#sndBar{position:fixed;z-index:11;left:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -153,9 +155,9 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 <button id="pauseBtn">❚❚</button>
 <button id="repair"><span>✋</span><b id="repairText">تصليح</b></button>
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
-<div class="row"><button id="editBtn" class="secondary">تعديل الأزرار</button><button id="resume">متابعة</button><button id="again" class="secondary">إعادة المباراة</button><button id="home" class="secondary">القائمة الرئيسية</button></div></div></div>
+<div class="row"><button id="gfxBtn" class="secondary">الإعدادات: الصوت والكرافكس</button><button id="editBtn" class="secondary">تعديل الأزرار</button><button id="resume">متابعة</button><button id="again" class="secondary">إعادة المباراة</button><button id="home" class="secondary">القائمة الرئيسية</button></div></div></div>
 <div class="panel" id="result" style="display:none"><div class="card"><h1 id="resultTitle">انتهت المباراة</h1><p id="resultText" class="muted"></p><button id="retry" style="width:100%">إعادة المباراة</button><button id="home2" class="secondary" style="width:100%;margin-top:8px">القائمة الرئيسية</button></div></div>
-<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><button id="closeSettings">إغلاق</button></div></div>
+<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><div class="row"><button data-snd="music"></button><button data-snd="all"></button></div><p>الكرافكس</p><div class="row" id="gfxRow"><button data-q="low">منخفض</button><button data-q="mid">متوسط</button><button data-q="high">عالي</button></div><p>الفريم (FPS)</p><div class="row" id="fpsRow"><button data-f="30">30</button><button data-f="45">45</button><button data-f="60">60</button><button data-f="0">بلا حد</button></div><button id="closeSettings">إغلاق</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -379,7 +381,7 @@ function sync(dt){
   fadeWalls(ax/.02,az/.02,p,!first&&intro<=0)}
  camera.fov=first?78:64;camera.updateProjectionMatrix();poseAll();renderer.render(scene,camera);
 }
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.04,(now-last)/1000||0);last=now;
+function loop(now){requestAnimationFrame(loop);if(window.fpsCap){const step=1000/fpsCap;if(now<(window.due||0)-1)return;window.due=Math.max((window.due||0)+step,now-step)}const dt=Math.min(.04,(now-last)/1000||0);last=now;
  if(innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)return
  if(paused&&!net)return
  if(intro>0){intro-=dt;$('cinematicCount').textContent=Math.max(1,Math.ceil(intro));if(role==='killer')$('cinematicText').textContent='أنت القاتل... لا تدعهم يهربون';else $('cinematicText').textContent=intro>3?'هذا هو القاتل':'وأنت الناجي... استعد للهرب';if(intro<=0){active=true;$('cinematic').style.display='none'}}
@@ -568,9 +570,9 @@ function hud(){const p=player,me=net.slot;const g=me&&p.gen>=0?gens[p.gen]:null;
  $('prog').style.width=Math.min(100,g?g.progress:p.state==='carried'||p.state==='hooked'?p.bar:0)+'%'}
 function nearLocker(){const p=player;return lockers.some(q=>dist(p,q)<60)&&!gens.some(g=>!g.done&&!powered()&&dist(p,g)<60)&&!(powered()&&gates.some(g=>dist(p,g)<80))&&!(net&&net.S.some(a=>a!==p&&(a.state==='hooked'||a.state==='down')&&dist(p,a)<60))}
 function hideBtn(){const b=$('hide'),h=active&&role!=='killer'&&player.state==='hidden',show=h||(active&&role!=='killer'&&player.state==='free'&&nearLocker());b.style.display=show?'block':'none';if(show){b.textContent=h?'خروج':'اختباء';const r=$('repair').style;for(const k of['left','top','right','bottom','transform'])b.style[k]=r[k]}if(show)$('interact').style.visibility='hidden';return show}
-function tone(f,to,len,vol,type='triangle',wait=0){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)}
+function tone(f,to,len,vol,type='triangle',wait=0){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(sfxOut());o.start(t);o.stop(t+len)}
 let was={},last2=0,wind,stepAt,walked=0,chirp=3;
-function ambience(v){if(!audio)return;if(!wind){const b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=audio.createBufferSource(),f=audio.createBiquadFilter();wind=audio.createGain();src.buffer=b;src.loop=true;f.type='lowpass';f.frequency.value=380;wind.gain.value=0;src.connect(f).connect(wind).connect(audio.destination);src.start()}wind.gain.setTargetAtTime(v,audio.currentTime,.4)}
+function ambience(v){if(!audio)return;if(!wind){const b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=audio.createBufferSource(),f=audio.createBiquadFilter();wind=audio.createGain();src.buffer=b;src.loop=true;f.type='lowpass';f.frequency.value=380;wind.gain.value=0;src.connect(f).connect(wind).connect(sfxOut());src.start()}wind.gain.setTargetAtTime(v,audio.currentTime,.4)}
 function footsteps(dt){const me=role==='killer'?killer:player;ambience(.05);chirp-=dt;if(chirp<=0){chirp=2+Math.random()*5;for(let i=0;i<3;i++)tone(4200,3900,.05,.025,'sine',i*.09)}
  const d=stepAt?dist(me,stepAt):0;stepAt={x:me.x,y:me.y};if(d>40||!(role==='killer'||me.state==='free'))return;walked+=d;if(walked>55){walked=0;tone(role==='killer'?85:120,45,.09,role!=='killer'&&crouch?.04:.14)}}
 function sounds(){const now=performance.now(),dt=Math.min(.1,(now-last2)/1000);last2=now;if(!active||paused&&!net){was={};stepAt=null;ambience(0);return}
@@ -581,7 +583,7 @@ function sounds(){const now=performance.now(),dt=Math.min(.1,(now-last2)/1000);l
  if(role==='killer'||['dead','out'].includes(player.state))return;const d=dist(player,killer);beat-=dt;if(d<500&&beat<=0){beat=.35+d/550;const g=.25+.6*(1-d/500);for(const w of[0,.16]){tone(130,45,.14,g,'sine',w);tone(260,90,.07,g*.4,'triangle',w)}}}
 function ui(){sounds();if(editing)return;const t=active&&role!=='killer'&&player.state==='free'?(net?(player.gen>=0?{type:'gen',o:gens[player.gen]}:null):target()):null,w=t&&(t.type==='gen'||t.type==='gate'),b=$('repair');
  b.style.display=w?'flex':'none';$('interact').style.visibility=w?'hidden':'visible';if(!w){if(b.held){b.held=useHeld=false}hideBtn();return}$('hide').style.display='none';
- const v=t.type==='gen'?t.o.progress:t.o.p;b.style.setProperty('--n',(skill?skill.pos:0)+'%');b.style.setProperty('--z',(skill?skill.z:58)+'%');$('repairText').textContent=t.type==='gen'?'تصليح':'فتح';b.style.setProperty('--v',Math.min(100,v)+'%')}
+ const v=t.type==='gen'?t.o.progress:t.o.p;b.style.setProperty('--n',(skill?skill.pos:0)+'%');b.style.setProperty('--z',(skill?skill.z:58)+'%');$('repairText').textContent=t.type==='gen'?'تصليح':'فتح';b.style.setProperty('--v',Math.min(100,v)+'%');b.classList.toggle('gate',t.type==='gate')}
 function pause(v){if(v&&!active&&intro<=0)return;paused=v;useHeld=false;skill=null;joyEnd();$('pause').style.display=v?'flex':'none'}
 function home(){leave();active=false;intro=0;paused=false;skill=null;for(const i of['pause','result','hud','touch','cinematic','cameraToggle','repair','hide','skill','pauseBtn'])$(i).style.display='none';$('menu').style.display='flex'}
 function start(){
@@ -672,6 +674,33 @@ const booms=new WeakMap();
 (function boomStep(){requestAnimationFrame(boomStep);if(!net||!net.started||!scene)return;for(const g of gens){let b=booms.get(g);if(!b)booms.set(g,b={n:0,until:0});
 if((g.boom||0)>b.n){b.n=g.boom;if(net.slot===0){b.until=performance.now()+6000;if(!b.m){b.m=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,14,10),new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:.7,depthTest:false,fog:false}));b.m.renderOrder=999;b.m.position.set(g.x*.02,7,g.y*.02)}scene.add(b.m);tone(160,40,.6,.6,'sawtooth')}}
 if(b.m){const left=b.until-performance.now();b.m.visible=left>0;b.m.material.opacity=.45+.35*Math.sin(left/90)}}})();
+// الكرافكس والفريم
+let gq='high',gfxDone='';window.fpsCap=0;
+try{gq=localStorage.getItem('dlbGfx')||gq;fpsCap=+localStorage.getItem('dlbFps')||0}catch(e){}
+function gfx(){if(!renderer||!scene)return;const key=scene.uuid+gq;if(key===gfxDone)return;gfxDone=key;
+renderer.setPixelRatio(gq==='low'?.75:Math.min(devicePixelRatio||1,gq==='mid'?1:2));renderer.setSize(innerWidth,innerHeight);
+scene.traverse(o=>{if(!o.isLight||!o.shadow)return;if(o.userData.cast===undefined)o.userData.cast=o.castShadow;o.castShadow=o.userData.cast&&gq!=='low';
+const n=gq==='high'?2048:1024;if(o.isDirectionalLight&&o.shadow.mapSize.x!==n){o.shadow.mapSize.set(n,n);if(o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}}})}
+function gfxMark(){document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('secondary',b.dataset.q!==gq));document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('secondary',+b.dataset.f!==fpsCap))}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{gq=b.dataset.q;try{localStorage.setItem('dlbGfx',gq)}catch(e){}gfxMark();gfx()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fpsCap=+b.dataset.f;window.due=0;try{localStorage.setItem('dlbFps',fpsCap)}catch(e){}gfxMark()});
+$('gfxBtn').onclick=()=>$('settings').style.display='flex';$('closeSettings').onclick=()=>$('settings').style.display='none';
+const mg=document.createElement('button');mg.className='secondary';mg.textContent='⚙️ الإعدادات';mg.style.cssText='width:100%;margin-top:8px';mg.onclick=$('gfxBtn').onclick;($('menu').querySelector('.card')||$('menu')).appendChild(mg);
+gfxMark();setInterval(gfx,300);
+// الصوت: موسيقى اللوبي (ملف lobby.mp3 بجانب اللعبة) وكتم كل الصوت
+let musicOff=false,allOff=false,master=null;
+try{musicOff=localStorage.getItem('dlbMusicOff')==='1';allOff=localStorage.getItem('dlbMute')==='1'}catch(e){}
+function sfxOut(){if(!master){master=audio.createGain();master.connect(audio.destination)}master.gain.value=allOff?0:1;return master}
+const music=new Audio('lobby.mp3');music.loop=true;music.volume=.5;
+document.body.insertAdjacentHTML('beforeend','<div id="sndBar"><button data-snd="music" class="secondary"></button><button data-snd="all" class="secondary"></button></div>');
+const inLobby=()=>['menu','lobby'].some(i=>getComputedStyle($(i)).display!=='none');
+function sndSync(){const l=inLobby();$('sndBar').style.display=l?'flex':'none';
+if(l&&!active&&!musicOff&&!allOff&&!document.hidden){if(music.paused)music.play().catch(()=>{})}else if(!music.paused)music.pause()}
+function sndMark(){document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=b.dataset.snd==='music'?(musicOff?'🎵 تشغيل الموسيقى':'⏸️ إيقاف الموسيقى'):(allOff?'🔇 تشغيل الصوت':'🔊 كتم كل الصوت'))}
+document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{if(b.dataset.snd==='music')musicOff=!musicOff;else allOff=!allOff;
+try{localStorage.setItem('dlbMusicOff',+musicOff);localStorage.setItem('dlbMute',+allOff)}catch(e){}if(master)master.gain.value=allOff?0:1;sndMark();sndSync()});
+addEventListener('pointerup',sndSync);document.addEventListener('visibilitychange',sndSync);
+sndMark();sndSync();setInterval(sndSync,300);
 // الدردشة
 document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
 let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
