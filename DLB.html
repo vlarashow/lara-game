@@ -114,7 +114,6 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #escNeedle{position:absolute;left:58px;top:0;width:4px;height:60px;background:#fff;transform-origin:bottom}
 #escInfo{display:none;position:fixed;z-index:6;left:50%;top:calc(50% + 70px);transform:translateX(-50%);background:#000b;color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;white-space:nowrap;pointer-events:none}
 #repair.gate{background:radial-gradient(#0b151ccc 56%,#0000 57%),conic-gradient(#ffc04d var(--v,0%),#ffffff40 0)}
-#sndBar{position:fixed;z-index:11;left:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -692,9 +691,8 @@ let musicOff=false,allOff=false,master=null;
 try{musicOff=localStorage.getItem('dlbMusicOff')==='1';allOff=localStorage.getItem('dlbMute')==='1'}catch(e){}
 function sfxOut(){if(!master){master=audio.createGain();master.connect(audio.destination)}master.gain.value=allOff?0:1;return master}
 const music=new Audio('lobby.mp3');music.loop=true;music.volume=.5;
-document.body.insertAdjacentHTML('beforeend','<div id="sndBar"><button data-snd="music" class="secondary"></button><button data-snd="all" class="secondary"></button></div>');
 const inLobby=()=>['menu','lobby'].some(i=>getComputedStyle($(i)).display!=='none');
-function sndSync(){const l=inLobby();$('sndBar').style.display=l?'flex':'none';
+function sndSync(){const l=inLobby();
 if(l&&!active&&!musicOff&&!allOff&&!document.hidden){if(music.paused)music.play().catch(()=>{})}else if(!music.paused)music.pause()}
 function sndMark(){document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=b.dataset.snd==='music'?(musicOff?'🎵 تشغيل الموسيقى':'⏸️ إيقاف الموسيقى'):(allOff?'🔇 تشغيل الصوت':'🔊 كتم كل الصوت'))}
 document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{if(b.dataset.snd==='music')musicOff=!musicOff;else allOff=!allOff;
