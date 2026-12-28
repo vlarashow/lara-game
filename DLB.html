@@ -109,6 +109,10 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #chatBtn{display:none;position:fixed;z-index:11;top:calc(116px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:6px 10px;font-size:12px}
 #chat{display:none;position:fixed;z-index:20;right:8px;top:8px;width:min(320px,90vw);height:min(300px,80%);flex-direction:column;gap:6px;background:#071018f2;border:1px solid #667781;border-radius:10px;padding:8px;color:#fff;font-size:13px}
 #chat .bar,#cForm{display:flex;gap:6px}#chat button{padding:5px 9px;font-size:12px}#chat button.on{background:#c96a2e}#cClose{margin-inline-start:auto}#cLog{flex:1;overflow-y:auto;overflow-wrap:anywhere}#cText{flex:1;min-width:0;font-size:16px;-webkit-user-select:text;user-select:text}
+#escBtn{display:none;position:fixed;z-index:6;right:calc(100px + env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px));width:78px;height:78px;border-radius:50%;background:#2f7d4a;color:#fff;border:2px solid #fff8;touch-action:none}
+#escWheel{display:none;position:fixed;z-index:6;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;pointer-events:none;background:conic-gradient(#223 0 63%,#3ddc6a 63% 73%,#223 73%);-webkit-mask:radial-gradient(circle,#0000 40px,#000 41px);mask:radial-gradient(circle,#0000 40px,#000 41px)}
+#escNeedle{position:absolute;left:58px;top:0;width:4px;height:60px;background:#fff;transform-origin:bottom}
+#escInfo{display:none;position:fixed;z-index:6;left:50%;top:calc(50% + 70px);transform:translateX(-50%);background:#000b;color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;white-space:nowrap;pointer-events:none}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -217,7 +221,7 @@ function target(){
 function use(){
  if(net&&!net.sim){if(active)net.press.u++;return}
  if(!active)return;if(role==='killer')return act();
- if(player.state==='carried'){player.bar+=5;return}
+ if(player.state==='carried')return;
  if(player.state==='hooked'){player.bar+=player.hooks>1?3:6;return}
  const t=target();if(!t)return;
  if(t.type==='locker'){player.state='hidden';player.x=t.o.x;player.y=t.o.y;if(killer.mode==='chase'&&sight(killer,t.o))killer.goal={x:t.o.x,y:t.o.y,locker:true}}
@@ -260,10 +264,11 @@ function update(dt){
  if(p.state==='free'&&powered()&&gates.some(g=>g.p>=100&&dist(p,g)<45))return end('نجوت!','عبرت بوابة الخروج.');
 
  if(role==='team'){teamStep(dt);if(!active)return}else{
+ if(p.state!=='carried')p.esc=p.miss=0;
  const d=dist(k,p),angle=Math.abs(Math.atan2(Math.sin(Math.atan2(p.y-k.y,p.x-k.x)-k.face),Math.cos(Math.atan2(p.y-k.y,p.x-k.x)-k.face)));
  const sees=p.state==='free'&&sight(k,p)&&(crouch?(d<60||(d<200&&angle<.8)):(d<90||(d<430*skillOf()&&angle<1.1)));
  if(p.state==='carried'){
-  const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,105,dt);p.x=k.x;p.y=k.y;p.bar+=dt*2;
+  const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,105,dt);p.x=k.x;p.y=k.y;
   if(p.bar>=100){p.state='free';p.hp=1;p.inv=2;p.boost=1;k.stun=3;k.mode='chase';toast('أفلتّ من قبضته!')}
   else if(dist(k,h)<40){p.state='hooked';p.hooks++;p.bar=0;p.time=25;p.x=h.x;p.y=h.y;if(p.hooks>=3)return end('تمت التضحية بك','علقك القاتل للمرة الثالثة.')}
  }else if(p.state==='hooked'){
@@ -275,7 +280,7 @@ function update(dt){
   if(sees){k.mode='chase';k.seen=3;k.goal={x:p.x,y:p.y}}
   else if(p.noise>0||(run&&d<300)){k.mode='search';k.seen=4;k.goal={x:p.x,y:p.y}}
   else k.seen-=dt;
-  if(p.state==='down'){go(p,120,dt);if(dist(k,p)<35){p.state='carried';p.bar=0;toast('حملك! اضغط تفاعل بسرعة للإفلات')}}
+  if(p.state==='down'){go(p,120,dt);if(dist(k,p)<35){p.state='carried';p.bar=0;toast('حملك القاتل!')}}
   else{
    const pal=pallets.find(q=>q.dropped&&!q.broken&&dist(k,q)<75);
    if(pal&&k.mode!=='patrol'){k.work+=dt;if(k.work>2){pal.broken=true;k.work=0;k.repath=0}}
@@ -292,7 +297,7 @@ function update(dt){
  $('danger').textContent=near<220?'❤ قلبك يخفق بشدة':near<450?'♡ القاتل قريب':'الهدوء...';
  $('objective').textContent=powered()?'افتح إحدى البوابتين':`المولدات المتبقية: ${need()-gens.filter(g=>g.done).length}`;
  const bar=p.state==='carried'||p.state==='hooked'?p.bar:t&&(t.type==='gen'?t.o.progress:t.type==='gate'?t.o.p:0);
- $('hint').textContent=p.state==='carried'?'اضغط تفاعل بسرعة':p.state==='hooked'?`اضغط بسرعة! ${Math.ceil(p.time)} ث`:p.state==='down'?'ازحف مبتعداً':t?t.label:seek();
+ $('hint').textContent=p.state==='carried'?'اضغط مطولاً على «إفلات»':p.state==='hooked'?`اضغط بسرعة! ${Math.ceil(p.time)} ث`:p.state==='down'?'ازحف مبتعداً':t?t.label:seek();
  $('prog').style.width=Math.min(100,bar||0)+'%';
  $('health').textContent=(p.hp===2?'سليم':p.hp===1?'مصاب':'ساقط')+' · مرات الخطاف '+p.hooks+'/3';
  $('stamina').style.width=stamina+'%';
@@ -392,9 +397,11 @@ function act(){if(!active)return;const k=killer,c=carried();let o;
  else if(o=team.find(v=>v.state==='hidden'&&dist(k,v)<70)){o.state='down';toast('سحبته من الخزانة')}
  else if(o=pallets.find(p=>p.dropped&&!p.broken&&dist(k,p)<90)){o.broken=true;cd.hit=1.5}
  else if(o=gens.find(g=>!g.done&&g.progress>0&&dist(k,g)<80)){o.progress=Math.max(0,o.progress-25);toast('أتلفت المولد')}}
-function recover(v,dt){v.noPick=Math.max(0,(v.noPick||0)-dt);if(v.state==='free')v.kept=0;if(v.state!=='down'){v.downT=0;return}v.downT=(v.downT||0)+dt;if(v.downT>=30){v.state='free';v.hp=1;v.inv=3;v.boost=1.5;v.downT=v.kept=0;toast('نهض ناجٍ من جديد')}}
-function survivorAI(v,dt){recover(v,dt);const k=killer;v.inv-=dt;v.boost-=dt;
- if(v.state==='carried'){v.x=k.x;v.y=k.y;v.bar+=6*dt;if(v.bar>=100){v.state='free';v.hp=1;v.inv=2;v.boost=2;k.stun=2.5;toast('أفلت الناجي منك')}return}
+function recover(v,dt){if(v.state!=='carried')v.esc=v.miss=v.ct=0;v.noPick=Math.max(0,(v.noPick||0)-dt);if(v.state==='free')v.kept=0;if(v.state!=='down'){v.downT=0;return}v.downT=(v.downT||0)+dt;if(v.downT>=30){v.state='free';v.hp=1;v.inv=3;v.boost=1.5;v.downT=v.kept=0;toast('نهض ناجٍ من جديد')}}
+function escapeCarry(v){v.state='free';v.hp=1;v.inv=3;v.boost=1.5;v.kept=v.bar=0;killer.stun=3;toast('أفلت ناجٍ من القاتل!')}
+function escTry(v,ok){if(v.state!=='carried'||(v.miss||0)>=4)return;if(ok){v.esc=(v.esc||0)+1;if(v.esc>=3)escapeCarry(v)}else{v.esc=0;v.miss=(v.miss||0)+1}}
+function survivorAI(v,dt){recover(v,dt);if(v.state==='carried'){v.ct=(v.ct||0)+dt;if(v.ct>=40)return escapeCarry(v)}const k=killer;v.inv-=dt;v.boost-=dt;
+ if(v.state==='carried'){v.x=k.x;v.y=k.y;return}
  if(v.state==='hooked'){v.time-=dt;if(v.time<=0)v.state='dead';return}
  if(v.state!=='free')return;
  const d=dist(k,v),sp=v.boost>0?215:v.hp<2?125:140;
@@ -419,7 +426,7 @@ function hunt(dt){const k=killer;cd.hit-=dt;cd.axe-=dt;
  $('stamina').style.width=$('prog').style.width=Math.max(0,100-cd.axe*20)+'%';}
 function teamStep(dt){const k=killer,p=player,all=[p,...team];
  for(const v of team)survivorAI(v,dt);
- recover(p,dt);if(p.state==='carried'){p.x=k.x;p.y=k.y;p.bar+=2*dt;if(p.bar>=100){p.state='free';p.hp=1;p.inv=2;p.boost=1.5;k.stun=3;toast('أفلتّ من قبضته!')}}
+ recover(p,dt);if(p.state==='carried'){p.x=k.x;p.y=k.y;}
  if(p.state==='hooked'){p.time-=dt;p.bar=Math.max(0,p.bar-9*dt);if(p.hooks<2&&p.bar>=100){p.state='free';p.hp=1;p.inv=4;p.boost=1.5;toast('حررت نفسك')}else if(p.time<=0)return end('تمت التضحية بك','لم يصل فريقك في الوقت المناسب.')}
  botKiller(dt,all,p)}
 function botKiller(dt,all,p){const k=killer;
@@ -512,8 +519,8 @@ function netStart(slot){net.slot=slot;net.started=true;role=slot?'team':'killer'
  active=false;intro=6;$('lobby').style.display=$('menu').style.display=$('result').style.display='none';$('hud').style.display='flex';$('pauseBtn').style.display='block';$('cinematic').style.display='flex';if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex'}
 function myInput(){let x=joy.x,y=joy.y;if(keys.KeyW)y--;if(keys.KeyS)y++;if(keys.KeyA)x--;if(keys.KeyD)x++;const l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l,yaw,hold:!!(useHeld||keys.KeyE),run:!!(sprintHeld||keys.ShiftLeft),low:crouch,sk:net.sk,p:{...net.press},seq:net.seq=(net.seq||0)+1,w:net.slot?player.warp||0:0,pos:net.isHost?null:(e=>[e.x,e.y])(net.slot?player:killer)}}
 const okPos=(e,p)=>p&&Math.hypot(e.x-p[0],e.y-p[1])<120&&!solid(p[0],p[1],e.r||14);
-function human(v,o,n,dt){recover(v,dt);v.inv-=dt;v.boost-=dt;const tap=k=>o.p[k]-(n[k]||0);
- if(v.state==='carried'){v.x=killer.x;v.y=killer.y;v.bar+=tap('u')*5+2*dt;if(v.bar>=100){v.state='free';v.hp=1;v.inv=2;v.boost=1.5;killer.stun=3}return}
+function human(v,o,n,dt){recover(v,dt);for(const[k,ok]of[['e',true],['m',false]])if((o.p[k]||0)>(n[k]||0))escTry(v,ok);v.inv-=dt;v.boost-=dt;const tap=k=>o.p[k]-(n[k]||0);
+ if(v.state==='carried'){v.x=killer.x;v.y=killer.y;return}
  if(v.state==='hooked'){v.time-=dt;v.bar=Math.max(0,v.bar+tap('u')*6-9*dt);if(v.hooks<2&&v.bar>=100){v.state='free';v.hp=1;v.inv=4}else if(v.time<=0)v.state='dead';return}
  if(v.state==='hidden'){v.label='اضغط «تفاعل» للخروج';if(tap('u'))v.state='free';return}
  if(v.state!=='free'&&v.state!=='down')return;
@@ -554,7 +561,7 @@ function apply(d){if(!net.S||d.seq<=net.got)return;net.got=d.seq;d.S.forEach((v,
  net.meshes.forEach((m,i)=>{m.visible=!!d.ax[i];if(d.ax[i])m.position.set(d.ax[i][0]*.02,1.4,d.ax[i][1]*.02)});if(d.over){active=false;end('انتهت المباراة',d.over)}}
 function hud(){const p=player,me=net.slot;const g=me&&p.gen>=0?gens[p.gen]:null;skill=g&&net.sk>0?{pos:net.sk}:null;
  $('objective').textContent=powered()?'افتح إحدى البوابتين':`المولدات: ${gens.filter(g=>g.done).length}/5`;
- $('hint').textContent=!me?'طارد الناجين':p.state==='carried'||p.state==='hooked'?'اضغط «تفاعل» بسرعة':p.state==='dead'?'تمت التضحية بك':p.state==='out'?'نجوت':p.state==='hidden'?p.label:p.label||seek();
+ $('hint').textContent=!me?'طارد الناجين':p.state==='carried'?'اضغط مطولاً على «إفلات»':p.state==='hooked'?'اضغط «تفاعل» بسرعة':p.state==='dead'?'تمت التضحية بك':p.state==='out'?'نجوت':p.state==='hidden'?p.label:p.label||seek();
  $('health').textContent=me?(p.hp===2?'سليم':p.hp===1?'مصاب':'ساقط')+' · مرات الخطاف '+p.hooks+'/3':'التضحيات: '+net.S.filter(v=>v.state==='dead').length;
  $('danger').textContent=me?(dist(p,killer)<450?'♡ القاتل قريب':'الهدوء...'):(cd.axe>0?'الفأس '+Math.ceil(cd.axe)+' ث':'الفأس جاهز');
  $('stamina').style.width=(me?p.st:Math.max(0,100-cd.axe*20))+'%';
@@ -648,6 +655,18 @@ list.forEach((e,i)=>{const old=hookSeen.get(e);hookSeen.set(e,e.hooks);
 if(old!==undefined&&e.hooks>old){hookNote.textContent=(e.hooks>=3?'💀 تمت التضحية بـ ':'🪝 تم تعليق ')+who(e,i);hookNote.style.display='block';clearTimeout(noteTimer);noteTimer=setTimeout(()=>hookNote.style.display='none',3500)}
 if(e.state==='carried'&&net&&net.slot===0&&net.names&&net.names[i+1])held=net.names[i+1]});
 holdNote.textContent='تحمل: '+held;holdNote.style.display=held&&active?'block':'none'},100);
+// الإفلات من القاتل: اضغط مطولاً ثم ارفع إصبعك داخل الأخضر (63-73)
+document.body.insertAdjacentHTML('beforeend','<button id="escBtn">إفلات</button><div id="escWheel"><div id="escNeedle"></div></div><div id="escInfo"></div>');
+let escStart=0;const escPos=()=>(performance.now()-escStart)*.055%100;
+movable.push('escBtn');
+$('escBtn').onpointerdown=e=>{e.preventDefault();if(editing)return;e.target.setPointerCapture(e.pointerId);escStart=performance.now()};
+$('escBtn').onpointercancel=()=>escStart=0;
+$('escBtn').onpointerup=()=>{if(!escStart)return;const held=performance.now()-escStart,x=escPos();escStart=0;if(held<250)return;const ok=x>=63&&x<=73;
+if(net)net.press[ok?'e':'m']=(net.press[ok?'e':'m']||0)+1;else escTry(player,ok);toast(ok?'ممتاز!':'أخطأت! عاد العداد إلى الصفر')};
+(function escStep(){requestAnimationFrame(escStep);const c=active&&role!=='killer'&&player&&player.state==='carried',can=c&&(player.miss||0)<4;
+if(!can)escStart=0;$('escBtn').style.display=can||editing?'block':'none';$('escWheel').style.display=escStart?'block':'none';
+if(escStart)$('escNeedle').style.transform='rotate('+escPos()*3.6+'deg)';
+$('escInfo').style.display=c?'block':'none';if(c)$('escInfo').textContent=can?`الإفلات ${player.esc||0}/3 · الأخطاء ${player.miss||0}/4`:'لم يعد بإمكانك الإفلات'})();
 // الدردشة
 document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
 let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
