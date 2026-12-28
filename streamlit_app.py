@@ -171,8 +171,10 @@ def usage():
 
 def pro_speech(text, voice, dialect, style, path):
     """يولّد صوتاً طبيعياً بـ Gemini، ويعيد False إذا تعذر."""
+    st.session_state.tts_error = ""
     key = secret("GEMINI_API_KEY")
     if not key:
+        st.session_state.tts_error = "GEMINI_API_KEY غير موجود في Secrets"
         return False
     if not is_admin():
         count = usage()
@@ -207,6 +209,7 @@ def pro_speech(text, voice, dialect, style, path):
             return True
         except Exception as error:
             print("TTS", model, error)
+            st.session_state.tts_error += f"{model}: {str(error)[:250]}\n\n"
     return False
 
 
@@ -361,6 +364,8 @@ if st.button(label("make", "✨ Make video")):
                     path = os.path.join(folder, "voice.wav")
                     if not pro_speech(text.strip(), name, dialect, tone, path):
                         st.info("الصوت الاحترافي غير متاح الآن، استُخدم الصوت العادي")
+                        if is_admin():
+                            st.code(st.session_state.tts_error, language=None, wrap_lines=True)
                         path = os.path.join(folder, "voice.mp3")
                         edge_tts.Communicate(text.strip(), backup).save_sync(path)
                 data = make_video([prepare(f) for f in files[:6]], path, folder)
