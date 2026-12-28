@@ -100,6 +100,7 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #cameraToggle{top:72px;padding:6px 9px;font-size:11px}
 #toast{top:80px}
 #levelChoice{margin:0 0 8px;gap:6px}#levelChoice button{padding:6px}#levelChoice button.selected{background:linear-gradient(135deg,#d87938,#a93d31)}
+#joinBox{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;border-radius:11px;background:linear-gradient(135deg,#f28a3b,#d94d38)}#joinBox #join{flex:none;background:none;padding:8px}#joinBox #code{width:105px;margin:0;padding:7px;text-align:center}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -136,7 +137,7 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 <p class="muted">العصا يسار الشاشة، والسحب يميناً للنظر. الكمبيوتر: WASD، وE للتصليح، وC للجلوس.</p></div></div></div>
 <div id="editBar"><b>اسحب، والمس زراً لتغيير حجمه</b><input id="size" type="range" min="0.6" max="1.7" step="0.1" value="1" aria-label="حجم الزر"><button id="editDone">تم</button><button id="editReset" class="secondary">الافتراضي</button></div>
 <div class="panel" id="help" style="display:none"><div class="card"><h2>🏃 الناجي</h2><div class="tiles"><div><b>🕹️</b><span>تحرك بالعصا، و«ركض» للهرب</span></div><div><b>🧎</b><span>زر الجلوس يخفي خطواتك</span></div><div><b>⚙️</b><span>استمر بضغط «تصليح» عند المولد، وانتبه للمنطقة الخضراء</span></div><div><b>🚪</b><span>بعد المولدات افتح بوابة واهرب</span></div><div><b>🗄️</b><span>«اختباء» عند الخزانة و«خروج» للمغادرة</span></div><div><b>🪵</b><span>أسقط الحاجز على القاتل أو اقفز من النافذة</span></div><div><b>🤝</b><span>استمر بضغط «تفاعل» لإنقاذ زميلك</span></div><div><b>❤️</b><span>نبض القلب يعني أن القاتل قريب</span></div></div><h2>🔪 القاتل</h2><div class="tiles"><div><b>🔪</b><span>«ضربة» مرتين تُسقط الناجي</span></div><div><b>💪</b><span>«حمل» ثم خذه إلى الخطاف</span></div><div><b>🪓</b><span>ارمِ الفأس من بعيد</span></div><div><b>👀</b><span>اقترب من الخزانة لترى من فيها واسحبه</span></div></div><button id="helpClose" style="width:100%">فهمت</button></div></div><button id="hide"></button><div class="panel" id="lobby" style="display:none"><div class="card"><h2>أونلاين</h2>
-<div class="row"><button id="host">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="join">انضمام</button></div><p class="muted" id="netState"></p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
+<div class="row"><button id="host">إنشاء غرفة</button><div id="joinBox"><button id="join">انضمام</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"></div><button id="quick" style="flex-basis:100%">⚡ انضمام سريع</button></div><p class="muted" id="netState"></p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
 <button id="pauseBtn">❚❚</button>
 <button id="repair"><span>✋</span><b id="repairText">تصليح</b></button>
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
@@ -455,27 +456,43 @@ function leave(){if(!net)return;const n=net;net=null;try{n.peer.destroy()}catch(
 function lobby(){$('menu').style.display='none';$('lobby').style.display='flex';$('go').style.display='none';inRoom(false);say('اختر دورك')}
 function makeNet(id){if(!window.Peer){say('تعذر تحميل خدمة الاتصال، تحقق من الإنترنت');return}leave();
  net={peer:id?new Peer(id):new Peer(),press:{u:0,v:0,h:0,x:0},conns:[],inputs:[],seen:[],slot:0,sim:false,t:0,meshes:[]};
- net.peer.on('error',()=>{inRoom(false);say('فشل الاتصال، تأكد من الرمز وحاول مجدداً')});return net}
+ net.peer.on('error',e=>{if(net&&net.pub&&e.type==='unavailable-id')return quick();inRoom(false);say('فشل الاتصال، تأكد من الرمز وحاول مجدداً')});return net}
 function freeSlot(w){const used=[net.slot,...net.conns.map(c=>c.slot)];return(w?[1,2,3,4,0]:[0,1,2,3,4]).find(i=>!used.includes(i))}
 function full(){try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
-function inRoom(v){for(const i of['host','join','code'])$(i).style.display=v?'none':'';if(!v)$('roles').style.display=$('share').style.display='none'}
+function inRoom(v){for(const i of['host','joinBox','quick'])$(i).style.display=v?'none':'';if(!v)$('roles').style.display=$('share').style.display='none'}
 function showRoom(r){net.code=r.c;net.me=r.me;$('roles').style.display='flex';$('share').style.display='';say('رمز الغرفة: '+r.c+' · اللاعبون: '+r.n);
  const k=$('rk');k.disabled=r.k&&r.me!==0;k.classList.toggle('on',r.me===0);$('rs').classList.toggle('on',r.me!==0);k.querySelector('small').textContent=r.me===0?'أنت القاتل':r.k?'محجوز':'';$('rs').querySelector('small').textContent=r.me?'أنت ناجٍ':''}
 function sync_room(){const n=net,k=[n.slot,...n.conns.map(c=>c.slot)].includes(0),r=me=>({c:n.code,me,k,n:n.conns.length+1});for(const c of n.conns)if(c.open)c.send({room:r(c.slot)});showRoom(r(n.slot))}
 function choose(w){const n=net;if(!n||n.started)return;if(!n.isHost){if(n.host&&n.host.open)n.host.send({pick:w});return}setSlot(n,w);sync_room()}
 function setSlot(o,w){const used=[net.slot,...net.conns.map(c=>c.slot)];if(w===0){if(!used.includes(0))o.slot=0}else if(o.slot===0){const f=[1,2,3,4].find(i=>!used.includes(i));if(f)o.slot=f}}
-function host(){full();const c=code4(),n=makeNet('dlb26-'+c);if(!n)return;n.isHost=true;n.code=c;n.slot=1;inRoom(true);say('جارٍ إنشاء الغرفة...');
+function host(p){full();const pub=typeof p==='string',c=pub?p:code4(),n=makeNet('dlb26-'+c);if(!n)return;n.pub=pub;n.isHost=true;n.code=c;n.slot=1;inRoom(true);say('جارٍ إنشاء الغرفة...');
  n.peer.on('open',()=>{sync_room();$('go').style.display='block'});
  n.peer.on('connection',cn=>{cn.on('data',d=>{if(net!==n)return;
    if(d.hello){if(n.started)return cn.close();cn.ch=d.ch;cn.slot=freeSlot(1);if(cn.slot==null)return cn.close();n.conns.push(cn);sync_room()}
    else if(cn.slot==null)return;else if(d.ch){cn.ch=d.ch}else if(d.pick!=null){if(!n.started){setSlot(cn,d.pick);sync_room()}}
    else if(!(d.seq<=cn.seq)){cn.seq=d.seq;n.inputs[cn.slot]=d}});
   cn.on('close',()=>{if(net!==n||!n.conns.includes(cn))return;n.conns=n.conns.filter(x=>x!==cn);delete n.inputs[cn.slot];if(!n.started)sync_room()})})}
-function join(){full();const c=$('code').value.trim(),n=makeNet();if(!n)return;inRoom(true);say('جارٍ الانضمام...');
+function join(){const c=$('code').value.trim();if(!/^\d{4}$/.test(c))return say('اكتب رمزاً من 4 أرقام');full();const n=makeNet();if(!n)return;inRoom(true);say('جارٍ الانضمام...');
  n.peer.on('open',()=>{const cn=n.peer.connect('dlb26-'+c,{reliable:false});n.host=cn;
   cn.on('open',()=>cn.send({hello:1,ch:myChar}));
   cn.on('data',d=>{if(net!==n)return;if(d.room){if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;netStart(d.start)}else apply(d)});
   cn.on('close',()=>{if(net===n){home();toast('انتهت الغرفة')}})})}
+// الغرف العامة تستخدم الرموز 0001-0012 (الغرف الخاصة تبدأ من 1000)
+const PUB=Array.from({length:12},(_,i)=>String(i+1).padStart(4,'0'));
+function quick(){full();const n=makeNet();if(!n)return;inRoom(true);say('جارٍ البحث عن لاعبين...');
+ const ready=[],seen=new Set();let cur=null,done=false,timer;
+ const next=()=>{if(net!==n||done||cur)return;const x=ready.shift();if(!x)return;cur=x.cn;cur.send({hello:1,ch:myChar});
+  timer=setTimeout(()=>{const old=cur;cur=null;old.close();next()},3000)};
+ n.peer.removeAllListeners('error');
+ n.peer.on('error',e=>{if(net===n&&!done&&e.type!=='peer-unavailable'){inRoom(false);say('فشل الاتصال، حاول مجدداً');leave()}});
+ n.peer.on('open',()=>{for(const c of PUB){const cn=n.peer.connect('dlb26-'+c,{reliable:false});
+   cn.on('open',()=>{if(done)return cn.close();seen.add(c);ready.push({cn});next()});
+   cn.on('data',d=>{if(net!==n)return;if(!done){if(!d.room||cn!==cur)return;done=true;n.host=cn;clearTimeout(timer)}
+     if(d.room){if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;netStart(d.start)}else apply(d)});
+   cn.on('close',()=>{if(net!==n)return;if(done){if(cn===n.host){home();toast('انتهت الغرفة')}}else if(cn===cur){clearTimeout(timer);cur=null;next()}})}
+  setTimeout(function end(){if(net!==n||done)return;if(cur||ready.length)return setTimeout(end,1000);
+   const free=PUB.filter(c=>!seen.has(c));if(!free.length){inRoom(false);say('كل الغرف ممتلئة، حاول بعد قليل');return leave()}
+   host(free[Math.random()*free.length|0])},7000)})}
 function view(){const i=net.slot;if(i){player=net.S[i-1];team=net.S.filter(v=>v!==player)}else team=net.S}
 function netStart(slot){net.slot=slot;net.started=true;role=slot?'team':'killer';build();init3d();setupRole();layout();killer.x=1500;killer.y=1140;
  net.S=[[430,1000],[500,1090],[580,950],[450,900]].map((a,i)=>({i,x:a[0],y:a[1],r:14,face:0,hp:2,state:'free',hooks:0,inv:0,boost:0,path:[],repath:0,help:0,bar:0,noise:0,st:100,sk:0,held:0}));view();dress();
@@ -564,7 +581,8 @@ $('size').oninput=e=>{if(!sel)return;$(sel).style.transform=`scale(${e.target.va
 $('editBtn').onclick=()=>edit(true);$('editDone').onclick=()=>edit(false);$('editReset').onclick=()=>{try{localStorage.removeItem('btns2')}catch(e){}layout()};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setCam(b.dataset.camera));
 $('hide').onpointerdown=e=>{e.preventDefault();use()};
-$('rk').onclick=()=>choose(0);$('rs').onclick=()=>choose(1);
+$('quick').onclick=quick;
+$('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};$('rk').onclick=()=>choose(0);$('rs').onclick=()=>choose(1);
 $('share').onclick=async()=>{if(!location.protocol.startsWith('http'))return say('ارفع اللعبة على موقع أولاً ليعمل الرابط · الرمز: '+net.code);const url=location.origin+location.pathname+'?room='+net.code;try{if(navigator.share)await navigator.share({title:'لا تلتفت',url});else{await navigator.clipboard.writeText(url);say('تم نسخ الرابط')}}catch(e){if(e.name!=='AbortError')say(url)}};
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}},true);
 function setChar(c){myChar=c;try{localStorage.setItem('dlbChar',c)}catch(e){}document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on',b.dataset.ch===c));if(net&&!net.isHost&&net.host&&net.host.open)net.host.send({ch:c})}
