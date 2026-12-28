@@ -90,6 +90,8 @@ button.secondary{background:#273642;border:1px solid #52616c}button:disabled{opa
 canvas{touch-action:none}html,body{overscroll-behavior:none}
 #roles{gap:10px;justify-content:center;margin:6px 0}.rc{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;border:2px solid #52616c;border-radius:14px;background:#111c26;color:#fff}.rc b{font-size:26px}.rc small{font-size:11px;min-height:14px}#rk.on{border-color:#e0483c;background:#4a1714}#rs.on{border-color:#3ddc84;background:#12382a}.rc:disabled{filter:grayscale(1);opacity:.4}#lobby .card{max-height:96vh;overflow:auto}
 #hide{display:none;position:fixed;z-index:8;right:16px;bottom:174px;width:92px;height:92px;margin:0;padding:0;border-radius:50%;border:3px solid #ffc04d;background:#0b151ce6;color:#fff;font-size:18px;touch-action:none}
+#help{z-index:30}#help .card,#menu .card{max-height:94vh;overflow:auto}#help h2{margin:8px 0;font-size:18px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.tiles div{background:#111c26;border-radius:12px;padding:8px;text-align:center;color:#fff}.tiles b{display:block;font-size:30px}.tiles span{font-size:12px;line-height:1.5}
+.chars{display:flex;gap:10px;justify-content:center;margin:6px 0}.chars button{display:flex;align-items:center;gap:6px;background:#111c26;color:#fff;border:2px solid #52616c;border-radius:14px;padding:4px 12px;margin:0}.chars button.on{border-color:#ffc04d;background:#3a2d16}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -122,11 +124,11 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 <path fill="#030708" d="M0 215q200-18 400 0v25H0z"/></svg><div>
 <h1>لا تلتفت</h1><p class="muted">شغّل المولدات، افتح البوابة، واهرب.</p>
 <div id="roleChoice" class="row"><button class="secondary selected" data-role="survivor">ناجٍ فردي</button><button class="secondary" data-role="team">ناجٍ مع فريق</button><button class="secondary" data-role="killer">قاتل ضد 4</button></div>
-<button id="start" style="width:100%">ابدأ المباراة</button><button id="onlineBtn" class="secondary" style="width:100%;margin-top:6px">أونلاين مع الأصدقاء</button>
+<div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><button id="start" style="width:100%">ابدأ المباراة</button><button id="onlineBtn" class="secondary" style="width:100%;margin-top:6px">أونلاين مع الأصدقاء</button><button class="secondary helpBtn" style="width:100%;margin-top:6px">📖 طريقة اللعب</button>
 <p class="muted">العصا يسار الشاشة، والسحب يميناً للنظر. الكمبيوتر: WASD، وE للتصليح، وC للجلوس.</p></div></div></div>
 <div id="editBar"><b>اسحب، والمس زراً لتغيير حجمه</b><input id="size" type="range" min="0.6" max="1.7" step="0.1" value="1" aria-label="حجم الزر"><button id="editDone">تم</button><button id="editReset" class="secondary">الافتراضي</button></div>
-<button id="hide"></button><div class="panel" id="lobby" style="display:none"><div class="card"><h2>أونلاين</h2>
-<div class="row"><button id="host">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="join">انضمام</button></div><p class="muted" id="netState"></p><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
+<div class="panel" id="help" style="display:none"><div class="card"><h2>🏃 الناجي</h2><div class="tiles"><div><b>🕹️</b><span>تحرك بالعصا، و«ركض» للهرب</span></div><div><b>🧎</b><span>زر الجلوس يخفي خطواتك</span></div><div><b>⚙️</b><span>استمر بضغط «تصليح» عند المولد، وانتبه للمنطقة الخضراء</span></div><div><b>🚪</b><span>بعد المولدات افتح بوابة واهرب</span></div><div><b>🗄️</b><span>«اختباء» عند الخزانة و«خروج» للمغادرة</span></div><div><b>🪵</b><span>أسقط الحاجز على القاتل أو اقفز من النافذة</span></div><div><b>🤝</b><span>استمر بضغط «تفاعل» لإنقاذ زميلك</span></div><div><b>❤️</b><span>نبض القلب يعني أن القاتل قريب</span></div></div><h2>🔪 القاتل</h2><div class="tiles"><div><b>🔪</b><span>«ضربة» مرتين تُسقط الناجي</span></div><div><b>💪</b><span>«حمل» ثم خذه إلى الخطاف</span></div><div><b>🪓</b><span>ارمِ الفأس من بعيد</span></div><div><b>👀</b><span>اقترب من الخزانة لترى من فيها واسحبه</span></div></div><button id="helpClose" style="width:100%">فهمت</button></div></div><button id="hide"></button><div class="panel" id="lobby" style="display:none"><div class="card"><h2>أونلاين</h2>
+<div class="row"><button id="host">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="join">انضمام</button></div><p class="muted" id="netState"></p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
 <button id="pauseBtn">❚❚</button>
 <button id="repair"><span>✋</span><b id="repairText">تصليح</b></button>
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
@@ -264,6 +266,22 @@ function update(dt){
  $('health').textContent=(p.hp===2?'سليم':p.hp===1?'مصاب':'ساقط')+' · التعليقات '+p.hooks+'/3';
  $('stamina').style.width=stamina+'%';
 }
+let myChar='lara';try{myChar=localStorage.getItem('dlbChar')||'lara'}catch(e){}
+function makeSurvivor(ch){const L=ch==='lara',root=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+ const add=(g,c,x,y,z,p=root)=>{const q=new THREE.Mesh(g,m(c));q.position.set(x,y,z);q.castShadow=true;p.add(q);return q},ball=r=>new THREE.SphereGeometry(r,14,10),tube=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,12),skin=0xf3c9a8,top=L?0xe96a57:0x2b477f,hair=L?0x472836:0x14121f;
+ add(tube(.2,L?.23:.3,.62),top,0,1.11,0);add(tube(.19,.22,.13),L?0xb94848:0x1d315c,0,1.43,0);
+ if(L)add(tube(.23,.38,.3),0x2e6f7a,0,.74,0);
+ add(ball(.34),skin,0,1.76,0);const cap=add(new THREE.SphereGeometry(.365,18,12,0,Math.PI*2,0,Math.PI*.5),hair,0,1.79,-.02);cap.rotation.x=-.4;
+ if(L){const t=add(new THREE.CapsuleGeometry(.11,.5,4,8),hair,.06,1.5,-.42);t.rotation.x=.35;add(ball(.075),0xffc46b,.27,1.98,.17)}else{const b=add(ball(.34),hair,0,1.78,-.07)}
+ for(const x of[-.11,.11]){add(ball(.038),0x2a1c2c,x,1.76,.325);const w=add(new THREE.BoxGeometry(.11,.022,.02),hair,x,1.86,.32);w.rotation.z=x<0?.2:-.2}
+ add(new THREE.BoxGeometry(.11,.022,.02),0x9c4a55,0,1.62,.31);
+ const legs=[.12,-.12].map(x=>{const g=new THREE.Group();g.position.set(x,.78,0);root.add(g);add(tube(.09,.08,.7),L?0x42477a:0x171c33,0,-.35,0,g);add(new THREE.BoxGeometry(.18,.11,.28),L?0xf2f0fa:0x2a2a35,0,-.72,.05,g);return g});
+ const arms=[.3,-.3].map(x=>{const a=add(new THREE.CapsuleGeometry(.075,.46,4,8),top,x,1.1,0);a.rotation.z=x>0?.14:-.14;add(ball(.08),skin,0,-.33,0,a);if(!L)add(tube(.085,.085,.04),0xffc04d,0,-.24,0,a);return a});
+ root.userData={legs,arms};return root}
+function pose(r,v,low){if(!r||!low||v.state!=='free')return;r.position.y-=.6;r.userData.legs.forEach(g=>g.rotation.x=-1.45)}
+function poseAll(){team.forEach((v,i)=>{const r=rigs[i];if(!r)return;r.userData.legs.forEach(g=>g.rotation.x=0);pose(r,v,v.low)});if(role!=='killer')pose(playerRig,player,crouch)}
+function dress(){const mk=(ch,old)=>{if(old)worldGroup.remove(old);const r=makeSurvivor(ch);worldGroup.add(r);return r},two=['lara','salem'],ch=(v,i)=>net?(net.chars&&net.chars[v.i])||two[v.i%2]:two[i%2];
+ if(role!=='killer')playerRig=mk(net?ch(player):myChar,playerRig);rigs=team.map((v,i)=>mk(ch(v,i),rigs[i]));if(role==='killer'&&rigs[0])playerRig=rigs[0]}
 function makeHuman(monster=false){
  const root=new THREE.Group();
  const mat=(c,rough=.86)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
@@ -307,7 +325,7 @@ function sync(dt){
  const p=player,k=killer,first=cameraMode==='first';
  playerRig.position.set(p.x*.02,p.state==='carried'?1.7:p.state==='hooked'?1:0,p.y*.02);playerRig.rotation.set(p.state==='down'?1.3:0,Math.PI/2-p.face,0,'YXZ');
  playerRig.visible=p.state!=='hidden'&&(!first||intro>0);killerRig.position.set(k.x*.02,0,k.y*.02);killerRig.rotation.y=Math.PI/2-k.face;
- const low=crouch&&p.state==='free';playerRig.scale.y=low?.65:1;
+ const low=crouch&&p.state==='free';playerRig.scale.y=1;
  const fx=Math.cos(first?yaw:p.face),fz=Math.sin(first?yaw:p.face);flashL.visible=p.state==='free'&&!crouch&&intro<=0;flashL.position.set(p.x*.02+fx*.3,1.7,p.y*.02+fz*.3);flashL.target.position.set(p.x*.02+fx*8,first?1.7+Math.sin(pitch)*8:.8,p.y*.02+fz*8);
  const t=performance.now()*.009;for(const r of[playerRig,killerRig]){const m=r===killerRig||Math.hypot(joy.x,joy.y)>.1||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD;r.userData.legs.forEach((g,i)=>g.rotation.x=m?Math.sin(t+i*Math.PI)*.6:0)}
  genMeshes.forEach((m,i)=>{const c=gens[i].done?0x4dff9b:0xffb34c;m.userData.lamp.material.color.setHex(c);m.userData.lamp.material.emissive.setHex(c)});
@@ -319,7 +337,7 @@ function sync(dt){
  else{const at=f=>({x:p.x-c*300*f-s*35*f,y:p.y-s*300*f+c*35*f});let f=0;while(f<1){const q=at(f+.04);if(q.x<40||q.y<40||q.x>MAP.w-40||q.y>MAP.h-40||walls.some(w=>hit(q.x,q.y,16,w)))break;f+=.04}camF=f<camF?f:camF+(f-camF)*.08;const cp=Math.cos(pitch),q=at(camF*Math.max(.12,cp)),h=Math.max(.3,2.4+(1-camF)*1.4-Math.sin(pitch)*5);camera.position.set(q.x*.02,h,q.y*.02);camera.lookAt(q.x*.02+c*cp,h+Math.sin(pitch),q.y*.02+s*cp);if(camF<.2)playerRig.visible=false}
  if(role==='team')team.forEach((v,i)=>{const r=rigs[i];r.visible=!['dead','out','hidden'].includes(v.state);r.position.set(v.x*.02,v.state==='hooked'?1:v.state==='carried'?1.7:0,v.y*.02);r.rotation.set(v.state==='down'?1.3:0,Math.PI/2-v.face,0,'YXZ')});
  {const ax=camera.position.x,az=camera.position.z,dx=x-ax,dz=z-az,L=dx*dx+dz*dz||1;for(const m of treeGroup.children){const u=Math.max(0,Math.min(1,((m.position.x-ax)*dx+(m.position.z-az)*dz)/L));m.visible=Math.hypot(m.position.x-ax-dx*u,m.position.z-az-dz*u)>2}}
- camera.fov=first?78:64;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ camera.fov=first?78:64;camera.updateProjectionMatrix();poseAll();renderer.render(scene,camera);
 }
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.04,(now-last)/1000||0);last=now;
  if(innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)return
@@ -395,7 +413,7 @@ function syncKiller(){const k=killer;flashL.visible=false;killerRig.visible=fals
  genMeshes.forEach((m,i)=>{const c=gens[i].done?0x4dff9b:0xffb34c;m.userData.lamp.material.color.setHex(c);m.userData.lamp.material.emissive.setHex(c)});
  palletMeshes.forEach((m,i)=>{m.visible=!pallets[i].broken;m.rotation.z=pallets[i].dropped?Math.PI/2:0});
  arm.position.set(.42,-.3,-.7);arm.rotation.x=cd.hit>1.2?-1.3:-.2;
- camera.position.set(k.x*.02,2.1,k.y*.02);camera.lookAt(k.x*.02+Math.cos(yaw)*Math.cos(pitch),2.1+Math.sin(pitch),k.y*.02+Math.sin(yaw)*Math.cos(pitch));camera.fov=80;camera.updateProjectionMatrix();renderer.render(scene,camera)}
+ camera.position.set(k.x*.02,2.1,k.y*.02);camera.lookAt(k.x*.02+Math.cos(yaw)*Math.cos(pitch),2.1+Math.sin(pitch),k.y*.02+Math.sin(yaw)*Math.cos(pitch));camera.fov=80;camera.updateProjectionMatrix();poseAll();renderer.render(scene,camera)}
 const movable=['sprint','interact','crouch','vault','repair','stick'];let sel=null;
 const saved=()=>{try{return JSON.parse(localStorage.getItem('btns2'))||{}}catch(e){return{}}};
 function keep(id,v){const m=saved();m[id]=Object.assign(m[id]||{},v);try{localStorage.setItem('btns2',JSON.stringify(m))}catch(e){}}
@@ -423,18 +441,18 @@ function setSlot(o,w){const used=[net.slot,...net.conns.map(c=>c.slot)];if(w===0
 function host(){full();const c=code4(),n=makeNet('dlb26-'+c);if(!n)return;n.isHost=true;n.code=c;n.slot=1;inRoom(true);say('جارٍ إنشاء الغرفة...');
  n.peer.on('open',()=>{sync_room();$('go').style.display='block'});
  n.peer.on('connection',cn=>{cn.on('data',d=>{if(net!==n)return;
-   if(d.hello){if(n.started)return cn.close();cn.slot=freeSlot(1);if(cn.slot==null)return cn.close();n.conns.push(cn);sync_room()}
-   else if(cn.slot==null)return;else if(d.pick!=null){if(!n.started){setSlot(cn,d.pick);sync_room()}}
+   if(d.hello){if(n.started)return cn.close();cn.ch=d.ch;cn.slot=freeSlot(1);if(cn.slot==null)return cn.close();n.conns.push(cn);sync_room()}
+   else if(cn.slot==null)return;else if(d.ch){cn.ch=d.ch}else if(d.pick!=null){if(!n.started){setSlot(cn,d.pick);sync_room()}}
    else if(!(d.seq<=cn.seq)){cn.seq=d.seq;n.inputs[cn.slot]=d}});
   cn.on('close',()=>{if(net!==n||!n.conns.includes(cn))return;n.conns=n.conns.filter(x=>x!==cn);delete n.inputs[cn.slot];if(!n.started)sync_room()})})}
 function join(){full();const c=$('code').value.trim(),n=makeNet();if(!n)return;inRoom(true);say('جارٍ الانضمام...');
  n.peer.on('open',()=>{const cn=n.peer.connect('dlb26-'+c,{reliable:false});n.host=cn;
-  cn.on('open',()=>cn.send({hello:1}));
-  cn.on('data',d=>{if(net!==n)return;if(d.room){if(!n.started)showRoom(d.room)}else if(d.start!=null)netStart(d.start);else apply(d)});
+  cn.on('open',()=>cn.send({hello:1,ch:myChar}));
+  cn.on('data',d=>{if(net!==n)return;if(d.room){if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;netStart(d.start)}else apply(d)});
   cn.on('close',()=>{if(net===n){home();toast('انتهت الغرفة')}})})}
 function view(){const i=net.slot;if(i){player=net.S[i-1];team=net.S.filter(v=>v!==player)}else team=net.S}
 function netStart(slot){net.slot=slot;net.started=true;role=slot?'team':'killer';build();init3d();setupRole();layout();killer.x=1500;killer.y=1140;
- net.S=[[430,1000],[500,1090],[580,950],[450,900]].map((a,i)=>({i,x:a[0],y:a[1],r:14,face:0,hp:2,state:'free',hooks:0,inv:0,boost:0,path:[],repath:0,help:0,bar:0,noise:0,st:100,sk:0,held:0}));view();
+ net.S=[[430,1000],[500,1090],[580,950],[450,900]].map((a,i)=>({i,x:a[0],y:a[1],r:14,face:0,hp:2,state:'free',hooks:0,inv:0,boost:0,path:[],repath:0,help:0,bar:0,noise:0,st:100,sk:0,held:0}));view();dress();
  active=false;intro=6;$('lobby').style.display=$('menu').style.display=$('result').style.display='none';$('hud').style.display='flex';$('pauseBtn').style.display='block';$('cinematic').style.display='flex';if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex'}
 function myInput(){let x=joy.x,y=joy.y;if(keys.KeyW)y--;if(keys.KeyS)y++;if(keys.KeyA)x--;if(keys.KeyD)x++;const l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l,yaw,hold:!!(useHeld||keys.KeyE),run:!!(sprintHeld||keys.ShiftLeft),low:crouch,sk:net.sk,p:{...net.press},seq:net.seq=(net.seq||0)+1,pos:net.isHost?null:(e=>[e.x,e.y])(net.slot?player:killer)}}
 const okPos=(e,p)=>p&&Math.hypot(e.x-p[0],e.y-p[1])<120&&!solid(p[0],p[1],e.r||14);
@@ -502,14 +520,14 @@ function home(){leave();active=false;intro=0;paused=false;skill=null;for(const i
 function start(){
  try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
- role=pick;build();init3d();setupRole();layout();active=false;intro=6;useHeld=sprintHeld=false;
+ role=pick;build();init3d();setupRole();dress();layout();active=false;intro=6;useHeld=sprintHeld=false;
  $('menu').style.display=$('result').style.display=$('pause').style.display='none';$('pauseBtn').style.display='block';$('hud').style.display='flex';$('cinematic').style.display='flex';$('cinematicText').textContent=role==='killer'?'أنت القاتل...':'القاتل يبحث عنك...';$('cinematicCount').textContent='6';
  if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex';
 }
 function setCam(m){cameraMode=m;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===m));$('cameraToggle').textContent='المنظور: '+(m==='first'?'الأول':'الثالث')}
 document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{pick=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('selected',x===b));0});
 $('onlineBtn').onclick=lobby;$('host').onclick=host;$('join').onclick=join;$('back').onclick=()=>{leave();$('lobby').style.display='none';$('menu').style.display='flex'};
-$('go').onclick=()=>{full();if(!net||!net.isHost)return;for(const c of net.conns)c.send({start:c.slot});netStart(net.slot)};
+$('go').onclick=()=>{full();if(!net||!net.isHost)return;net.chars=[];if(net.slot)net.chars[net.slot-1]=myChar;for(const c of net.conns)if(c.slot)net.chars[c.slot-1]=c.ch;for(const c of net.conns)c.send({start:c.slot,chars:net.chars});netStart(net.slot)};
 $('size').oninput=e=>{if(!sel)return;$(sel).style.transform=`scale(${e.target.value})`;keep(sel,{s:+e.target.value})};
 $('editBtn').onclick=()=>edit(true);$('editDone').onclick=()=>edit(false);$('editReset').onclick=()=>{try{localStorage.removeItem('btns2')}catch(e){}layout()};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setCam(b.dataset.camera));
@@ -517,6 +535,10 @@ $('hide').onpointerdown=e=>{e.preventDefault();use()};
 $('rk').onclick=()=>choose(0);$('rs').onclick=()=>choose(1);
 $('share').onclick=async()=>{if(!location.protocol.startsWith('http'))return say('ارفع اللعبة على موقع أولاً ليعمل الرابط · الرمز: '+net.code);const url=location.origin+location.pathname+'?room='+net.code;try{if(navigator.share)await navigator.share({title:'لا تلتفت',url});else{await navigator.clipboard.writeText(url);say('تم نسخ الرابط')}}catch(e){if(e.name!=='AbortError')say(url)}};
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}},true);
+function setChar(c){myChar=c;try{localStorage.setItem('dlbChar',c)}catch(e){}document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on',b.dataset.ch===c));if(net&&!net.isHost&&net.host&&net.host.open)net.host.send({ch:c})}
+document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>setChar(b.dataset.ch));setChar(myChar);
+document.querySelectorAll('.helpBtn').forEach(b=>b.onclick=()=>$('help').style.display='flex');$('helpClose').onclick=()=>{$('help').style.display='none';try{localStorage.setItem('dlbHelp',1)}catch(e){}};
+try{if(!localStorage.getItem('dlbHelp'))$('help').style.display='flex'}catch(e){}
 const flip=()=>setCam(cameraMode==='first'?'third':'first');$('cameraToggle').onclick=flip;
 $('start').onclick=start;$('retry').onclick=$('again').onclick=()=>net?home():start();$('home').onclick=$('home2').onclick=home;
 $('pauseBtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('sens').oninput=e=>sens=+e.target.value;
