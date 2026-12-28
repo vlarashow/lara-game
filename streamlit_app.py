@@ -162,7 +162,7 @@ STYLES = {
     "هادئ وفخم": "calm, warm, premium brand narration",
     "ودود": "friendly, natural, conversational",
 }
-DAILY_LIMIT = 30  # حد يومي لغير المشرف لحماية مفتاحك
+DAILY_LIMIT = 15  # حد يومي لغير المشرف لحماية مفتاحك
 
 
 @st.cache_resource
