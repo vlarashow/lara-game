@@ -399,7 +399,7 @@ function act(){if(!active)return;const k=killer,c=carried();let o;
  else if(o=gens.find(g=>!g.done&&g.progress>0&&dist(k,g)<80)){o.progress=Math.max(0,o.progress-25);toast('أتلفت المولد')}}
 function recover(v,dt){if(v.state!=='carried')v.esc=v.miss=v.ct=0;v.noPick=Math.max(0,(v.noPick||0)-dt);if(v.state==='free')v.kept=0;if(v.state!=='down'){v.downT=0;return}v.downT=(v.downT||0)+dt;if(v.downT>=30){v.state='free';v.hp=1;v.inv=3;v.boost=1.5;v.downT=v.kept=0;toast('نهض ناجٍ من جديد')}}
 function escapeCarry(v){v.state='free';v.hp=1;v.inv=3;v.boost=1.5;v.kept=v.bar=0;killer.stun=3;toast('أفلت ناجٍ من القاتل!')}
-function escTry(v,ok){if(v.state!=='carried'||(v.miss||0)>=4)return;if(ok){v.esc=(v.esc||0)+1;if(v.esc>=3)escapeCarry(v)}else{v.esc=0;v.miss=(v.miss||0)+1}}
+function escTry(v,ok){if(v.state!=='carried')return;if(ok){v.esc=(v.esc||0)+1;if(v.esc>=5)escapeCarry(v)}else{v.esc=0;v.miss=(v.miss||0)+1}}
 function survivorAI(v,dt){recover(v,dt);if(v.state==='carried'){v.ct=(v.ct||0)+dt;if(v.ct>=40)return escapeCarry(v)}const k=killer;v.inv-=dt;v.boost-=dt;
  if(v.state==='carried'){v.x=k.x;v.y=k.y;return}
  if(v.state==='hooked'){v.time-=dt;if(v.time<=0)v.state='dead';return}
@@ -663,10 +663,10 @@ $('escBtn').onpointerdown=e=>{e.preventDefault();if(editing)return;e.target.setP
 $('escBtn').onpointercancel=()=>escStart=0;
 $('escBtn').onpointerup=()=>{if(!escStart)return;const held=performance.now()-escStart,x=escPos();escStart=0;if(held<250)return;const ok=x>=63&&x<=73;
 if(net)net.press[ok?'e':'m']=(net.press[ok?'e':'m']||0)+1;else escTry(player,ok);toast(ok?'ممتاز!':'أخطأت! عاد العداد إلى الصفر')};
-(function escStep(){requestAnimationFrame(escStep);const c=active&&role!=='killer'&&player&&player.state==='carried',can=c&&(player.miss||0)<4;
+(function escStep(){requestAnimationFrame(escStep);const c=active&&role!=='killer'&&player&&player.state==='carried',can=c;
 if(!can)escStart=0;$('escBtn').style.display=can||editing?'block':'none';$('escWheel').style.display=escStart?'block':'none';
 if(escStart)$('escNeedle').style.transform='rotate('+escPos()*3.6+'deg)';
-$('escInfo').style.display=c?'block':'none';if(c)$('escInfo').textContent=can?`الإفلات ${player.esc||0}/3 · الأخطاء ${player.miss||0}/4`:'لم يعد بإمكانك الإفلات'})();
+$('escInfo').style.display=c?'block':'none';if(c)$('escInfo').textContent=`الإفلات ${player.esc||0}/5`})();
 // الدردشة
 document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
 let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
