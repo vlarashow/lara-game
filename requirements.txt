@@ -2,3 +2,4 @@ streamlit
 edge-tts
 moviepy>=2
 google-genai
+google-genai>=2.25.0
