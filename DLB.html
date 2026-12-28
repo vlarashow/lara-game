@@ -86,6 +86,7 @@ button.secondary{background:#273642;border:1px solid #52616c}button:disabled{opa
 #sprint{right:98px;bottom:14px}#interact{right:16px;bottom:14px}#vault{right:98px;bottom:94px}#crouch{right:16px;bottom:94px}#stick{left:14px;bottom:14px}
 #repair{right:16px;bottom:174px}
 #code,#netRole{padding:10px;border-radius:9px;font-size:16px;background:#0a1118;color:#fff;border:1px solid #52616c;margin-bottom:8px}#code{width:120px;-webkit-user-select:text;user-select:text}
+#repair{width:92px;height:92px;background:radial-gradient(#0b151ccc 56%,#0000 57%),conic-gradient(#0000 var(--n,0%),#fff 0 calc(var(--n,0%) + 3%),#0000 0),conic-gradient(#ffffff40 58%,#3ddc84 0 78%,#ffffff40 0)}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -122,7 +123,7 @@ button.secondary{background:#273642;border:1px solid #52616c}button:disabled{opa
 <p class="muted">العصا يسار الشاشة، والسحب يميناً للنظر. الكمبيوتر: WASD، وE للتصليح، وC للجلوس.</p></div></div></div>
 <div id="editBar"><b>اسحب، والمس زراً لتغيير حجمه</b><input id="size" type="range" min="0.6" max="1.7" step="0.1" value="1" aria-label="حجم الزر"><button id="editDone">تم</button><button id="editReset" class="secondary">الافتراضي</button></div>
 <div class="panel" id="lobby" style="display:none"><div class="card"><h2>أونلاين</h2><select id="netRole"><option value="0">ألعب قاتلاً</option><option value="1" selected>ألعب ناجياً</option></select>
-<div class="row"><button id="host">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="join">انضمام</button></div><p class="muted" id="netState"></p><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">رجوع</button></div></div></div>
+<div class="row"><button id="host">إنشاء غرفة</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="join">انضمام</button></div><p class="muted" id="netState"></p><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
 <button id="pauseBtn">❚❚</button>
 <button id="repair"><span>✋</span><b id="repairText">تصليح</b></button>
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
@@ -189,6 +190,7 @@ function use(){
  else if(t.type==='exit')player.state='free';
 }
 function vault(){
+ if(net&&role==='killer')return throwAxe();
  if(net&&!net.sim){if(active)net.press.v++;return}
  if(role==='killer')return throwAxe();
  if(!active||player.state!=='free')return;
@@ -402,34 +404,36 @@ addEventListener('pointerup',()=>drag=null,true);addEventListener('pointercancel
 let net=null;
 const code4=()=>String(1000+Math.random()*9000|0),say=t=>$('netState').textContent=t;
 function leave(){if(!net)return;const n=net;net=null;try{n.peer.destroy()}catch(e){}}
-function lobby(){$('menu').style.display='none';$('lobby').style.display='flex';$('go').style.display='none';say('اختر دورك')}
+function lobby(){$('menu').style.display='none';$('lobby').style.display='flex';$('go').style.display='none';inRoom(false);say('اختر دورك')}
 function makeNet(id){if(!window.Peer){say('تعذر تحميل خدمة الاتصال، تحقق من الإنترنت');return}leave();
  net={peer:id?new Peer(id):new Peer(),press:{u:0,v:0,h:0,x:0},conns:[],inputs:[],seen:[],slot:0,sim:false,t:0,meshes:[]};
- net.peer.on('error',()=>say('فشل الاتصال، تأكد من الرمز وحاول مجدداً'));return net}
+ net.peer.on('error',()=>{inRoom(false);say('فشل الاتصال، تأكد من الرمز وحاول مجدداً')});return net}
 const want=()=>+$('netRole').value;
 function freeSlot(w){const used=[net.slot,...net.conns.map(c=>c.slot)];return(w?[1,2,3,4,0]:[0,1,2,3,4]).find(i=>!used.includes(i))}
-function host(){const c=code4(),n=makeNet('dlb26-'+c);if(!n)return;n.isHost=true;n.slot=want()?1:0;say('جارٍ إنشاء الغرفة...');
+function full(){try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
+function inRoom(v){for(const i of['host','join','code','netRole'])$(i).style.display=v?'none':''}
+function host(){full();const c=code4(),n=makeNet('dlb26-'+c);if(!n)return;n.isHost=true;n.slot=want()?1:0;inRoom(true);say('جارٍ إنشاء الغرفة...');
  n.peer.on('open',()=>{say('رمز الغرفة: '+c+' · اللاعبون: 1');$('go').style.display='block'});
  n.peer.on('connection',cn=>{cn.on('data',d=>{if(net!==n)return;
    if(d.join!=null){if(n.started)return cn.close();cn.slot=freeSlot(d.join);if(cn.slot==null)return cn.close();n.conns.push(cn);say('رمز الغرفة: '+c+' · اللاعبون: '+(n.conns.length+1))}
    else if(cn.slot!=null)n.inputs[cn.slot]=d});
   cn.on('close',()=>{n.conns=n.conns.filter(x=>x!==cn);delete n.inputs[cn.slot]})})}
-function join(){const c=$('code').value.trim(),n=makeNet();if(!n)return;say('جارٍ الانضمام...');
+function join(){full();const c=$('code').value.trim(),n=makeNet();if(!n)return;inRoom(true);say('جارٍ الانضمام...');
  n.peer.on('open',()=>{const cn=n.peer.connect('dlb26-'+c,{reliable:true});n.host=cn;
   cn.on('open',()=>{cn.send({join:want()});say('انضممت. بانتظار صاحب الغرفة')});
   cn.on('data',d=>{if(net!==n)return;if(d.start!=null)netStart(d.start);else apply(d)});
   cn.on('close',()=>{if(net===n){home();toast('انتهت الغرفة')}})})}
 function view(){const i=net.slot;if(i){player=net.S[i-1];team=net.S.filter(v=>v!==player)}else team=net.S}
 function netStart(slot){net.slot=slot;net.started=true;role=slot?'team':'killer';build();init3d();setupRole();layout();killer.x=1500;killer.y=1140;
- net.S=[[430,1000],[500,1090],[580,950],[450,900]].map((a,i)=>({i,x:a[0],y:a[1],r:14,face:0,hp:2,state:'free',hooks:0,inv:0,boost:0,path:[],repath:0,help:0,bar:0,noise:0,sk:0,held:0}));view();
+ net.S=[[430,1000],[500,1090],[580,950],[450,900]].map((a,i)=>({i,x:a[0],y:a[1],r:14,face:0,hp:2,state:'free',hooks:0,inv:0,boost:0,path:[],repath:0,help:0,bar:0,noise:0,st:100,sk:0,held:0}));view();
  active=false;intro=6;$('lobby').style.display=$('menu').style.display=$('result').style.display='none';$('hud').style.display='flex';$('pauseBtn').style.display='block';$('cinematic').style.display='flex';if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex'}
-function myInput(){let x=joy.x,y=joy.y;if(keys.KeyW)y--;if(keys.KeyS)y++;if(keys.KeyA)x--;if(keys.KeyD)x++;const l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l,yaw,hold:!!(useHeld||keys.KeyE),run:!!(sprintHeld||keys.ShiftLeft),low:crouch,p:{...net.press}}}
+function myInput(){let x=joy.x,y=joy.y;if(keys.KeyW)y--;if(keys.KeyS)y++;if(keys.KeyA)x--;if(keys.KeyD)x++;const l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l,yaw,hold:!!(useHeld||keys.KeyE),run:!!(sprintHeld||keys.ShiftLeft),low:crouch,sk:net.sk,p:{...net.press}}}
 function human(v,o,n,dt){v.inv-=dt;v.boost-=dt;const tap=k=>o.p[k]-(n[k]||0);
  if(v.state==='carried'){v.x=killer.x;v.y=killer.y;v.bar+=tap('u')*5+2*dt;if(v.bar>=100){v.state='free';v.hp=1;v.inv=2;v.boost=1.5;killer.stun=3}return}
  if(v.state==='hooked'){v.time-=dt;v.bar=Math.max(0,v.bar+tap('u')*6-9*dt);if(v.hooks<2&&v.bar>=100){v.state='free';v.hp=1;v.inv=4}else if(v.time<=0)v.state='dead';return}
  if(v.state!=='free'&&v.state!=='down')return;
- const moving=Math.hypot(o.x,o.y)>.1,c=Math.cos(o.yaw),s=Math.sin(o.yaw);v.low=o.low;
- if(moving){const mx=-o.y*c-o.x*s,my=-o.y*s+o.x*c,sp=v.state==='down'?35:v.boost>0?215:o.low?48:o.run?190:130;v.face=Math.atan2(my,mx);move(v,mx*sp*dt,my*sp*dt)}
+ const moving=Math.hypot(o.x,o.y)>.1,c=Math.cos(o.yaw),s=Math.sin(o.yaw);v.low=o.low;const run=o.run&&!o.low&&moving&&v.st>0;v.st=Math.max(0,Math.min(100,v.st+(run?-20:14)*dt));
+ if(moving){const mx=-o.y*c-o.x*s,my=-o.y*s+o.x*c,sp=v.state==='down'?35:v.boost>0?215:o.low?48:run?190:130;v.face=Math.atan2(my,mx);move(v,mx*sp*dt,my*sp*dt)}
  if(v.state!=='free')return;
  if(tap('v')){const p=pallets.find(p=>!p.dropped&&dist(v,p)<70);if(p){p.dropped=true;if(dist(killer,p)<65)killer.stun=2.5}else if(windows.some(w=>dist(v,w)<65))v.boost=.45}
  let g=null;v.label='';
@@ -438,10 +442,10 @@ function human(v,o,n,dt){v.inv-=dt;v.boost-=dt;const tap=k=>o.p[k]-(n[k]||0);
  else if(gate){v.label=gate.p>=100?'اعبر البوابة':'استمر بالضغط لفتح البوابة';if(o.hold&&!moving)gate.p=Math.min(100,gate.p+9*dt);if(gate.p>=100&&dist(v,gate)<45)v.state='out'}
  else g=gens.find(q=>!q.done&&dist(v,q)<60);
  v.gen=g?gens.indexOf(g):-1;
- if(g&&o.hold&&!moving){v.held+=dt;v.sk=(v.sk+55*dt)%100;g.progress+=6*dt;if(g.progress>=100){g.done=true;toast('اكتمل مولد')}}
+ if(g&&o.hold&&!moving){v.held+=dt;v.sk=o.sk;g.progress+=6*dt;if(g.progress>=100){g.done=true;toast('اكتمل مولد')}}
  else{if(v.held>.6&&v.work&&!v.work.done){if(v.sk>58&&v.sk<78)v.work.progress=Math.min(99,v.work.progress+8);else{v.work.progress=Math.max(0,v.work.progress-18);killer.seen=4;killer.mode='search';killer.goal={x:v.x,y:v.y};toast('انفجر مولد!')}}v.held=v.sk=0}
  v.work=g}
-function netUpdate(dt){const n=net;if(!n.isHost){n.t-=dt;if(n.t<=0){n.t=.05;n.host.send(myInput())}hud();return}
+function netUpdate(dt){const n=net;const still=Math.hypot(joy.x,joy.y)<=.1;n.sk=(useHeld||keys.KeyE)&&n.slot&&player.gen>=0&&still?((n.sk||0)+55*dt)%100:0;if(!n.isHost){n.t-=dt;if(n.t<=0){n.t=.05;n.host.send(myInput())}hud();return}
  n.inputs[n.slot]=myInput();const mine=role,myYaw=yaw;role='killer';team=n.S;n.sim=true;cd.hit-=dt;cd.axe-=dt;
  n.S.forEach((v,i)=>{const o=n.inputs[i+1];if(o){human(v,o,n.seen[i+1]||o.p,dt);n.seen[i+1]=o.p}else survivorAI(v,dt)});
  const o=n.inputs[0];
@@ -451,17 +455,18 @@ function netUpdate(dt){const n=net;if(!n.isHost){n.t-=dt;if(n.t<=0){n.t=.05;n.ho
  for(const a of axes){a.life-=dt;a.x+=Math.cos(a.a)*650*dt;a.y+=Math.sin(a.a)*650*dt;const v=n.S.find(v=>v.state==='free'&&dist(a,v)<30);if(v){hurt(v);a.life=0}if(solid(a.x,a.y,6))a.life=0;a.m.position.set(a.x*.02,1.4,a.y*.02);if(a.life<=0)scene.remove(a.m)}
  axes=axes.filter(a=>a.life>0);n.sim=false;role=mine;yaw=myYaw;view();
  if(!n.over&&!n.S.some(v=>v.state==='free'||v.state==='carried'))n.over=`نجا ${n.S.filter(v=>v.state==='out').length} من 4`;
- n.t-=dt;if(n.t<=0||n.over){n.t=.066;const d={S:n.S.map(({path,work,run,hook,...v})=>v),k:[killer.x,killer.y,killer.face],g:gens.map(g=>[g.progress,g.done]),q:gates.map(g=>g.p),pl:pallets.map(p=>[p.dropped,p.broken]),ax:axes.map(a=>[a.x,a.y]),m:[toast.n,toast.msg],cd:cd.axe,over:n.over};for(const c of n.conns)if(c.open)c.send(d)}
+ n.t-=dt;if(n.t<=0||n.over){n.t=.066;const d={S:n.S.map(({path,work,run,hook,...v})=>v),k:[killer.x,killer.y,killer.face],g:gens.map(g=>[g.progress,g.done]),q:gates.map(g=>g.p),pl:pallets.map(p=>[p.dropped,p.broken]),ax:axes.map(a=>[a.x,a.y]),m:[toast.n,toast.msg],cd:cd.axe,ch:cd.hit,over:n.over};for(const c of n.conns)if(c.open)c.send(d)}
  hud();if(n.over)end('انتهت المباراة',n.over)}
-function apply(d){if(!net.S)return;d.S.forEach((v,i)=>Object.assign(net.S[i],v));[killer.x,killer.y,killer.face]=d.k;d.g.forEach((a,i)=>[gens[i].progress,gens[i].done]=a);d.q.forEach((p,i)=>gates[i].p=p);d.pl.forEach((a,i)=>[pallets[i].dropped,pallets[i].broken]=a);cd.axe=d.cd;
+function apply(d){if(!net.S)return;d.S.forEach((v,i)=>Object.assign(net.S[i],v));[killer.x,killer.y,killer.face]=d.k;d.g.forEach((a,i)=>[gens[i].progress,gens[i].done]=a);d.q.forEach((p,i)=>gates[i].p=p);d.pl.forEach((a,i)=>[pallets[i].dropped,pallets[i].broken]=a);cd.axe=d.cd;cd.hit=d.ch;
  if(d.m[0]!==net.m){net.m=d.m[0];if(d.m[1])toast(d.m[1])}
  while(net.meshes.length<d.ax.length){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.3),new THREE.MeshBasicMaterial({color:0xdde6ea}));scene.add(m);net.meshes.push(m)}
  net.meshes.forEach((m,i)=>{m.visible=!!d.ax[i];if(d.ax[i])m.position.set(d.ax[i][0]*.02,1.4,d.ax[i][1]*.02)});if(d.over){active=false;end('انتهت المباراة',d.over)}}
-function hud(){const p=player,me=net.slot;const g=me&&p.gen>=0?gens[p.gen]:null;skill=g&&p.sk>0?{pos:p.sk}:null;
+function hud(){const p=player,me=net.slot;const g=me&&p.gen>=0?gens[p.gen]:null;skill=g&&net.sk>0?{pos:net.sk}:null;
  $('objective').textContent=`المولدات: ${gens.filter(g=>g.done).length}/5`;
  $('hint').textContent=!me?'طارد الناجين':p.state==='carried'||p.state==='hooked'?'اضغط «تفاعل» بسرعة':p.state==='dead'?'تمت التضحية بك':p.state==='out'?'نجوت':p.label||'ابحث عن المولدات';
  $('health').textContent=me?(p.hp===2?'سليم':p.hp===1?'مصاب':'ساقط')+' · التعليقات '+p.hooks+'/3':'التضحيات: '+net.S.filter(v=>v.state==='dead').length;
  $('danger').textContent=me?(dist(p,killer)<450?'♡ القاتل قريب':'الهدوء...'):(cd.axe>0?'الفأس '+Math.ceil(cd.axe)+' ث':'الفأس جاهز');
+ $('stamina').style.width=(me?p.st:Math.max(0,100-cd.axe*20))+'%';
  $('prog').style.width=Math.min(100,g?g.progress:p.state==='carried'||p.state==='hooked'?p.bar:0)+'%'}
 function ui(){if(editing)return;const t=active&&role!=='killer'&&player.state==='free'?(net?(player.gen>=0?{type:'gen',o:gens[player.gen]}:null):target()):null,w=t&&(t.type==='gen'||t.type==='gate'),b=$('repair');
  b.style.display=w?'flex':'none';$('interact').style.visibility=w?'hidden':'visible';if(!w){if(b.held){b.held=useHeld=false}return}
@@ -478,7 +483,7 @@ function start(){
 function setCam(m){cameraMode=m;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===m));$('cameraToggle').textContent='المنظور: '+(m==='first'?'الأول':'الثالث')}
 document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{pick=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('selected',x===b));0});
 $('onlineBtn').onclick=lobby;$('host').onclick=host;$('join').onclick=join;$('back').onclick=()=>{leave();$('lobby').style.display='none';$('menu').style.display='flex'};
-$('go').onclick=()=>{if(!net||!net.isHost)return;for(const c of net.conns)c.send({start:c.slot});netStart(net.slot)};
+$('go').onclick=()=>{full();if(!net||!net.isHost)return;for(const c of net.conns)c.send({start:c.slot});netStart(net.slot)};
 $('size').oninput=e=>{if(!sel)return;$(sel).style.transform=`scale(${e.target.value})`;keep(sel,{s:+e.target.value})};
 $('editBtn').onclick=()=>edit(true);$('editDone').onclick=()=>edit(false);$('editReset').onclick=()=>{try{localStorage.removeItem('btns2')}catch(e){}layout()};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setCam(b.dataset.camera));
