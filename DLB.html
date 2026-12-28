@@ -105,6 +105,10 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 #joinBox{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;border-radius:11px;background:linear-gradient(135deg,#f28a3b,#d94d38)}#joinBox #join{flex:none;background:none;padding:8px}#joinBox #code{width:105px;margin:0;padding:7px;text-align:center}
 #gate{position:fixed;inset:0;z-index:999;background:#0a1118;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;color:#fff}#gate form{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);text-align:center}#gate input{padding:11px;border-radius:9px;border:1px solid #52616c;background:#111c26;color:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
 #drop{display:none;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(94px + env(safe-area-inset-bottom,0px));width:70px;height:70px;border-radius:50%;background:#843c2cdd;border:1px solid #9baab477;color:#fff;font-size:13px;z-index:5;touch-action:none}
+.tag{display:none;position:fixed;z-index:3;transform:translate(-50%,-100%);pointer-events:none;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:8px;white-space:nowrap}.tag.k{color:#ff8a7a}
+#chatBtn{display:none;position:fixed;z-index:11;top:calc(58px + env(safe-area-inset-top,0px));left:10px;padding:6px 10px;font-size:12px}
+#chat{display:none;position:fixed;z-index:20;left:8px;top:8px;width:min(320px,90vw);height:min(300px,80%);flex-direction:column;gap:6px;background:#071018f2;border:1px solid #667781;border-radius:10px;padding:8px;color:#fff;font-size:13px}
+#chat .bar,#cForm{display:flex;gap:6px}#chat button{padding:5px 9px;font-size:12px}#chat button.on{background:#c96a2e}#cClose{margin-inline-start:auto}#cLog{flex:1;overflow-y:auto;overflow-wrap:anywhere}#cText{flex:1;min-width:0;font-size:16px;-webkit-user-select:text;user-select:text}
 </style></head>
 <body>
 <canvas id="world" style="display:none"></canvas>
@@ -475,14 +479,14 @@ function host(p){full();const pub=typeof p==='string',c=pub?p:code4(),n=makeNet(
  n.peer.on('open',()=>{sync_room();$('go').style.display='block'});
  n.peer.on('connection',cn=>{cn.on('data',d=>{if(net!==n)return;
    if(d.hello){if(n.conns.includes(cn))return sync_room();cn.nm=String(d.nm||'لاعب').slice(0,20);if(n.started)return cn.close();cn.ch=d.ch;cn.slot=freeSlot(1);if(cn.slot==null)return cn.close();n.conns.push(cn);sync_room()}
-   else if(cn.slot==null)return;else if(d.ch){cn.ch=d.ch}else if(d.pick!=null){if(!n.started){setSlot(cn,d.pick);sync_room()}}
+   else if(cn.slot==null)return;else if(d.chat)relay(d.chat,cn.slot,cn.nm);else if(d.ch){cn.ch=d.ch}else if(d.pick!=null){if(!n.started){setSlot(cn,d.pick);sync_room()}}
    else if(!(d.seq<=cn.seq)){cn.seq=d.seq;n.inputs[cn.slot]=d}});
   cn.on('close',()=>{if(net!==n||!n.conns.includes(cn))return;n.conns=n.conns.filter(x=>x!==cn);delete n.inputs[cn.slot];if(!n.started)sync_room()})})}
 function join(){const c=$('code').value.trim();if(!/^\d{4}$/.test(c))return say('اكتب رمزاً من 4 أرقام');full();const n=makeNet();if(!n)return;inRoom(true);say('جارٍ الانضمام...');busy(1);
  n.peer.on('open',()=>{const cn=n.peer.connect('dlb26-'+c,{reliable:false});n.host=cn;
   cn.on('open',()=>hello(cn));
   setTimeout(()=>{if(net===n&&!cn.got){leave();inRoom(false);say('لم تستجب الغرفة، حاول مجدداً')}},12000);
-  cn.on('data',d=>{if(net!==n)return;if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;netStart(d.start)}else apply(d)});
+  cn.on('data',d=>{if(net!==n)return;if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
   cn.on('close',()=>{if(net===n){home();toast('انتهت الغرفة')}})})}
 // الغرف العامة تستخدم الرموز 0001-0012 (الغرف الخاصة تبدأ من 1000)
 function hello(cn,k=0){if(!net||cn.got||!cn.open||k>8)return;cn.send({hello:1,ch:myChar,nm:window.laraName});setTimeout(hello,700,cn,k+1)}
@@ -497,7 +501,7 @@ function quick(){full();const n=makeNet();if(!n)return;inRoom(true);say('جار�
  n.peer.on('open',()=>{for(const c of PUB){const cn=n.peer.connect('dlb26-'+c,{reliable:false});
    cn.on('open',()=>{if(done)return cn.close();seen.add(c);ready.push({cn});next()});
    cn.on('data',d=>{if(net!==n)return;if(!done){if(!d.room||cn!==cur)return;done=true;n.host=cn;clearTimeout(timer)}
-     if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;netStart(d.start)}else apply(d)});
+     if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
    cn.on('close',()=>{if(net!==n)return;if(done){if(cn===n.host){home();toast('انتهت الغرفة')}}else if(cn===cur){clearTimeout(timer);cur=null;next()}})}
   setTimeout(function end(){if(net!==n||done)return;if(cur||ready.length)return setTimeout(end,1000);
    const free=PUB.filter(c=>!seen.has(c));if(!free.length){inRoom(false);say('كل الغرف ممتلئة، حاول بعد قليل');return leave()}
@@ -585,7 +589,7 @@ document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{pick=b.datase
 const setLevel=l=>{level=l;try{localStorage.setItem('dlbLevel',l)}catch(e){}document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('selected',+b.dataset.level===l))};
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>setLevel(+b.dataset.level));setLevel(level);
 $('onlineBtn').onclick=lobby;$('host').onclick=host;$('join').onclick=join;$('back').onclick=()=>{leave();$('lobby').style.display='none';$('menu').style.display='flex'};
-$('go').onclick=()=>{full();if(!net||!net.isHost)return;net.chars=[];if(net.slot)net.chars[net.slot-1]=myChar;for(const c of net.conns)if(c.slot)net.chars[c.slot-1]=c.ch;for(const c of net.conns)c.send({start:c.slot,chars:net.chars});netStart(net.slot)};
+$('go').onclick=()=>{full();if(!net||!net.isHost)return;net.chars=[];if(net.slot)net.chars[net.slot-1]=myChar;for(const c of net.conns)if(c.slot)net.chars[c.slot-1]=c.ch;net.names=[];net.names[net.slot]=window.laraName;for(const c of net.conns)if(c.slot!=null)net.names[c.slot]=c.nm;for(const c of net.conns)c.send({start:c.slot,chars:net.chars,names:net.names});netStart(net.slot)};
 $('size').oninput=e=>{if(!sel)return;$(sel).style.transform=`scale(${e.target.value})`;keep(sel,{s:+e.target.value})};
 $('editBtn').onclick=()=>edit(true);$('editDone').onclick=()=>edit(false);$('editReset').onclick=()=>{try{localStorage.removeItem('btns2')}catch(e){}layout()};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setCam(b.dataset.camera));
@@ -618,6 +622,44 @@ stick.onpointerdown=e=>{pointer=true;stick.setPointerCapture(e.pointerId);joyMov
 build();init3d();requestAnimationFrame(loop);
 const invite=new URLSearchParams(location.search).get('room');if(/^\d{4}$/.test(invite||''))addEventListener('lara-auth',()=>{lobby();$('code').value=invite;join()},{once:true});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+const dropBtn=document.createElement('button');dropBtn.id='drop';dropBtn.textContent='إسقاط';
+movable.push('drop');
+dropBtn.onpointerdown=e=>{e.preventDefault();dropCarried()};$('hud').parentNode.appendChild(dropBtn);
+setInterval(()=>{dropBtn.style.display=editing||active&&role==='killer'&&(net||!paused)&&carried()?'block':'none'},100);
+// الأسماء فوق الرؤوس
+const tags=[0,1,2,3,4].map(()=>{const e=document.createElement('div');e.className='tag';document.body.appendChild(e);return e});
+function tagsStep(){requestAnimationFrame(tagsStep);const on=active&&intro<=0&&!editing&&$('result').style.display!=='flex'&&(net||!paused);
+const mine=net?net.slot:role==='killer'?0:1;
+for(let s=0;s<5;s++){const el=tags[s];el.style.display='none';if(!on)continue;
+const name=net?net.names&&net.names[s]:s===mine?window.laraName:null,e=s===0?killer:s===mine?player:net&&net.S[s-1];
+if(!name||!e||['hidden','dead','out'].includes(e.state))continue;
+if(s===mine&&(s===0||cameraMode==='first'||!playerRig.visible))continue;
+const eye={x:camera.position.x/.02,y:camera.position.z/.02};if(s!==mine&&(dist(eye,e)>900||!sight(eye,e)))continue;
+const v=new THREE.Vector3(e.x*.02,e.state==='carried'?3.3:e.state==='hooked'?3.2:e.state==='down'?1:s===0?2.7:2.2,e.y*.02).project(camera);
+if(v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;
+el.textContent=name;el.className=s?'tag':'tag k';Object.assign(el.style,{display:'block',left:(v.x+1)/2*innerWidth+'px',top:(1-v.y)/2*innerHeight+'px'})}}
+requestAnimationFrame(tagsStep);
+// الدردشة
+document.body.insertAdjacentHTML('beforeend','<button id="chatBtn">💬 دردشة</button><div id="chat"><div class="bar"><button id="cAll">الكل</button><button id="cTeam">الفريق</button><button id="cMute">كتم</button><button id="cClose">✕</button></div><div id="cLog"></div><form id="cForm"><input id="cText" maxlength="150" autocomplete="off" placeholder="اكتب رسالة"><button>إرسال</button></form></div>');
+let chatNet=null,team_=false,muted=false,unread=0,seenIds=new Set();
+const tx=(c,m)=>{for(const t of[0,300,900])setTimeout(()=>{if(c&&c.open)c.send(m)},t)};
+function gotChat(m){if(!m||seenIds.has(m.id))return;seenIds.add(m.id);if(muted&&!m.own)return;
+const d=document.createElement('div');d.textContent=(m.team?'[الفريق] ':'')+(m.s===0&&net&&net.started?'🔪 ':'')+m.n+': '+m.t;const log=$('cLog');log.appendChild(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+if($('chat').style.display!=='flex')unread++}
+function relay(m,slot,name){if(!m||seenIds.has(m.id))return;const t=String(m.t||'').trim().slice(0,150);if(!t)return;
+const out={id:String(m.id),t,s:slot,n:name,team:!!(net.started&&m.team&&slot!==0)};
+for(const c of net.conns)if(!out.team||c.slot!==0)tx(c,{chat:out});
+if(!out.team||net.slot!==0)gotChat({...out,own:slot===net.slot});else seenIds.add(out.id)}
+function chatTabs(){const can=!!(net&&net.started&&net.slot!==0);if(!can)team_=false;$('cTeam').style.display=can?'':'none';$('cTeam').classList.toggle('on',team_);$('cAll').classList.toggle('on',!team_)}
+$('cForm').onsubmit=e=>{e.preventDefault();const t=$('cText').value.trim();if(!t||!net)return;const m={id:Math.random().toString(36).slice(2),t,team:team_};$('cText').value='';
+if(net.isHost)relay(m,net.slot,window.laraName);else tx(net.host,{chat:m})};
+$('chatBtn').onclick=()=>{$('chat').style.display='flex';unread=0;chatTabs()};$('cClose').onclick=()=>$('chat').style.display='none';
+$('cAll').onclick=()=>{team_=false;chatTabs()};$('cTeam').onclick=()=>{team_=true;chatTabs()};
+$('cMute').onclick=()=>{muted=!muted;$('cMute').classList.toggle('on',muted)};
+for(const k of['keydown','keyup','pointerdown','touchstart'])$('chat').addEventListener(k,e=>e.stopPropagation());
+setInterval(()=>{if(net!==chatNet){chatNet=net;seenIds=new Set();$('cLog').textContent='';unread=0;$('chat').style.display='none'}
+const show=net&&(net.started||$('roles').style.display==='flex');$('chatBtn').style.display=show?'block':'none';if(!show)$('chat').style.display='none';else chatTabs();
+$('chatBtn').textContent=unread?`💬 دردشة (${unread})`:'💬 دردشة'},250);
 })();
 </script><div id="gate"><form id="gateForm"><h2>سجّل دخولك بحساب لارا</h2><input id="gEmail" type="email" dir="ltr" required placeholder="البريد الإلكتروني" autocomplete="username"><input id="gPass" type="password" dir="ltr" required placeholder="كلمة المرور" autocomplete="current-password"><button>دخول</button><button type="button" id="gGoogle" class="secondary">المتابعة بحساب جوجل</button><p id="gMsg">جارٍ التحقق...</p></form></div>
 <script type="module">
@@ -630,13 +672,9 @@ try{
  const KEY='6LdAW1IuAAAAAAd5oARtEDiKDR_Rqt1dwto3xTvv';
  if(KEY)try{const c=await import(base+'firebase-app-check.js');c.initializeAppCheck(fb,{provider:new c.ReCaptchaEnterpriseProvider(KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.error(e)}
  const auth=A.getAuth(fb),fail=e=>say(e.code==='auth/unauthorized-domain'?'هذا الرابط غير مضاف في إعدادات Firebase':'تعذر الدخول، تأكد من بياناتك');
- A.onAuthStateChanged(auth,u=>{$('gate').style.display=u?'none':'flex';if(!u)return say('');window.laraName=(u.displayName||'لاعب').slice(0,20);dispatchEvent(new Event('lara-auth'))});
+ A.onAuthStateChanged(auth,u=>{$('gate').style.display=u?'none':'flex';if(!u)return say('');(async()=>{let n=u.displayName;try{const F=await import(base+'firebase-firestore.js'),d=await F.getDoc(F.doc(F.getFirestore(fb),'users',u.uid));n=d.data()?.displayName||n}catch(e){console.error(e)}window.laraName=String(n||'لاعب').slice(0,20);dispatchEvent(new Event('lara-auth'))})()});
  $('gateForm').onsubmit=e=>{e.preventDefault();say('جارٍ الدخول...');A.signInWithEmailAndPassword(auth,$('gEmail').value.trim(),$('gPass').value).catch(fail)};
  $('gGoogle').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(fail);
 }catch(e){say('تعذر الاتصال، تحقق من الإنترنت ثم أعد تحميل الصفحة')}
-const dropBtn=document.createElement('button');dropBtn.id='drop';dropBtn.textContent='إسقاط';
-movable.push('drop');
-dropBtn.onpointerdown=e=>{e.preventDefault();dropCarried()};$('hud').parentNode.appendChild(dropBtn);
-setInterval(()=>{dropBtn.style.display=editing||active&&role==='killer'&&(net||!paused)&&carried()?'block':'none'},100);
 </script>
 </body></html>
