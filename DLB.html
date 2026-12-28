@@ -156,7 +156,7 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
 <div class="row"><button id="gfxBtn" class="secondary">الإعدادات: الصوت والكرافكس</button><button id="editBtn" class="secondary">تعديل الأزرار</button><button id="resume">متابعة</button><button id="again" class="secondary">إعادة المباراة</button><button id="home" class="secondary">القائمة الرئيسية</button></div></div></div>
 <div class="panel" id="result" style="display:none"><div class="card"><h1 id="resultTitle">انتهت المباراة</h1><p id="resultText" class="muted"></p><button id="retry" style="width:100%">إعادة المباراة</button><button id="home2" class="secondary" style="width:100%;margin-top:8px">القائمة الرئيسية</button></div></div>
-<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><div class="row"><button data-snd="music"></button><button data-snd="all"></button></div><p>الكرافكس</p><div class="row" id="gfxRow"><button data-q="low">منخفض</button><button data-q="mid">متوسط</button><button data-q="high">عالي</button></div><p>الفريم (FPS)</p><div class="row" id="fpsRow"><button data-f="30">30</button><button data-f="45">45</button><button data-f="60">60</button><button data-f="0">بلا حد</button></div><button id="closeSettings">إغلاق</button></div></div>
+<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><div class="row"><button data-snd="music"></button><button data-snd="all"></button></div><p>صوت الموسيقى: <b id="musPct"></b></p><input id="musVol" type="range" min="0" max="100" step="5" style="width:100%"><p class="muted" id="musErr"></p><p>الكرافكس</p><div class="row" id="gfxRow"><button data-q="low">منخفض</button><button data-q="mid">متوسط</button><button data-q="high">عالي</button></div><p>الفريم (FPS)</p><div class="row" id="fpsRow"><button data-f="30">30</button><button data-f="45">45</button><button data-f="60">60</button><button data-f="0">بلا حد</button></div><p class="muted">نسخة 2</p><button id="closeSettings">إغلاق</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -690,7 +690,11 @@ gfxMark();setInterval(gfx,300);
 let musicOff=false,allOff=false,master=null;
 try{musicOff=localStorage.getItem('dlbMusicOff')==='1';allOff=localStorage.getItem('dlbMute')==='1'}catch(e){}
 function sfxOut(){if(!master){master=audio.createGain();master.connect(audio.destination)}master.gain.value=allOff?0:1;return master}
-const music=new Audio('lobby.mp3');music.loop=true;music.volume=.5;
+const music=new Audio('lobby.mp3');music.loop=true;
+let vol=50;try{const v=localStorage.getItem('dlbMusicVol');if(v!==null)vol=+v}catch(e){}
+const setVol=v=>{vol=v;music.volume=v/100;$('musVol').value=v;$('musPct').textContent=v+'%'};setVol(vol);
+$('musVol').oninput=e=>{setVol(+e.target.value);if(vol&&musicOff){musicOff=false;sndMark()}try{localStorage.setItem('dlbMusicVol',vol);localStorage.setItem('dlbMusicOff',+musicOff)}catch(x){}sndSync()};
+music.onerror=()=>$('musErr').textContent='ملف الموسيقى lobby.mp3 غير موجود بجانب اللعبة';
 const inLobby=()=>['menu','lobby'].some(i=>getComputedStyle($(i)).display!=='none');
 function sndSync(){const l=inLobby();
 if(l&&!active&&!musicOff&&!allOff&&!document.hidden){if(music.paused)music.play().catch(()=>{})}else if(!music.paused)music.pause()}
@@ -702,9 +706,9 @@ sndMark();sndSync();setInterval(sndSync,300);
 // صوت كيبورد وحركة لكل ضغطة زر
 let clickBuf=null;
 function keyClick(){try{audio=audio||new AudioContext();audio.resume();const sr=audio.sampleRate;
-if(!clickBuf){clickBuf=audio.createBuffer(1,sr*.07|0,sr);const d=clickBuf.getChannelData(0);
-for(let i=0;i<d.length;i++){const t=i/sr,u=t-.035;d[i]=(Math.random()*2-1)*(Math.exp(-t*600)+(u>0?.45*Math.exp(-u*700):0))+Math.sin(2*Math.PI*190*t)*.5*Math.exp(-t*160)}}
-const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=clickBuf;src.playbackRate.value=.92+Math.random()*.16;f.type='lowpass';f.frequency.value=5500;g.gain.value=.45;src.connect(f).connect(g).connect(sfxOut());src.start()}catch(e){}}
+if(!clickBuf){clickBuf=audio.createBuffer(1,sr*.12|0,sr);const d=clickBuf.getChannelData(0);
+for(let i=0;i<d.length;i++){const t=i/sr,u=t-.055;d[i]=Math.max(-1,Math.min(1,(Math.random()*2-1)*(Math.exp(-t*170)+(u>0?.6*Math.exp(-u*220):0))+Math.sin(2*Math.PI*420*t)*.6*Math.exp(-t*90)))}}
+const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=clickBuf;src.playbackRate.value=.92+Math.random()*.16;f.type='lowpass';f.frequency.value=5500;g.gain.value=1;src.connect(f).connect(g).connect(sfxOut());src.start()}catch(e){}}
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;keyClick();
 if(b.animate)b.animate([{scale:1,filter:'brightness(1)'},{scale:.86,filter:'brightness(1.5)',offset:.35},{scale:1.05,offset:.7},{scale:1,filter:'brightness(1)'}],{duration:220,easing:'ease-out'})},true);
 // الدردشة
