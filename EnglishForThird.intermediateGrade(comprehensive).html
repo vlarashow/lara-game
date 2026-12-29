@@ -11,218 +11,303 @@
     :root {
       --primary: #c05621;
       --primary-dark: #9c4221;
-      --primary-soft: rgba(192, 86, 33, 0.12);
-      --bg: #faf6f2;
-      --surface: #ffffff;
-      --surface-2: #f4ece4;
-      --text: #1f1916;
-      --muted: #5c514a;
-      --border: #e2d5c8;
+      --primary-soft: rgba(192, 86, 33, 0.14);
+      --bg: #f5efe9;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --text: #1c1613;
+      --muted: #5d5149;
+      --border: rgba(65, 45, 30, 0.14);
       --ok: #15803d;
-      --ok-bg: rgba(21, 128, 61, 0.12);
+      --ok-bg: rgba(21, 128, 61, 0.14);
       --err: #b91c1c;
-      --err-bg: rgba(185, 28, 28, 0.12);
-      --shadow: 0 8px 24px rgba(31, 25, 22, 0.08);
+      --err-bg: rgba(185, 28, 28, 0.14);
+      --shadow: 0 10px 28px rgba(31, 20, 12, 0.08);
+      --shine: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
     body.dark {
-      --bg: #17120f;
-      --surface: #231c17;
-      --surface-2: #2d241e;
-      --text: #f6efe9;
+      --bg: #120e0c;
+      --surface: rgba(38, 29, 24, 0.68);
+      --surface-solid: #221a16;
+      --surface-2: rgba(48, 37, 30, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #f7f1ec;
       --muted: #c9b9ad;
-      --border: #3d3129;
+      --border: rgba(255, 255, 255, 0.11);
       --ok: #4ade80;
-      --ok-bg: rgba(74, 222, 128, 0.14);
+      --ok-bg: rgba(74, 222, 128, 0.16);
       --err: #f87171;
-      --err-bg: rgba(248, 113, 113, 0.14);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --err-bg: rgba(248, 113, 113, 0.16);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --shine: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
       font-family: "Cairo", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(251, 146, 60, 0.16), transparent 45%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.75;
-      transition: background 0.2s ease, color 0.2s ease;
+      line-height: 1.7;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
+    /* شريط علوي مضغوط وزجاجي */
     header {
       position: sticky;
-      top: 0;
-      z-index: 20;
+      top: 8px;
+      z-index: 30;
+      max-width: 1080px;
+      margin: 8px auto 0;
+      padding: 8px 14px;
+      border-radius: 20px;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), var(--shine);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shine);
+    }
+
+    .swatch {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* أزرار زجاجية بأسلوب iOS */
+    .glass-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow), var(--shine);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .glass-btn:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border));
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      padding: 0;
+    }
+
+    .theme-btn svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-btn:hover svg {
+      transform: rotate(22deg) scale(1.06);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 14px auto 44px;
+      padding: 0 12px;
+    }
+
+    .unit-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .unit-bar::-webkit-scrollbar { display: none; }
+
+    .unit-btn {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    .unit-btn.active,
+    .tab-btn.active,
+    .glass-btn.primary {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 92%, #fff 8%), var(--primary-dark));
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 18px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      margin-bottom: 12px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--primary);
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 45%);
+      pointer-events: none;
     }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .swatches {
-      display: flex;
-      gap: 6px;
-      background: var(--surface-2);
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .swatch {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-
-    .swatch.active { border-color: var(--text); transform: scale(1.1); }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .btn.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    main {
-      max-width: 1080px;
-      margin: 18px auto 40px;
-      padding: 0 14px;
-    }
-
-    .unit-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-    }
-
-    .unit-btn {
-      flex: 0 0 auto;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .unit-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .hero {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .hero h2 { margin: 4px 0 0; font-size: 1.45rem; }
     .hero .badge {
       display: inline-block;
-      background: rgba(255,255,255,0.18);
-      padding: 3px 10px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
+    .hero h2 { margin: 4px 0 0; font-size: 1.25rem; }
+
     .score-box {
-      background: rgba(255,255,255,0.16);
-      padding: 10px 16px;
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 8px 15px;
+      border-radius: 16px;
       text-align: center;
-      min-width: 130px;
+      min-width: 118px;
     }
 
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary);
+      padding: 8px 13px;
+      border-radius: 15px;
+      font-size: 0.84rem;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow), var(--shine);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--glass-border));
     }
 
     .card h3 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: var(--primary);
-      font-size: 1.1rem;
+      font-size: 1.03rem;
     }
+
+    body.dark .card h3 { color: #f6ad55; }
 
     .en {
       direction: ltr;
@@ -232,63 +317,102 @@
       color: var(--primary-dark);
     }
 
-    body.dark .en { color: #f6ad55; }
+    body.dark .en { color: #fbd38d; }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 11px;
     }
 
     .q-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       background: var(--surface-2);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shine);
     }
 
     .opts {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 9px;
     }
 
     .opt-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-family: inherit;
-      cursor: pointer;
-      text-align: center;
+      padding: 9px 11px;
+      border-radius: 13px;
+      font-size: 0.88rem;
     }
 
-    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
-    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); font-weight: 700; }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: var(--err);
+      font-weight: 800;
+    }
 
     .explain {
       margin-top: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      padding: 8px 14px;
+      border-radius: 13px;
+      font-size: 0.86rem;
     }
 
     footer {
       text-align: center;
-      padding: 20px 12px 32px;
+      padding: 14px 12px 28px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 7px 10px; border-radius: 16px; }
+      .brand p { display: none; }
+      .brand h1 { font-size: 0.85rem; }
+      .swatch { width: 15px; height: 15px; }
+      .theme-btn { width: 33px; height: 33px; }
+      .hero h2 { font-size: 1.08rem; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)</h1>
-      <p>شامل المنهج العراقي كاملاً (Units 1–8) • شرح مركز دون تكرار + اختبارات تفاعلية</p>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1>ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط</h1>
+        <p>كامل المنهج (Units 1–8) • واجهة زجاجية</p>
+      </div>
     </div>
+
     <div class="controls">
       <div class="swatches" aria-label="تغيير اللون">
         <button class="swatch active" data-color="#c05621" data-dark="#9c4221" style="background:#c05621" title="بني برتقالي"></button>
@@ -296,7 +420,9 @@
         <button class="swatch" data-color="#1d4ed8" data-dark="#1e40af" style="background:#1d4ed8" title="أزرق"></button>
         <button class="swatch" data-color="#6d28d9" data-dark="#5b21b6" style="background:#6d28d9" title="بنفسجي"></button>
       </div>
-      <button class="btn" id="themeToggle">الوضع الليلي</button>
+      <button class="glass-btn theme-btn" id="themeToggle" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
+        <span id="themeIcon"></span>
+      </button>
     </div>
   </header>
 
@@ -306,30 +432,33 @@
     <section class="hero">
       <div>
         <span class="badge" id="unitBadge">Unit 1</span>
-        <h2 id="unitTitle">اليونت الأول — الملخص الشامل</h2>
+        <h2 id="unitTitle">اليونت الأول — وصف الأشياء والوقت</h2>
       </div>
       <div class="score-box">
-        <div>درجة الاختبار</div>
-        <strong id="scoreText" style="font-size:1.35rem;">0 / 0</strong>
+        <div style="font-size:0.78rem;opacity:0.9;">درجة الاختبار</div>
+        <strong id="scoreText" style="font-size:1.25rem;">0 / 0</strong>
       </div>
     </section>
 
     <div class="tabs" id="tabBar">
-      <button class="tab-btn active" data-tab="grammar">القواعد</button>
-      <button class="tab-btn" data-tab="reading">القطع والقصص</button>
-      <button class="tab-btn" data-tab="writing">الإنشاء</button>
-      <button class="tab-btn" data-tab="vocab">المعاكسات والتوصيلات والإملاء</button>
-      <button class="tab-btn" data-tab="quiz">اختبار نهاية الفصل</button>
+      <button class="glass-btn tab-btn active" data-tab="grammar">القواعد</button>
+      <button class="glass-btn tab-btn" data-tab="reading">القطع والقصص</button>
+      <button class="glass-btn tab-btn" data-tab="writing">الإنشاء</button>
+      <button class="glass-btn tab-btn" data-tab="vocab">المفردات والإملاء</button>
+      <button class="glass-btn tab-btn" data-tab="quiz">اختبار الفصل</button>
     </div>
 
     <section id="contentArea"></section>
   </main>
 
   <footer>
-    ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج) • مراجعة سريعة قبل الامتحان الوزاري
+    ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)
   </footer>
 
   <script>
+    const SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.75.75 0 0 0-.95-.95A9.75 9.75 0 1 0 21.95 15.45a.75.75 0 0 0-.95-.95Z"/></svg>`;
+
     const UNITS = [
       {
         id: 1,
@@ -350,32 +479,11 @@
           en: "My friend Ali is tall and has short black hair. He is friendly, clever, and loves playing football. He always helps others.",
           ar: "صديقي علي طويل ولديه شعر أسود قصير. هو ودود وذكي ويحب لعب كرة القدم، ودائماً يساعد الآخرين."
         },
-        vocab: [
-          "dangerous × safe", "expensive × cheap", "fast × slow",
-          "car park (توصيل)", "information desk (توصيل)"
-        ],
+        vocab: ["dangerous × safe", "expensive × cheap", "fast × slow", "car park (توصيل)", "information desk (توصيل)"],
         quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "15:10 in English is:",
-            options: ["three ten", "five ten", "fifteen ten"],
-            ans: 0,
-            why: "15 - 12 = 3، لذلك نقرأها three ten."
-          },
-          {
-            type: "صح أم خطأ",
-            q: "Polite form of 'He is stupid' is 'He is not very clever'.",
-            options: ["True", "False"],
-            ans: 0,
-            why: "نستبدل الصفة السلبية بـ not very + العكس الإيجابي."
-          },
-          {
-            type: "فراغات / قواعد",
-            q: "She has a _____ hair. (nice, black, curly)",
-            options: ["nice curly black", "black nice curly", "curly nice black"],
-            ans: 0,
-            why: "الترتيب الصحيح: رأي (nice) ثم شكل (curly) ثم لون (black)."
-          }
+          { type: "اختيار من متعدد", q: "15:10 in English is:", options: ["three ten", "five ten", "fifteen ten"], ans: 0, why: "15 - 12 = 3، لذلك نقرأها three ten." },
+          { type: "صح أم خطأ", q: "Polite form of 'He is stupid' is 'He is not very clever'.", options: ["True", "False"], ans: 0, why: "نستبدل الصفة السلبية بـ not very + العكس الإيجابي." },
+          { type: "فراغات / قواعد", q: "She has a _____ hair. (nice, black, curly)", options: ["nice curly black", "black nice curly", "curly nice black"], ans: 0, why: "الترتيب الصحيح: رأي (nice) ثم شكل (curly) ثم لون (black)." }
         ]
       },
       {
@@ -387,9 +495,7 @@
           { title: "التفضيل (Preference)", en: "I'd love to / I'd prefer + to + verb", ar: "للتعبير عما نفضله." },
           { title: "إعطاء السبب (Giving Reasons)", en: "so that + subject + can/could", ar: "لبيان الغاية من الفعل." }
         ],
-        reading: [
-          { q: "What did Lucy do in the story?", a: "She forgot her bag and learned to be more careful." }
-        ],
+        reading: [{ q: "What did Lucy do in the story?", a: "She forgot her bag and learned to be more careful." }],
         writing: {
           title: "إنشاء: دعوة صديق إلى حفلة أو نزهة",
           en: "Dear Ahmed, would you like to come to my picnic this Friday at 4 p.m.? Let's meet at the park.",
@@ -397,20 +503,8 @@
         },
         vocab: ["go + camping", "play + tennis", "watch + TV", "win × lose"],
         quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "_____ go to the cinema tonight.",
-            options: ["Let's", "How about", "Why not going"],
-            ans: 0,
-            why: "Let's يأتي بعدها فعل مجرد."
-          },
-          {
-            type: "صح أم خطأ",
-            q: "How about is followed by verb + ing.",
-            options: ["True", "False"],
-            ans: 0,
-            why: "قاعدة ثابتة: How about + V-ing."
-          }
+          { type: "اختيار من متعدد", q: "_____ go to the cinema tonight.", options: ["Let's", "How about", "Why not going"], ans: 0, why: "Let's يأتي بعدها فعل مجرد." },
+          { type: "صح أم خطأ", q: "How about is followed by verb + ing.", options: ["True", "False"], ans: 0, why: "قاعدة ثابتة: How about + V-ing." }
         ]
       },
       {
@@ -422,9 +516,7 @@
           { title: "الحالة الشرطية الأولى", en: "If + Present Simple, future (will + base)", ar: "لاحتمال حقيقي في المستقبل." },
           { title: "ضمائر الوصل", en: "who (عاقل) / which (غير عاقل) / where (مكان)", ar: "لربط الجمل." }
         ],
-        reading: [
-          { q: "Why are falcons important?", a: "They keep ecological balance and were part of Bedouin life." }
-        ],
+        reading: [{ q: "Why are falcons important?", a: "They keep ecological balance and were part of Bedouin life." }],
         writing: {
           title: "إنشاء: بلد (Iraq)",
           en: "Iraq is a famous country in the Middle East. It has two big rivers, Tigris and Euphrates, and many historic sites.",
@@ -432,47 +524,23 @@
         },
         vocab: ["slowly (حال)", "happily (حال)", "habitat (موطن)"],
         quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "The horse is _____ than the camel.",
-            options: ["faster", "fastest", "fast"],
-            ans: 0,
-            why: "وجود than يدل على صيغة المقارنة."
-          },
-          {
-            type: "فراغات / قواعد",
-            q: "The engineer _____ designed this bridge is Iraqi.",
-            options: ["who", "where", "which"],
-            ans: 0,
-            why: "المهندس عاقل فنستخدم who."
-          }
+          { type: "اختيار من متعدد", q: "The horse is _____ than the camel.", options: ["faster", "fastest", "fast"], ans: 0, why: "وجود than يدل على صيغة المقارنة." },
+          { type: "فراغات / قواعد", q: "The engineer _____ designed this bridge is Iraqi.", options: ["who", "where", "which"], ans: 0, why: "المهندس عاقل فنستخدم who." }
         ]
       },
       {
         id: 4,
         badge: "Unit 4 • Review",
         title: "اليونت الرابع — مراجعة شاملة",
-        grammar: [
-          { title: "خلاصة الأزمنة", en: "Present Simple / Past Simple / Past Continuous", ar: "التركيز على دلائل الزمن وشكل الفعل." }
-        ],
-        reading: [
-          { q: "Main takeaway", a: "Reviewing key vocabulary and sentence structures from Units 1–3." }
-        ],
+        grammar: [{ title: "خلاصة الأزمنة", en: "Present Simple / Past Simple / Past Continuous", ar: "التركيز على دلائل الزمن وشكل الفعل." }],
+        reading: [{ q: "Main takeaway", a: "Reviewing key vocabulary and sentence structures from Units 1–3." }],
         writing: {
           title: "إنشاء: حدث في حياتك",
           en: "Last year I won a school competition. My family was very proud of me.",
           ar: "في العام الماضي فزت بمسابقة مدرسية، وكان أهلي فخورين جداً بي."
         },
         vocab: ["revision", "summary", "exam"],
-        quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "They _____ football when it rained.",
-            options: ["were playing", "play", "are playing"],
-            ans: 0,
-            why: "حدث مستمر قطعه حدث آخر في الماضي."
-          }
-        ]
+        quiz: [{ type: "اختيار من متعدد", q: "They _____ football when it rained.", options: ["were playing", "play", "are playing"], ans: 0, why: "حدث مستمر قطعه حدث آخر في الماضي." }]
       },
       {
         id: 5,
@@ -482,24 +550,14 @@
           { title: "المضارع التام البسيط", en: "have/has + Past Participle (since / for / ever / never)", ar: "لحدث بدأ في الماضي وله أثر أو استمرار." },
           { title: "الضمائر الانعكاسية", en: "myself, himself, herself, themselves", ar: "عندما يكون الفاعل والمفعول به نفس الشخص." }
         ],
-        reading: [
-          { q: "What is Ibrahim's story?", a: "A young Iraqi boy whose hard work earned him a special award." }
-        ],
+        reading: [{ q: "What is Ibrahim's story?", a: "A young Iraqi boy whose hard work earned him a special award." }],
         writing: {
           title: "إنشاء: برنامج تلفزيوني",
           en: "My favourite programme is a science show. It is informative and fun to watch.",
           ar: "برنامجي المفضل برنامج علمي، فهو مفيد وممتع للمشاهدة."
         },
         vocab: ["reporter", "headline", "article"],
-        quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "I have lived here _____ 2018.",
-            options: ["since", "for", "ago"],
-            ans: 0,
-            why: "نستخدم since مع نقطة بداية زمنية محددة."
-          }
-        ]
+        quiz: [{ type: "اختيار من متعدد", q: "I have lived here _____ 2018.", options: ["since", "for", "ago"], ans: 0, why: "نستخدم since مع نقطة بداية زمنية محددة." }]
       },
       {
         id: 6,
@@ -509,24 +567,14 @@
           { title: "المبني للمجهول", en: "am/is/are + P.P | was/were + P.P", ar: "عند التركيز على الفعل لا على الفاعل." },
           { title: "التعريف بالمهن", en: "A vet is someone who takes care of sick animals.", ar: "تعريف المهنة باستخدام who." }
         ],
-        reading: [
-          { q: "What is a firefighter's duty?", a: "Putting out fires and rescuing people safely." }
-        ],
+        reading: [{ q: "What is a firefighter's duty?", a: "Putting out fires and rescuing people safely." }],
         writing: {
           title: "إنشاء: مهنة المستقبل",
           en: "I want to be a doctor because I like helping sick people.",
           ar: "أريد أن أصبح طبيباً لأنني أحب مساعدة المرضى."
         },
         vocab: ["vet", "carpenter", "architect"],
-        quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "English _____ in many countries.",
-            options: ["is spoken", "speaks", "speaking"],
-            ans: 0,
-            why: "مضارع بسيط مبني للمجهول: is + P.P."
-          }
-        ]
+        quiz: [{ type: "اختيار من متعدد", q: "English _____ in many countries.", options: ["is spoken", "speaks", "speaking"], ans: 0, why: "مضارع بسيط مبني للمجهول: is + P.P." }]
       },
       {
         id: 7,
@@ -536,50 +584,28 @@
           { title: "ترتيب الظروف", en: "Manner → Place → Time", ar: "الطريقة ثم المكان ثم الزمان." },
           { title: "المستقبل في الماضي", en: "was/were going to + base", ar: "لخطط سابقة في الماضي." }
         ],
-        reading: [
-          { q: "Why do people travel?", a: "To learn about new cultures, food, and history." }
-        ],
+        reading: [{ q: "Why do people travel?", a: "To learn about new cultures, food, and history." }],
         writing: {
           title: "إنشاء: بلد زرته أو تتمنى زيارته",
           en: "I would like to visit Egypt to see the Pyramids and the Nile.",
           ar: "أود زيارة مصر لرؤية الأهرامات ونهر النيل."
         },
         vocab: ["abroad", "culture", "tradition"],
-        quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "She sang _____ at the party.",
-            options: ["beautifully", "beautiful", "beauty"],
-            ans: 0,
-            why: "نحتاج إلى ظرف حال لوصف الفعل sang."
-          }
-        ]
+        quiz: [{ type: "اختيار من متعدد", q: "She sang _____ at the party.", options: ["beautifully", "beautiful", "beauty"], ans: 0, why: "نحتاج إلى ظرف حال لوصف الفعل sang." }]
       },
       {
         id: 8,
         badge: "Unit 8 • Final Review",
         title: "اليونت الثامن — مراجعة وزارية نهائية",
-        grammar: [
-          { title: "مراجعة القواعد الأساسية", en: "Tenses, Conditionals, Passive & Tag Questions", ar: "تثبيت الفروق الأساسية قبل الامتحان." }
-        ],
-        reading: [
-          { q: "Exam tip", a: "Read the question carefully and check verb tenses." }
-        ],
+        grammar: [{ title: "مراجعة القواعد الأساسية", en: "Tenses, Conditionals, Passive & Tag Questions", ar: "تثبيت الفروق الأساسية قبل الامتحان." }],
+        reading: [{ q: "Exam tip", a: "Read the question carefully and check verb tenses." }],
         writing: {
           title: "إنشاء: رسالة قصيرة لصديق",
           en: "I hope you are well. Good luck in your final exams!",
           ar: "أتمنى أن تكون بخير. حظاً موفقاً في الامتحانات النهائية!"
         },
         vocab: ["prepare", "succeed", "confidence"],
-        quiz: [
-          {
-            type: "اختيار من متعدد",
-            q: "If you study hard, you _____ pass.",
-            options: ["will", "did", "are"],
-            ans: 0,
-            why: "الحالة الشرطية الأولى تستخدم will + المجرد."
-          }
-        ]
+        quiz: [{ type: "اختيار من متعدد", q: "If you study hard, you _____ pass.", options: ["will", "did", "are"], ans: 0, why: "الحالة الشرطية الأولى تستخدم will + المجرد." }]
       }
     ];
 
@@ -590,10 +616,16 @@
     const unitBar = document.getElementById("unitBar");
     const contentArea = document.getElementById("contentArea");
     const scoreText = document.getElementById("scoreText");
+    const themeIcon = document.getElementById("themeIcon");
+
+    function syncThemeIcon() {
+      const isDark = document.body.classList.contains("dark");
+      themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    }
 
     function renderUnitBar() {
       unitBar.innerHTML = UNITS.map((u, idx) => `
-        <button class="unit-btn ${idx === activeUnit ? "active" : ""}" data-u="${idx}">
+        <button class="glass-btn unit-btn ${idx === activeUnit ? "active" : ""}" data-u="${idx}">
           Unit ${u.id}
         </button>
       `).join("");
@@ -626,7 +658,7 @@
           <div class="card">
             <h3>${g.title}</h3>
             <div class="en">${g.en}</div>
-            <p style="margin:8px 0 0;">${g.ar}</p>
+            <p style="margin:7px 0 0;">${g.ar}</p>
           </div>
         `).join("") + `</div>`;
       } else if (activeTab === "reading") {
@@ -640,15 +672,15 @@
         contentArea.innerHTML = `
           <div class="card">
             <h3>${unit.writing.title}</h3>
-            <div class="en" style="font-size:1.05rem;">${unit.writing.en}</div>
-            <p style="margin-top:10px;">${unit.writing.ar}</p>
-            <button class="btn primary" id="copyEssayBtn">نسخ الإنشاء</button>
-            <button class="btn" id="speakEssayBtn">استماع للنطق</button>
+            <div class="en" style="font-size:1.02rem;">${unit.writing.en}</div>
+            <p style="margin-top:9px;">${unit.writing.ar}</p>
+            <div class="actions">
+              <button class="glass-btn primary action-btn" id="copyEssayBtn">نسخ الإنشاء</button>
+              <button class="glass-btn action-btn" id="speakEssayBtn">استماع للنطق</button>
+            </div>
           </div>
         `;
-        document.getElementById("copyEssayBtn").onclick = () => {
-          navigator.clipboard?.writeText(unit.writing.en);
-        };
+        document.getElementById("copyEssayBtn").onclick = () => navigator.clipboard?.writeText(unit.writing.en);
         document.getElementById("speakEssayBtn").onclick = () => {
           if ("speechSynthesis" in window) {
             const utter = new SpeechSynthesisUtterance(unit.writing.en);
@@ -672,11 +704,11 @@
           const picked = answers[key];
           return `
             <div class="q-item">
-              <div style="font-size:0.82rem;color:var(--muted);">${q.type}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">${q.type}</div>
               <div class="en" style="margin-top:4px;">${i + 1}. ${q.q}</div>
               <div class="opts">
                 ${q.options.map((opt, oi) => {
-                  let cls = "opt-btn";
+                  let cls = "glass-btn opt-btn";
                   if (picked !== undefined) {
                     if (oi === q.ans) cls += " correct";
                     else if (oi === picked) cls += " wrong";
@@ -691,9 +723,7 @@
 
         contentArea.querySelectorAll(".opt-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            const qi = Number(btn.dataset.q);
-            const oi = Number(btn.dataset.o);
-            answers[`${activeUnit}-${qi}`] = oi;
+            answers[`${activeUnit}-${Number(btn.dataset.q)}`] = Number(btn.dataset.o);
             renderContent();
           });
         });
@@ -715,10 +745,26 @@
       });
     });
 
-    document.getElementById("themeToggle").addEventListener("click", (e) => {
+    const savedTheme = localStorage.getItem("lara_theme");
+    if (savedTheme === "dark") document.body.classList.add("dark");
+    syncThemeIcon();
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
       document.body.classList.toggle("dark");
-      e.target.textContent = document.body.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي";
+      localStorage.setItem("lara_theme", document.body.classList.contains("dark") ? "dark" : "light");
+      syncThemeIcon();
     });
+
+    const savedColor = localStorage.getItem("lara_color");
+    if (savedColor) {
+      const match = [...document.querySelectorAll(".swatch")].find(s => s.dataset.color === savedColor);
+      if (match) {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        match.classList.add("active");
+        document.documentElement.style.setProperty("--primary", match.dataset.color);
+        document.documentElement.style.setProperty("--primary-dark", match.dataset.dark);
+      }
+    }
 
     document.querySelectorAll(".swatch").forEach(sw => {
       sw.addEventListener("click", () => {
@@ -726,6 +772,7 @@
         sw.classList.add("active");
         document.documentElement.style.setProperty("--primary", sw.dataset.color);
         document.documentElement.style.setProperty("--primary-dark", sw.dataset.dark);
+        localStorage.setItem("lara_color", sw.dataset.color);
       });
     });
 
