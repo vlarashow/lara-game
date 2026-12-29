@@ -1,306 +1,735 @@
-```html
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="terracotta" class="light">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #c05621;
+      --primary-dark: #9c4221;
+      --primary-soft: rgba(192, 86, 33, 0.12);
+      --bg: #faf6f2;
+      --surface: #ffffff;
+      --surface-2: #f4ece4;
+      --text: #1f1916;
+      --muted: #5c514a;
+      --border: #e2d5c8;
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --err: #b91c1c;
+      --err-bg: rgba(185, 28, 28, 0.12);
+      --shadow: 0 8px 24px rgba(31, 25, 22, 0.08);
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        arabic: ['Cairo', 'sans-serif'],
-                        english: ['Cairo', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: 'var(--brand-50)',
-                            100: 'var(--brand-100)',
-                            200: 'var(--brand-200)',
-                            300: 'var(--brand-300)',
-                            400: 'var(--brand-400)',
-                            500: 'var(--brand-500)',
-                            600: 'var(--brand-600)',
-                            700: 'var(--brand-700)',
-                            800: 'var(--brand-800)',
-                            900: 'var(--brand-900)',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    body.dark {
+      --bg: #17120f;
+      --surface: #231c17;
+      --surface-2: #2d241e;
+      --text: #f6efe9;
+      --muted: #c9b9ad;
+      --border: #3d3129;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
 
-    <!-- Google Font: Cairo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    * { box-sizing: border-box; }
 
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
 
-    <style>
-        /* ========== Dynamic Color Themes ========== */
-        :root, [data-theme="terracotta"] {
-            --brand-50: #FFF8F3;
-            --brand-100: #FDECE0;
-            --brand-200: #FAD4B9;
-            --brand-300: #F5B285;
-            --brand-400: #DE7A41;
-            --brand-500: #C05621; /* Warm Terracotta Default */
-            --brand-600: #A64618;
-            --brand-700: #873712;
-            --brand-800: #6B2B0E;
-            --brand-900: #4A1C09;
-        }
-        [data-theme="emerald"] {
-            --brand-50: #ECFDF5;
-            --brand-100: #D1FAE5;
-            --brand-200: #A7F3D0;
-            --brand-300: #6EE7B7;
-            --brand-400: #10B981;
-            --brand-500: #059669;
-            --brand-600: #047857;
-            --brand-700: #065F46;
-            --brand-800: #064E3B;
-            --brand-900: #022C22;
-        }
-        [data-theme="blue"] {
-            --brand-50: #EFF6FF;
-            --brand-100: #DBEAFE;
-            --brand-200: #BFDBFE;
-            --brand-300: #93C5FD;
-            --brand-400: #3B82F6;
-            --brand-500: #2563EB;
-            --brand-600: #1D4ED8;
-            --brand-700: #1E40AF;
-            --brand-800: #1E3A8A;
-            --brand-900: #172554;
-        }
-        [data-theme="violet"] {
-            --brand-50: #F5F3FF;
-            --brand-100: #EDE9FE;
-            --brand-200: #DDD6FE;
-            --brand-300: #C4B5FD;
-            --brand-400: #8B5CF6;
-            --brand-500: #7C3AED;
-            --brand-600: #6D28D9;
-            --brand-700: #5B21B6;
-            --brand-800: #4C1D95;
-            --brand-900: #2E1065;
-        }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
 
-        body {
-            font-family: 'Cairo', sans-serif;
-            line-height: 1.85;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        .en {
-            direction: ltr;
-            unicode-bidi: isolate;
-            font-family: 'Cairo', sans-serif;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .fade-in {
-            animation: fadeIn 0.22s ease forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+
+    .unit-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .unit-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .unit-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero h2 { margin: 4px 0 0; font-size: 1.45rem; }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .score-box {
+      background: rgba(255,255,255,0.16);
+      padding: 10px 16px;
+      border-radius: 14px;
+      text-align: center;
+      min-width: 130px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .en {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    body.dark .en { color: #f6ad55; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .opt-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); font-weight: 700; }
+
+    .explain {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 12px 32px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
-<body class="bg-[#FFF9F5] text-stone-900 dark:bg-[#17120F] dark:text-stone-100 min-h-screen flex flex-col">
+<body>
+  <header>
+    <div class="brand">
+      <h1>ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)</h1>
+      <p>شامل المنهج العراقي كاملاً (Units 1–8) • شرح مركز دون تكرار + اختبارات تفاعلية</p>
+    </div>
+    <div class="controls">
+      <div class="swatches" aria-label="تغيير اللون">
+        <button class="swatch active" data-color="#c05621" data-dark="#9c4221" style="background:#c05621" title="بني برتقالي"></button>
+        <button class="swatch" data-color="#0f766e" data-dark="#115e59" style="background:#0f766e" title="زمردي"></button>
+        <button class="swatch" data-color="#1d4ed8" data-dark="#1e40af" style="background:#1d4ed8" title="أزرق"></button>
+        <button class="swatch" data-color="#6d28d9" data-dark="#5b21b6" style="background:#6d28d9" title="بنفسجي"></button>
+      </div>
+      <button class="btn" id="themeToggle">الوضع الليلي</button>
+    </div>
+  </header>
 
-    <!-- Toast Notification Box -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-4 pointer-events-none transition-all duration-300 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-5 py-2.5 rounded-xl shadow-xl font-bold text-sm flex items-center gap-2">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
-        <span id="toast-msg">تم بنجاح</span>
+  <main>
+    <div class="unit-bar" id="unitBar"></div>
+
+    <section class="hero">
+      <div>
+        <span class="badge" id="unitBadge">Unit 1</span>
+        <h2 id="unitTitle">اليونت الأول — الملخص الشامل</h2>
+      </div>
+      <div class="score-box">
+        <div>درجة الاختبار</div>
+        <strong id="scoreText" style="font-size:1.35rem;">0 / 0</strong>
+      </div>
+    </section>
+
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="grammar">القواعد</button>
+      <button class="tab-btn" data-tab="reading">القطع والقصص</button>
+      <button class="tab-btn" data-tab="writing">الإنشاء</button>
+      <button class="tab-btn" data-tab="vocab">المعاكسات والتوصيلات والإملاء</button>
+      <button class="tab-btn" data-tab="quiz">اختبار نهاية الفصل</button>
     </div>
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#221A15]/95 backdrop-blur border-b border-brand-200 dark:border-stone-800 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <i class="fa-solid fa-book-open text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-xl font-black text-stone-900 dark:text-white leading-tight">
-                        ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج)
-                    </h1>
-                    <p class="text-xs font-bold text-stone-600 dark:text-stone-400">
-                        شامل المنهج العراقي كاملاً (Units 1–8) • شرح مركز + صيغ وزارية متنوعة
-                    </p>
-                </div>
+    <section id="contentArea"></section>
+  </main>
+
+  <footer>
+    ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج) • مراجعة سريعة قبل الامتحان الوزاري
+  </footer>
+
+  <script>
+    const UNITS = [
+      {
+        id: 1,
+        badge: "Unit 1 • Describing Things",
+        title: "اليونت الأول — وصف الأشياء والوقت",
+        grammar: [
+          { title: "الإخبار بالوقت (Telling the Time)", en: "14:15 → It's two fifteen / a quarter past two", ar: "إذا كان الرقم أكبر من 12 نطرح 12، ونذكر الساعة ثم الدقائق." },
+          { title: "الوصف المؤدب (Polite Description)", en: "He is not very good at football.", ar: "لتحويل الجملة السلبية إلى مؤدبة نستخدم (not very + صفة إيجابية) أو (a bit + صفة)." },
+          { title: "ترتيب الصفات (Adjective Order)", en: "Opinion → Size → Age → Shape → Color → Origin", ar: "الرأي ثم الحجم ثم العمر ثم الشكل ثم اللون ثم الأصل." },
+          { title: "مختبر really / quite", en: "really makes it stronger; quite makes it a bit weaker.", ar: "تأتي قبل الصفة لتحديد درجتها." }
+        ],
+        reading: [
+          { q: "What is the Panther 3.0D?", a: "A fast, safe, and reasonably priced car with airbags and GPS." },
+          { q: "Who was the lucky customer?", a: "Karim, who saved up for months to buy the new car." }
+        ],
+        writing: {
+          title: "إنشاء: وصف صديق (Describing a Friend)",
+          en: "My friend Ali is tall and has short black hair. He is friendly, clever, and loves playing football. He always helps others.",
+          ar: "صديقي علي طويل ولديه شعر أسود قصير. هو ودود وذكي ويحب لعب كرة القدم، ودائماً يساعد الآخرين."
+        },
+        vocab: [
+          "dangerous × safe", "expensive × cheap", "fast × slow",
+          "car park (توصيل)", "information desk (توصيل)"
+        ],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "15:10 in English is:",
+            options: ["three ten", "five ten", "fifteen ten"],
+            ans: 0,
+            why: "15 - 12 = 3، لذلك نقرأها three ten."
+          },
+          {
+            type: "صح أم خطأ",
+            q: "Polite form of 'He is stupid' is 'He is not very clever'.",
+            options: ["True", "False"],
+            ans: 0,
+            why: "نستبدل الصفة السلبية بـ not very + العكس الإيجابي."
+          },
+          {
+            type: "فراغات / قواعد",
+            q: "She has a _____ hair. (nice, black, curly)",
+            options: ["nice curly black", "black nice curly", "curly nice black"],
+            ans: 0,
+            why: "الترتيب الصحيح: رأي (nice) ثم شكل (curly) ثم لون (black)."
+          }
+        ]
+      },
+      {
+        id: 2,
+        badge: "Unit 2 • Leisure & Invitations",
+        title: "اليونت الثاني — الدعوات والاقتراحات والتفضيل",
+        grammar: [
+          { title: "الاقتراح (Suggestion)", en: "Let's / How about + V-ing / Why don't we + base", ar: "تُستخدم لتقديم اقتراح للآخرين." },
+          { title: "التفضيل (Preference)", en: "I'd love to / I'd prefer + to + verb", ar: "للتعبير عما نفضله." },
+          { title: "إعطاء السبب (Giving Reasons)", en: "so that + subject + can/could", ar: "لبيان الغاية من الفعل." }
+        ],
+        reading: [
+          { q: "What did Lucy do in the story?", a: "She forgot her bag and learned to be more careful." }
+        ],
+        writing: {
+          title: "إنشاء: دعوة صديق إلى حفلة أو نزهة",
+          en: "Dear Ahmed, would you like to come to my picnic this Friday at 4 p.m.? Let's meet at the park.",
+          ar: "عزيزي أحمد، هل تود الحضور إلى نزهتي يوم الجمعة الساعة 4 عصراً؟ لنلتقِ في المتنزه."
+        },
+        vocab: ["go + camping", "play + tennis", "watch + TV", "win × lose"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "_____ go to the cinema tonight.",
+            options: ["Let's", "How about", "Why not going"],
+            ans: 0,
+            why: "Let's يأتي بعدها فعل مجرد."
+          },
+          {
+            type: "صح أم خطأ",
+            q: "How about is followed by verb + ing.",
+            options: ["True", "False"],
+            ans: 0,
+            why: "قاعدة ثابتة: How about + V-ing."
+          }
+        ]
+      },
+      {
+        id: 3,
+        badge: "Unit 3 • Our World",
+        title: "اليونت الثالث — المقارنة والضمائر والشرطية",
+        grammar: [
+          { title: "المقارنة والتفضيل", en: "more + adj / adj-er ... than | the most / the -est", ar: "للمقارنة بين اثنين أو تفضيل واحد على مجموعة." },
+          { title: "الحالة الشرطية الأولى", en: "If + Present Simple, future (will + base)", ar: "لاحتمال حقيقي في المستقبل." },
+          { title: "ضمائر الوصل", en: "who (عاقل) / which (غير عاقل) / where (مكان)", ar: "لربط الجمل." }
+        ],
+        reading: [
+          { q: "Why are falcons important?", a: "They keep ecological balance and were part of Bedouin life." }
+        ],
+        writing: {
+          title: "إنشاء: بلد (Iraq)",
+          en: "Iraq is a famous country in the Middle East. It has two big rivers, Tigris and Euphrates, and many historic sites.",
+          ar: "العراق بلد مشهور في الشرق الأوسط، فيه نهران كبيران هما دجلة والفرات والعديد من المواقع التاريخية."
+        },
+        vocab: ["slowly (حال)", "happily (حال)", "habitat (موطن)"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "The horse is _____ than the camel.",
+            options: ["faster", "fastest", "fast"],
+            ans: 0,
+            why: "وجود than يدل على صيغة المقارنة."
+          },
+          {
+            type: "فراغات / قواعد",
+            q: "The engineer _____ designed this bridge is Iraqi.",
+            options: ["who", "where", "which"],
+            ans: 0,
+            why: "المهندس عاقل فنستخدم who."
+          }
+        ]
+      },
+      {
+        id: 4,
+        badge: "Unit 4 • Review",
+        title: "اليونت الرابع — مراجعة شاملة",
+        grammar: [
+          { title: "خلاصة الأزمنة", en: "Present Simple / Past Simple / Past Continuous", ar: "التركيز على دلائل الزمن وشكل الفعل." }
+        ],
+        reading: [
+          { q: "Main takeaway", a: "Reviewing key vocabulary and sentence structures from Units 1–3." }
+        ],
+        writing: {
+          title: "إنشاء: حدث في حياتك",
+          en: "Last year I won a school competition. My family was very proud of me.",
+          ar: "في العام الماضي فزت بمسابقة مدرسية، وكان أهلي فخورين جداً بي."
+        },
+        vocab: ["revision", "summary", "exam"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "They _____ football when it rained.",
+            options: ["were playing", "play", "are playing"],
+            ans: 0,
+            why: "حدث مستمر قطعه حدث آخر في الماضي."
+          }
+        ]
+      },
+      {
+        id: 5,
+        badge: "Unit 5 • Media & Transport",
+        title: "اليونت الخامس — الإعلام والمضارع التام",
+        grammar: [
+          { title: "المضارع التام البسيط", en: "have/has + Past Participle (since / for / ever / never)", ar: "لحدث بدأ في الماضي وله أثر أو استمرار." },
+          { title: "الضمائر الانعكاسية", en: "myself, himself, herself, themselves", ar: "عندما يكون الفاعل والمفعول به نفس الشخص." }
+        ],
+        reading: [
+          { q: "What is Ibrahim's story?", a: "A young Iraqi boy whose hard work earned him a special award." }
+        ],
+        writing: {
+          title: "إنشاء: برنامج تلفزيوني",
+          en: "My favourite programme is a science show. It is informative and fun to watch.",
+          ar: "برنامجي المفضل برنامج علمي، فهو مفيد وممتع للمشاهدة."
+        },
+        vocab: ["reporter", "headline", "article"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "I have lived here _____ 2018.",
+            options: ["since", "for", "ago"],
+            ans: 0,
+            why: "نستخدم since مع نقطة بداية زمنية محددة."
+          }
+        ]
+      },
+      {
+        id: 6,
+        badge: "Unit 6 • Jobs & Passive",
+        title: "اليونت السادس — المهن والمبني للمجهول",
+        grammar: [
+          { title: "المبني للمجهول", en: "am/is/are + P.P | was/were + P.P", ar: "عند التركيز على الفعل لا على الفاعل." },
+          { title: "التعريف بالمهن", en: "A vet is someone who takes care of sick animals.", ar: "تعريف المهنة باستخدام who." }
+        ],
+        reading: [
+          { q: "What is a firefighter's duty?", a: "Putting out fires and rescuing people safely." }
+        ],
+        writing: {
+          title: "إنشاء: مهنة المستقبل",
+          en: "I want to be a doctor because I like helping sick people.",
+          ar: "أريد أن أصبح طبيباً لأنني أحب مساعدة المرضى."
+        },
+        vocab: ["vet", "carpenter", "architect"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "English _____ in many countries.",
+            options: ["is spoken", "speaks", "speaking"],
+            ans: 0,
+            why: "مضارع بسيط مبني للمجهول: is + P.P."
+          }
+        ]
+      },
+      {
+        id: 7,
+        badge: "Unit 7 • Different Cultures",
+        title: "اليونت السابع — الظروف والمستقبل في الماضي",
+        grammar: [
+          { title: "ترتيب الظروف", en: "Manner → Place → Time", ar: "الطريقة ثم المكان ثم الزمان." },
+          { title: "المستقبل في الماضي", en: "was/were going to + base", ar: "لخطط سابقة في الماضي." }
+        ],
+        reading: [
+          { q: "Why do people travel?", a: "To learn about new cultures, food, and history." }
+        ],
+        writing: {
+          title: "إنشاء: بلد زرته أو تتمنى زيارته",
+          en: "I would like to visit Egypt to see the Pyramids and the Nile.",
+          ar: "أود زيارة مصر لرؤية الأهرامات ونهر النيل."
+        },
+        vocab: ["abroad", "culture", "tradition"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "She sang _____ at the party.",
+            options: ["beautifully", "beautiful", "beauty"],
+            ans: 0,
+            why: "نحتاج إلى ظرف حال لوصف الفعل sang."
+          }
+        ]
+      },
+      {
+        id: 8,
+        badge: "Unit 8 • Final Review",
+        title: "اليونت الثامن — مراجعة وزارية نهائية",
+        grammar: [
+          { title: "مراجعة القواعد الأساسية", en: "Tenses, Conditionals, Passive & Tag Questions", ar: "تثبيت الفروق الأساسية قبل الامتحان." }
+        ],
+        reading: [
+          { q: "Exam tip", a: "Read the question carefully and check verb tenses." }
+        ],
+        writing: {
+          title: "إنشاء: رسالة قصيرة لصديق",
+          en: "I hope you are well. Good luck in your final exams!",
+          ar: "أتمنى أن تكون بخير. حظاً موفقاً في الامتحانات النهائية!"
+        },
+        vocab: ["prepare", "succeed", "confidence"],
+        quiz: [
+          {
+            type: "اختيار من متعدد",
+            q: "If you study hard, you _____ pass.",
+            options: ["will", "did", "are"],
+            ans: 0,
+            why: "الحالة الشرطية الأولى تستخدم will + المجرد."
+          }
+        ]
+      }
+    ];
+
+    let activeUnit = 0;
+    let activeTab = "grammar";
+    const answers = {};
+
+    const unitBar = document.getElementById("unitBar");
+    const contentArea = document.getElementById("contentArea");
+    const scoreText = document.getElementById("scoreText");
+
+    function renderUnitBar() {
+      unitBar.innerHTML = UNITS.map((u, idx) => `
+        <button class="unit-btn ${idx === activeUnit ? "active" : ""}" data-u="${idx}">
+          Unit ${u.id}
+        </button>
+      `).join("");
+
+      unitBar.querySelectorAll(".unit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeUnit = Number(btn.dataset.u);
+          renderAll();
+        });
+      });
+    }
+
+    function updateScore() {
+      const unit = UNITS[activeUnit];
+      let correct = 0;
+      unit.quiz.forEach((q, i) => {
+        if (answers[`${activeUnit}-${i}`] === q.ans) correct++;
+      });
+      scoreText.textContent = `${correct} / ${unit.quiz.length}`;
+    }
+
+    function renderContent() {
+      const unit = UNITS[activeUnit];
+      document.getElementById("unitBadge").textContent = unit.badge;
+      document.getElementById("unitTitle").textContent = unit.title;
+      updateScore();
+
+      if (activeTab === "grammar") {
+        contentArea.innerHTML = `<div class="grid-2">` + unit.grammar.map(g => `
+          <div class="card">
+            <h3>${g.title}</h3>
+            <div class="en">${g.en}</div>
+            <p style="margin:8px 0 0;">${g.ar}</p>
+          </div>
+        `).join("") + `</div>`;
+      } else if (activeTab === "reading") {
+        contentArea.innerHTML = unit.reading.map(r => `
+          <div class="card">
+            <h3>${r.q}</h3>
+            <p style="margin:0;">${r.a}</p>
+          </div>
+        `).join("");
+      } else if (activeTab === "writing") {
+        contentArea.innerHTML = `
+          <div class="card">
+            <h3>${unit.writing.title}</h3>
+            <div class="en" style="font-size:1.05rem;">${unit.writing.en}</div>
+            <p style="margin-top:10px;">${unit.writing.ar}</p>
+            <button class="btn primary" id="copyEssayBtn">نسخ الإنشاء</button>
+            <button class="btn" id="speakEssayBtn">استماع للنطق</button>
+          </div>
+        `;
+        document.getElementById("copyEssayBtn").onclick = () => {
+          navigator.clipboard?.writeText(unit.writing.en);
+        };
+        document.getElementById("speakEssayBtn").onclick = () => {
+          if ("speechSynthesis" in window) {
+            const utter = new SpeechSynthesisUtterance(unit.writing.en);
+            utter.lang = "en-US";
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utter);
+          }
+        };
+      } else if (activeTab === "vocab") {
+        contentArea.innerHTML = `
+          <div class="card">
+            <h3>المعاكسات والتوصيلات والمفردات المهمة</h3>
+            <div class="grid-2">
+              ${unit.vocab.map(v => `<div class="q-item en" style="margin:0;">${v}</div>`).join("")}
             </div>
-
-            <!-- Controls -->
-            <div class="flex items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-brand-50 dark:bg-stone-800 px-2.5 py-1.5 rounded-xl border border-brand-200 dark:border-stone-700" title="تغيير لون الواجهة">
-                    <span class="hidden sm:inline text-xs font-bold text-stone-700 dark:text-stone-300 ml-1">اللون:</span>
-                    <button onclick="setTheme('terracotta')" data-tbtn="terracotta" aria-label="برتقالي بني" class="t-dot w-5 h-5 rounded-full bg-[#C05621] ring-2 ring-offset-2 ring-[#C05621] dark:ring-offset-stone-800"></button>
-                    <button onclick="setTheme('emerald')" data-tbtn="emerald" aria-label="أخضر زمردي" class="t-dot w-5 h-5 rounded-full bg-[#059669] opacity-65 hover:opacity-100"></button>
-                    <button onclick="setTheme('blue')" data-tbtn="blue" aria-label="أزرق" class="t-dot w-5 h-5 rounded-full bg-[#2563EB] opacity-65 hover:opacity-100"></button>
-                    <button onclick="setTheme('violet')" data-tbtn="violet" aria-label="بنفسجي" class="t-dot w-5 h-5 rounded-full bg-[#7C3AED] opacity-65 hover:opacity-100"></button>
-                </div>
-
-                <button id="dark-btn" aria-label="تبديل الوضع الليلي والنهاري" class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-stone-800 border border-brand-200 dark:border-stone-700 text-stone-700 dark:text-amber-300 flex items-center justify-center hover:bg-brand-100 dark:hover:bg-stone-700 transition">
-                    <i id="dark-icon" class="fa-solid fa-moon"></i>
-                </button>
+          </div>
+        `;
+      } else if (activeTab === "quiz") {
+        contentArea.innerHTML = unit.quiz.map((q, i) => {
+          const key = `${activeUnit}-${i}`;
+          const picked = answers[key];
+          return `
+            <div class="q-item">
+              <div style="font-size:0.82rem;color:var(--muted);">${q.type}</div>
+              <div class="en" style="margin-top:4px;">${i + 1}. ${q.q}</div>
+              <div class="opts">
+                ${q.options.map((opt, oi) => {
+                  let cls = "opt-btn";
+                  if (picked !== undefined) {
+                    if (oi === q.ans) cls += " correct";
+                    else if (oi === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-q="${i}" data-o="${oi}">${opt}</button>`;
+                }).join("")}
+              </div>
+              ${picked !== undefined ? `<div class="explain">الشرح: ${q.why}</div>` : ""}
             </div>
-        </div>
-    </header>
+          `;
+        }).join("");
 
-    <!-- Main Layout -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        contentArea.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const qi = Number(btn.dataset.q);
+            const oi = Number(btn.dataset.o);
+            answers[`${activeUnit}-${qi}`] = oi;
+            renderContent();
+          });
+        });
+      }
+    }
 
-        <!-- Sidebar: Units 1 to 8 -->
-        <aside class="lg:col-span-3 bg-white dark:bg-[#221A15] rounded-2xl p-3 border border-brand-200 dark:border-stone-800 shadow-sm lg:sticky lg:top-24">
-            <h2 class="text-xs font-extrabold text-stone-500 dark:text-stone-400 px-3 pt-1 pb-2 flex items-center justify-between">
-                <span>وحدات الكتاب (1 – 8)</span>
-                <span class="text-emerald-600 dark:text-emerald-400">مكتملة 100%</span>
-            </h2>
-            <nav id="units-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></nav>
-        </aside>
+    function renderAll() {
+      renderUnitBar();
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+      renderContent();
+    }
 
-        <!-- Dynamic Unit Content Area -->
-        <section class="lg:col-span-9 w-full min-w-0 space-y-5">
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
 
-            <!-- Unit Banner -->
-            <div class="rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <span id="u-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-1 en">Unit 1 • Describing Things</span>
-                    <h2 id="u-title" class="text-2xl font-black">اليونت الأول — الملخص الشامل</h2>
-                    <p id="u-subtitle" class="text-sm text-white/95 font-semibold mt-1"></p>
-                </div>
-                <div class="bg-white/15 border border-white/25 rounded-xl px-4 py-2 text-center shrink-0">
-                    <p class="text-xs font-bold text-white/90">درجة هذا اليونت</p>
-                    <p id="u-score" class="text-xl font-black en">0 / 5</p>
-                </div>
-            </div>
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      document.body.classList.toggle("dark");
+      e.target.textContent = document.body.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي";
+    });
 
-            <!-- 5 Organized Tabs -->
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                <button onclick="openTab('grammar')" id="tab-grammar" class="unit-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-brand-500 text-white shadow-sm flex items-center gap-2">
-                    <i class="fa-solid fa-pen-ruler"></i> القواعد
-                </button>
-                <button onclick="openTab('reading')" id="tab-reading" class="unit-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white dark:bg-[#221A15] border border-brand-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:border-brand-400 flex items-center gap-2">
-                    <i class="fa-solid fa-book"></i> القطع والقصص
-                </button>
-                <button onclick="openTab('writing')" id="tab-writing" class="unit-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white dark:bg-[#221A15] border border-brand-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:border-brand-400 flex items-center gap-2">
-                    <i class="fa-solid fa-feather-pointed"></i> الإنشاء
-                </button>
-                <button onclick="openTab('vocab')" id="tab-vocab" class="unit-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white dark:bg-[#221A15] border border-brand-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:border-brand-400 flex items-center gap-2">
-                    <i class="fa-solid fa-spell-check"></i> المعاكسات والتوصيلات والإملاء
-                </button>
-                <button onclick="openTab('quiz')" id="tab-quiz" class="unit-tab shrink-0 px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white dark:bg-[#221A15] border border-brand-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:border-brand-400 flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-check"></i> اختبار نهاية الفصل
-                </button>
-            </div>
+    document.querySelectorAll(".swatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        sw.classList.add("active");
+        document.documentElement.style.setProperty("--primary", sw.dataset.color);
+        document.documentElement.style.setProperty("--primary-dark", sw.dataset.dark);
+      });
+    });
 
-            <!-- Tab Panels -->
-            <div id="panel-grammar" class="tab-panel space-y-4 fade-in"></div>
-            <div id="panel-reading" class="tab-panel hidden space-y-4 fade-in"></div>
-            <div id="panel-writing" class="tab-panel hidden fade-in"></div>
-            <div id="panel-vocab" class="tab-panel hidden space-y-4 fade-in"></div>
-            <div id="panel-quiz" class="tab-panel hidden fade-in"></div>
-
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="mt-8 py-5 border-t border-brand-200 dark:border-stone-800 text-center text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
-        ملزمة الإنكليزي التفاعلية لارا - ثالث متوسط (كامل المنهج) • جميع اليونتات الثمانية (Units 1–8) • جاهز للمراجعة السريعة قبل الامتحان الوزاري
-    </footer>
-
-    <script>
-        // =====================================================================
-        // ALL 8 UNITS COMPLETE DATA (IRAQI 3RD INTERMEDIATE CURRICULUM)
-        // =====================================================================
-        const UNITS_DATA = {
-            1: {
-                badge: "Unit 1 • Describing Things",
-                title: "اليونت الأول — الملخص الشامل",
-                subtitle: "وصف الأماكن، المستمر، الوقت، الوصف المؤدب، ترتيب الصفات، really/quite، البانثر، كريم، ووصف صديق.",
-                grammar: [
-                    {
-                        title: "1. وصف الأماكن (There is / There are / It has)",
-                        body: "للمثبت: <span class='en font-bold'>There is + مفرد</span> | <span class='en font-bold'>There are + جمع</span> | <span class='en font-bold'>It has + مفرد/جمع</span>.<br>للنفي والسؤال نستخدم <span class='en font-bold'>any</span> مع الجمع: <span class='en font-bold'>There aren't any sweet shops.</span> / <span class='en font-bold'>Are there any escalators?</span>",
-                        ex: "There is a big supermarket. / It doesn't have a swimming pool."
-                    },
-                    {
-                        title: "2. المضارع المستمر والماضي المستمر (Continuous)",
-                        body: "<strong>المضارع المستمر:</strong> <span class='en font-bold'>am/is/are + V-ing</span> (الدلائل: <span class='en'>now, today, at the moment</span>).<br><strong>الماضي المستمر:</strong> <span class='en font-bold'>was/were + V-ing</span> (المفرد مع <span class='en'>was</span>، والجمع مع <span class='en'>were</span>).",
-                        ex: "Ali is reading a book now. / They were playing football."
-                    },
-                    {
-                        title: "3. الإخبار بالوقت (Telling the Time)",
-                        body: "إذا كانت الساعة أكبر من 12، اطرح منها 12 ثم اكتب <span class='en font-bold'>It's + الساعة + الدقائق</span>.",
-                        ex: "16:30 → It's four thirty. (أو half past four)"
-                    },
-                    {
-                        title: "4. الوصف المؤدب (Polite Description)",
-                        body: "1) إثبات + نفس الصفة: <span class='en font-bold'>a bit + الصفة</span>.<br>2) نفي + عكس الصفة: <span class='en font-bold'>isn't very + العكس</span>.<br>3) مهارة: <span class='en font-bold'>not very good at + اسم/فعل-ing</span>.<br>4) قدرة: <span class='en font-bold'>can't + فعل + very well</span>.",
-                        ex: "He's fat → He's a bit fat. / He's stupid → He isn't very clever."
-                    },
-                    {
-                        title: "5. ترتيب الصفات & (really / quite)",
-                        body: "<strong>الترتيب:</strong> رأي ← حجم ← عمر ← شكل ← لون ← أصل ← مادة ← الاسم.<br><strong>really</strong> (تقوّي الصفة وتأتي <u>بعد a</u>) | <strong>quite</strong> (تخفف الصفة وتأتي <u>قبل a</u>).",
-                        ex: "She has nice curly black hair. / It is quite a cheap bike."
-                    }
-                ],
-                reading: [
-                    { name: "قطعة سيارة العام (Panther 3.0D)", items: [
-                        { q: "What is the name of the car of the year?", a: "Panther 3.0D.", ar: "اسم السيارة هو بانثر 3.0D." },
-                        { q: "How many seats does the Panther 3.0D have?", a: "Eight (8) seats.", ar: "تحتوي على 8 مقاعد." },
-                        { q: "How long is the warranty on the Panther 3.0D?", a: "Four (4) years.", ar: "مدة الضمان 4 سنوات." }
-                    ]},
-                    { name: "قصة الزبون المحظوظ (Lucky Customer 50 — Kareem)", items: [
-                        { q: "What was Kareem's dream?", a: "To be a famous poet.", ar: "كان حلمه أن يصبح شاعراً مشهوراً." },
-                        { q: "Describe Kareem's character.", a: "Hard-working, quiet and imaginative.", ar: "مجتهد، هادئ، وواسع الخيال." },
-                        { q: "What was the big prize for customer number 50?", a: "To meet the famous poet Al-Nawab.", ar: "مقابلة الشاعر المشهور النواب." }
-                    ]}
-                ],
-                writing: {
-                    title: "وصف صديق (Describing a Friend)",
-                    text: "From: Ahmed | To: Zaid | Subject: My Best Friend\n\nHi Zaid,\nI want to tell you about my best friend, Ali. He is 15 years old. He is very hard-working, polite and friendly. He is quite tall with short black hair and brown eyes. Ali loves playing football and reading stories. He is really good at English. I like him because he is helpful and always makes me laugh.\nBest wishes,\nAhmed",
-                    ar: "مرحباً زيد، أريد أن أخبرك عن صديقي المفضل علي. عمره 15 عاماً، مجتهد ومؤدب وودود جداً. هو طويل نوعاً ما بشعر أسود قصير وعيون بنية. يحب كرة القدم وقراءة القصص، وهو جيد حقاً بالإنكليزية. أحبه لأنه متعاون ويجعلني أضحك دائماً."
-                },
-                vocab: {
-                    opposites: [["terrible", "fantastic", "فظيع × رائع"], ["expensive", "cheap", "غالي × رخيص"], ["dangerous", "safe", "خطر × آمن"], ["boring", "interesting", "ممل × ممتع"]],
-                    matches: [["sweet", "shop", "محل حلويات"], ["car", "park", "موقف سيارات"], ["information", "desk", "مكتب معلومات"], ["air", "conditioning", "مكيف هواء"]],
-                    spelling: "إضافة ing: نحذف (e) الصامتة (come → coming)، نضاعف الحرف الأخير (run → running)، ونحوّل (ie) إلى (y) (lie → lying)."
-                },
-                quiz: [
-                    { type: "mcq", q: "It is ______ a cheap bike.", opts: ["really", "quite", "very", "too"], ans: 1, exp: "أداة التنكير (a) جاءت بعد الفراغ مباشرة، لذا نختار quite." },
-                    { type: "fill", q: "Tell the time (16:30): It's ______.", ans: ["four thirty", "It's four thirty", "half past four"], hint: "مثال: four thirty", exp: "نطرح 12 من 16 فيكون الناتج 4 (four) ثم الدقائق (thirty)." },
-                    { type: "tf", q: "The Panther 3.0D has four seats.", ans: false, exp: "خطأ — تحتوي سيارة البانثر على 8 مقاعد (eight seats) وضمان 4 سنوات." },
-                    { type: "do", q: "He is fat. (Make it more polite using: a bit)", ans: ["he is a bit fat", "he's a bit fat"], hint: "اكتب الجملة كاملة", exp: "في الوصف المؤدب مع الإثبات وبقاء نفس الصفة نضيف (a bit) قبلها." },
-                    { type: "match", q: "صِل الكلمات المركبة من اليونت الأول:", pairs: [["sweet", "shop"], ["car", "park"], ["swimming", "pool"]], exp: "sweet shop (محل حلويات)، car park (موقف سيارات)، swimming pool (مسبح)." }
-                ]
-            },
-            2: {
-                badge: "Unit 2 • Spare Time",
-                title: "اليونت الثاني — الملخص الشامل",
-                subtitle: "التفضيل والاقتراح، المضارع والماضي البسيط، الهواية، كوميديا Lucy، وقصة البطل (A Champion).",
-                grammar: [
-                    {
-                        title: "1. التفضيل والاقتراح (Preferences & Suggestions)",
-                        body: "• <span class='en font-bold'>I'd like / I'd love + to + فعل مجرد</span> (أود أن...)<br>• <span class='en font-bold'>Let's / Why not + فعل مجرد</span> (هيا بنا / لمَ لا)<br>• <span class='en font-bold'>How about / What about + V-ing</span> (ما رأيك بـ...)",
-                        ex: "I'd love to go to the beach. / How about going to the mall?"
-                    },
-                    {
-                        title: "2. المضارع البسيط والماضي البسيط (Present & Past Simple)",
-                        body: "<strong>المضارع البسيط (الحقائق والروتين):</strong> المفرد يأخذ <span class='en font-bold'>s</span> الشخص الثالث، والنفي بـ <span class='en font-bold'>don't / doesn't</span>.<br><strong>الماضي البسيط:</strong> الفعل يتحول إلى ماضي (إضافة <span class='en'>ed</span> أو شاذ)، والنفي بـ <span class='en font-bold'>didn't + مجرد</span>. دلائله: <span class='en'>yesterday, last, ago</span>.",
-                        ex: "She plays tennis every day. / We went to Basra yesterday."
-                    },
-                    {
-                        title: "3. الدعوة و
+    renderAll();
+  </script>
+</body>
+</html>
