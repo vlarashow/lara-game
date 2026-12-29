@@ -63,10 +63,12 @@
   <header class="glass-nav sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <span class="text-lg font-black text-white">المكتبة</span>
+        <span id="libTitle" class="text-lg font-black text-white">المكتبة</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span id="libButtons" class="flex flex-wrap gap-2"></span>
+        <button id="libEditBtn" type="button" class="admin-only text-xs font-bold text-orange-300 underline">✏️ تعديل الشريط</button>
         <button id="openLoginBtn" type="button" class="guest-only px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/50 bg-orange-500/15 text-orange-100">
           تسجيل الدخول
         </button>
@@ -300,6 +302,80 @@
       });
     }
 
+    let libBar = {};
+    function isForeignFrame() {
+      if (window.self === window.top) return false;
+      try { return window.top.location.origin !== location.origin; } catch { return true; }
+    }
+    function libOpen(b) {
+      if (b.type === 'newtab') return window.open(b.url, '_blank', 'noopener');
+      const yt = b.url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column';
+      box.innerHTML = '<button type="button" style="color:#fff;padding:14px">✕ إغلاق</button><iframe style="flex:1;border:0" allow="fullscreen; autoplay; encrypted-media" allowfullscreen></iframe>';
+      box.querySelector('iframe').src = yt ? 'https://www.youtube.com/embed/' + yt[1] : b.url;
+      box.querySelector('button').onclick = () => box.remove();
+      document.body.appendChild(box);
+    }
+    function renderLibBar() {
+      document.getElementById('libTitle').textContent = libBar.title || 'المكتبة';
+      const holder = document.getElementById('libButtons');
+      holder.innerHTML = '';
+      const list = [...(libBar.buttons || [])];
+      if (libBar.video) list.unshift({ label: '🎬 فيديو توضيحي', type: 'inside', url: libBar.video });
+      list.forEach(b => {
+        const el = document.createElement('button');
+        el.type = 'button'; el.textContent = b.label;
+        el.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-orange-400/45 bg-orange-500/10 text-orange-200';
+        el.onclick = () => libOpen(b);
+        holder.appendChild(el);
+      });
+    }
+    function editLibBar() {
+      if (!isAdmin) return;
+      const inp = 'w-full px-3 py-2 rounded-xl bg-black/60 border border-orange-500/25 text-sm text-white';
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.93);overflow:auto;padding:16px';
+      box.innerHTML = `<div class="max-w-lg mx-auto space-y-3 text-sm text-orange-200">
+        <label class="block">عنوان الشريط<input data-f="title" class="${inp}"></label>
+        <label class="block">رابط الفيديو التوضيحي (فارغ = بدون فيديو)<input data-f="video" dir="ltr" class="${inp}"></label>
+        <label class="block"><input type="checkbox" data-f="embed"> السماح للآخرين بتضمين المكتبة</label>
+        <div data-rows class="space-y-3"></div>
+        <button type="button" data-add class="underline">+ إضافة زر</button>
+        <div class="flex gap-2"><button type="button" data-save class="btn-accent flex-1 py-2.5 rounded-xl font-bold">حفظ</button>
+        <button type="button" data-close class="flex-1 py-2.5 rounded-xl border border-orange-500/35">إلغاء</button></div></div>`;
+      const q = x => box.querySelector(x);
+      q('[data-f="title"]').value = libBar.title || '';
+      q('[data-f="video"]').value = libBar.video || '';
+      q('[data-f="embed"]').checked = libBar.allowEmbed !== false;
+      const addRow = (b = {}) => {
+        const r = document.createElement('div');
+        r.className = 'space-y-2 p-3 rounded-xl border border-orange-500/25';
+        r.innerHTML = `<input data-b="label" placeholder="اسم الزر" class="${inp}">
+          <select data-b="type" class="${inp}"><option value="newtab">يفتح في تبويب جديد</option><option value="inside">يفتح داخل المكتبة</option></select>
+          <input data-b="url" dir="ltr" placeholder="الرابط" class="${inp}">
+          <button type="button" class="text-red-300 underline">حذف الزر</button>`;
+        r.querySelectorAll('[data-b]').forEach(x => { if (b[x.dataset.b]) x.value = b[x.dataset.b]; });
+        r.querySelector('button').onclick = () => r.remove();
+        q('[data-rows]').appendChild(r);
+      };
+      (libBar.buttons || []).forEach(addRow);
+      q('[data-add]').onclick = () => addRow();
+      q('[data-close]').onclick = () => box.remove();
+      q('[data-save]').onclick = async () => {
+        const buttons = [...q('[data-rows]').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-b]')].map(x => [x.dataset.b, x.value.trim()])));
+        if (buttons.some(b => !b.label || !b.url)) return showToast('أكمل اسم ورابط كل زر');
+        if (buttons.some(b => /^\s*(javascript|data):/i.test(b.url))) return showToast('رابط غير مسموح');
+        const next = { title: q('[data-f="title"]').value.trim(), video: q('[data-f="video"]').value.trim(), allowEmbed: q('[data-f="embed"]').checked, buttons };
+        try {
+          await cloud.fs.setDoc(cloud.fs.doc(cloud.db, 'site', 'config'), { libraryBar: next }, { mergeFields: ['libraryBar'] });
+          box.remove(); showToast('تم الحفظ');
+        } catch { showToast('تعذّر الحفظ'); }
+      };
+      document.body.appendChild(box);
+    }
+    document.getElementById('libEditBtn').onclick = editLibBar;
+
     function renderBooks() {
       const grid = document.getElementById('booksGrid');
       const q = searchQuery.trim().toLowerCase();
@@ -318,6 +394,9 @@
       }
 
       grid.innerHTML = '';
+      const foreign = isForeignFrame();
+      if (foreign) list = libBar.allowEmbed === false ? [] : list.filter(b => b.allowEmbed !== false);
+      list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
       list.forEach(book => {
         const isFav = favorites.includes(book.id);
         const card = document.createElement('article');
@@ -329,11 +408,15 @@
               <span class="text-[11px] font-bold text-orange-300 bg-orange-500/15 border border-orange-500/35 px-2.5 py-0.5 rounded-full">${esc(book.category || 'عام')}</span>
               <button type="button" data-fav class="text-xs font-bold px-2.5 py-1 rounded-lg border ${isFav ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-white/15 text-[#c2a999]'}">${isFav ? '★ محفوظ' : '☆ مفضلة'}</button>
             </div>
-            <h3 class="text-lg font-black text-white">${esc(book.title)}</h3>
+            <h3 class="text-lg font-black text-white">${book.pinned ? '📌 ' : ''}${esc(book.title)}</h3>
             ${book.author ? `<p class="text-xs text-orange-200/80">${esc(book.author)}</p>` : ''}
             ${book.desc ? `<p class="text-sm text-[#e2cfc2] mt-1">${esc(book.desc)}</p>` : ''}
             <div class="mt-auto pt-4 space-y-2">
               ${book.url ? `<a href="${esc(book.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center">قراءة</a>` : ''}
+              <div class="admin-only flex gap-2 text-xs font-bold text-orange-200">
+                <button type="button" data-pin class="flex-1 py-1.5 rounded-lg border border-orange-400/35">${book.pinned ? 'إلغاء التثبيت' : '📌 تثبيت'}</button>
+                <button type="button" data-embed class="flex-1 py-1.5 rounded-lg border border-orange-400/35">التضمين: ${book.allowEmbed === false ? 'لا' : 'نعم'}</button>
+              </div>
               <div class="admin-only flex items-center gap-2 pt-2 border-t border-white/10">
                 <button type="button" data-edit class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-orange-400/35 bg-orange-500/10 text-orange-200">تعديل</button>
                 <button type="button" data-del class="flex-1 py-1.5 rounded-lg text-xs font-bold border border-red-500/35 bg-red-500/10 text-red-300">حذف</button>
@@ -360,6 +443,8 @@
           await saveBooks(books.filter(b => b.id !== book.id));
         });
 
+        card.querySelector('[data-pin]').onclick = () => saveBooks(books.map(b => b.id === book.id ? { ...b, pinned: !b.pinned } : b));
+        card.querySelector('[data-embed]').onclick = () => saveBooks(books.map(b => b.id === book.id ? { ...b, allowEmbed: b.allowEmbed === false } : b));
         grid.appendChild(card);
       });
     }
@@ -580,6 +665,8 @@
 
         fs.onSnapshot(fs.doc(cloud.db, 'site', 'config'), snap => {
           books = Array.isArray(snap.data()?.books) ? snap.data().books : [];
+          libBar = snap.data()?.libraryBar || {};
+          renderLibBar();
           renderCats();
           renderBooks();
         });
