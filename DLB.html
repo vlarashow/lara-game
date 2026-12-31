@@ -146,17 +146,17 @@ canvas{touch-action:none}html,body{overscroll-behavior:none}
 <path fill="#030708" d="M0 215q200-18 400 0v25H0z"/></svg><div>
 <h1>لا تلتفت</h1><p class="muted">شغّل المولدات، افتح البوابة، واهرب.</p>
 <div id="roleChoice" class="row"><button class="secondary selected" data-role="survivor">ناجٍ فردي</button><button class="secondary" data-role="team">ناجٍ مع فريق</button><button class="secondary" data-role="killer">قاتل ضد 4</button></div>
-<div class="row"><button data-item="med">🩹 علاج</button><button data-item="light">🔦 مصباح</button></div><div class="row"><button data-wp="axe">🪓 فأس</button><button data-wp="gun">🔫 بندقية الخطاف</button></div><p class="muted">سلاح القاتل · البندقية تبطئك 4%</p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><div id="levelChoice" class="row"><button class="secondary" data-level="0">سهل</button><button class="secondary" data-level="1">متوسط</button><button class="secondary" data-level="2">صعب</button></div><button id="start" style="width:100%">ابدأ المباراة</button><button id="onlineBtn" class="secondary" style="width:100%;margin-top:6px">أونلاين مع الأصدقاء</button><button class="secondary helpBtn" style="width:100%;margin-top:6px">📖 طريقة اللعب</button>
+<div class="row itRow"><button data-item="med">🩹 علاج</button><button data-item="light">🔦 مصباح</button></div><div class="row wpRow"><button data-wp="axe">🪓 فأس</button><button data-wp="gun">🔫 بندقية الخطاف</button></div><p class="muted wpRow">سلاح القاتل · البندقية تبطئك 4%</p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><div id="levelChoice" class="row"><button class="secondary" data-level="0">سهل</button><button class="secondary" data-level="1">متوسط</button><button class="secondary" data-level="2">صعب</button></div><button id="start" style="width:100%">ابدأ المباراة</button><button id="onlineBtn" class="secondary" style="width:100%;margin-top:6px">أونلاين مع الأصدقاء</button><button class="secondary helpBtn" style="width:100%;margin-top:6px">📖 طريقة اللعب</button>
 <p class="muted">العصا يسار الشاشة، والسحب يميناً للنظر. الكمبيوتر: WASD، وE للتصليح، وC للجلوس.</p></div></div></div>
 <div id="editBar"><b>اسحب، والمس زراً لتغيير حجمه</b><input id="size" type="range" min="0.6" max="1.7" step="0.1" value="1" aria-label="حجم الزر"><button id="editDone">تم</button><button id="editReset" class="secondary">الافتراضي</button></div>
 <div class="panel" id="help" style="display:none"><div class="card"><h2>🏃 الناجي</h2><div class="tiles"><div><b>🕹️</b><span>تحرك بالعصا، و«ركض» للهرب</span></div><div><b>🧎</b><span>زر الجلوس يخفي خطواتك</span></div><div><b>⚙️</b><span>استمر بضغط «تصليح» عند المولد، وانتبه للمنطقة الخضراء</span></div><div><b>🚪</b><span>بعد المولدات افتح بوابة واهرب</span></div><div><b>🗄️</b><span>«اختباء» عند الخزانة و«خروج» للمغادرة</span></div><div><b>🪵</b><span>أسقط الحاجز على القاتل أو اقفز من النافذة</span></div><div><b>🤝</b><span>استمر بضغط «تفاعل» لإنقاذ زميلك</span></div><div><b>❤️</b><span>نبض القلب يعني أن القاتل قريب</span></div></div><h2>🔪 القاتل</h2><div class="tiles"><div><b>🔪</b><span>«ضربة» مرتين تُسقط الناجي</span></div><div><b>💪</b><span>«حمل» ثم خذه إلى الخطاف</span></div><div><b>🪓</b><span>ارمِ الفأس من بعيد</span></div><div><b>👀</b><span>اقترب من الخزانة لترى من فيها واسحبه</span></div></div><button id="helpClose" style="width:100%">فهمت</button></div></div><button id="hide"></button><div class="panel" id="lobby" style="display:none"><div class="card"><h2>أونلاين</h2>
-<div class="row" id="omRow"><button data-om="team">👥 جماعي</button><button data-om="solo" class="secondary">👤 فردي</button></div><p class="muted" id="omText"></p><div class="row"><button id="host">إنشاء غرفة</button><div id="joinBox"><button id="join">انضمام</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"></div><button id="quick" style="flex-basis:100%">⚡ انضمام سريع</button></div><p class="muted" id="netState"></p><div class="row"><button data-item="med">🩹 علاج</button><button data-item="light">🔦 مصباح</button></div><div class="row"><button data-wp="axe">🪓 فأس</button><button data-wp="gun">🔫 بندقية الخطاف</button></div><p class="muted">سلاح القاتل · البندقية تبطئك 4%</p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><p id="players" class="muted"></p><button id="cancel" class="secondary" style="display:none">إلغاء</button><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
+<div class="row" id="omRow"><button data-om="team">👥 جماعي</button><button data-om="solo" class="secondary">👤 فردي</button></div><p class="muted" id="omText"></p><div class="row"><button id="host">إنشاء غرفة</button><div id="joinBox"><button id="join">انضمام</button><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"></div><button id="quick" style="flex-basis:100%">⚡ انضمام سريع</button></div><p class="muted" id="netState"></p><div class="row itRow"><button data-item="med">🩹 علاج</button><button data-item="light">🔦 مصباح</button></div><div class="row wpRow"><button data-wp="axe">🪓 فأس</button><button data-wp="gun">🔫 بندقية الخطاف</button></div><p class="muted wpRow">سلاح القاتل · البندقية تبطئك 4%</p><div class="chars"><button data-ch="lara"><svg viewBox="0 0 60 60" width="46" height="46"><path d="M42 14Q60 20 50 50L43 30Z" fill="#472836"/><circle cx="30" cy="26" r="19" fill="#472836"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#e96a57"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="17" r="4" fill="#ffc46b"/></svg><span>لارا</span></button><button data-ch="salem"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="26" r="19" fill="#14121f"/><circle cx="30" cy="30" r="15" fill="#f3c9a8"/><path d="M14 60Q16 42 30 42T46 60Z" fill="#2b477f"/><path d="M24 29v3M36 29v3M26 38h8" stroke="#2a1c2c" stroke-width="2.5" stroke-linecap="round"/></svg><span>سالم</span></button></div><p id="players" class="muted"></p><button id="cancel" class="secondary" style="display:none">إلغاء</button><div id="roles" style="display:none"><button class="rc" id="rk"><b>🔪</b>قاتل<small></small></button><button class="rc" id="rs"><b>🏃</b>ناجٍ<small></small></button></div><button id="share" class="secondary" style="display:none">🔗 مشاركة رابط الغرفة</button><div class="row"><button id="go">ابدأ للجميع</button><button id="back" class="secondary">عودة</button></div></div></div>
 <button id="itemBtn" style="position:fixed;z-index:6;bottom:calc(200px + env(safe-area-inset-bottom,0px));display:none;padding:12px;border-radius:14px;right:14px"></button><button id="healBtn" style="position:fixed;z-index:6;bottom:calc(200px + env(safe-area-inset-bottom,0px));display:none;padding:12px;border-radius:14px;right:128px"></button><div id="blind" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2"></div><button id="pauseBtn">❚❚</button>
 <button id="repair"><span>✋</span><b id="repairText">تصليح</b></button>
 <div class="panel" id="pause" style="display:none"><div class="card"><h2>متوقفة مؤقتاً</h2><p class="muted">حساسية الكاميرا</p><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
 <div class="row"><button id="gfxBtn" class="secondary">الإعدادات: الصوت والكرافكس</button><button id="editBtn" class="secondary">تعديل الأزرار</button><button id="resume">متابعة</button><button id="again" class="secondary">إعادة المباراة</button><button id="home" class="secondary">القائمة الرئيسية</button></div></div></div>
 <div class="panel" id="result" style="display:none"><div class="card"><h1 id="resultTitle">انتهت المباراة</h1><p id="resultText" class="muted"></p><button id="retry" style="width:100%">إعادة المباراة</button><button id="home2" class="secondary" style="width:100%;margin-top:8px">القائمة الرئيسية</button></div></div>
-<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><div class="row"><button data-snd="music"></button><button data-snd="all"></button></div><p>صوت الموسيقى: <b id="musPct"></b></p><input id="musVol" type="range" min="0" max="100" step="5" style="width:100%"><p class="muted" id="musErr"></p><p>الكرافكس</p><div class="row" id="gfxRow"><button data-q="vlow">منخفض جداً</button><button data-q="low">منخفض</button><button data-q="mid">متوسط</button><button data-q="high">عالي</button></div><p>الفريم (FPS)</p><div class="row" id="fpsRow"><button data-f="30">30</button><button data-f="45">45</button><button data-f="60">60</button><button data-f="0">بلا حد</button></div><p class="muted">نسخة 4</p><button id="closeSettings">إغلاق</button></div></div>
+<div class="panel" id="settings"><div class="card"><h1>الإعدادات</h1><p class="muted">التحكم يعمل باللمس أو لوحة المفاتيح. كاميرا خلف الشخصية ومشهد ثلاثي الأبعاد.</p><div class="row"><button data-snd="music"></button><button data-snd="all"></button></div><p>صوت الموسيقى: <b id="musPct"></b></p><input id="musVol" type="range" min="0" max="100" step="5" style="width:100%"><p class="muted" id="musErr"></p><p>الكرافكس</p><div class="row" id="gfxRow"><button data-q="vlow">منخفض جداً</button><button data-q="low">منخفض</button><button data-q="mid">متوسط</button><button data-q="high">عالي</button></div><p>الفريم (FPS)</p><div class="row" id="fpsRow"><button data-f="30">30</button><button data-f="45">45</button><button data-f="60">60</button><button data-f="90">90</button><button data-f="0">بلا حد</button></div><p class="muted">نسخة 4</p><button id="closeSettings">إغلاق</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -197,10 +197,14 @@ function hop(v){const p=pallets.find(p=>p.dropped&&!p.broken&&hit(v.x,v.y,v.r+24
 function drawPallet(m,p){m.visible=!p.broken;m.rotation.set(0,p.dropped&&p.vertical?Math.PI/2:0,0);m.scale.set(p.dropped?1.5:1,p.dropped?.5:1,1)}
 function sight(a,b){const n=Math.ceil(dist(a,b)/12);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(walls.some(w=>x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3]))return false}return true}
 function clearWay(a,b){const n=Math.ceil(dist(a,b)/8);for(let i=1;i<=n;i++)if(pallets.some(p=>p.dropped&&!p.broken&&hit(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,a.r||14,palletRect(p))))return false;return true}
+const PQ=new Int32Array(NX*NY),PV=new Int32Array(NX*NY),PB=new Uint8Array(NX*NY);
 function path(a,b){
- const id=p=>Math.floor(p.y/C)*NX+Math.floor(p.x/C),s=id(a),t=id(b),prev=new Map([[t,t]]),q=[t];
- for(let h=0;h<q.length&&!prev.has(s);h++){const c=q[h],cx=c%NX,cy=(c/NX)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=cx+dx,y=cy+dy,n=y*NX+x;if(x<0||y<0||x>=NX||y>=NY||prev.has(n)||(n!==s&&navBlocked(x,y,n)))continue;prev.set(n,c);q.push(n)}}
- const out=[];let c=s;while(prev.has(c)&&c!==t){c=prev.get(c);out.push({x:(c%NX)*C+12,y:((c/NX)|0)*C+12})}return out;
+ const id=p=>Math.floor(p.y/C)*NX+Math.floor(p.x/C),s=id(a),t=id(b);PB.set(nav);PV.fill(-1);
+ for(const p of pallets)if(p.dropped&&!p.broken){const cx=p.x/C|0,cy=p.y/C|0;for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++)if(hit(x*C+12,y*C+12,18,palletRect(p)))PB[y*NX+x]=1}
+ let cur=[t],nx=[];PV[t]=t;const sx=s%NX,sy=s/NX|0;
+ const add=(m,c,near)=>{if(PV[m]<0&&(m===s||!PB[m])){PV[m]=c;(near?cur:nx).push(m)}};
+ while(PV[s]<0){if(!cur.length){if(!nx.length)break;cur=nx;nx=[]}const c=cur.pop(),x=c%NX,y=c/NX|0;if(x<NX-1)add(c+1,c,sx>x);if(x>0)add(c-1,c,sx<x);if(y<NY-1)add(c+NX,c,sy>y);if(y>0)add(c-NX,c,sy<y)}
+ const out=[];let c=s;while(PV[c]>=0&&c!==t){c=PV[c];out.push({x:(c%NX)*C+12,y:((c/NX)|0)*C+12})}return out;
 }
 let level=1;try{const l=localStorage.getItem('dlbLevel');if(l!==null&&[0,1,2].includes(+l))level=+l}catch(e){}
 const skillOf=()=>[.85,1,1.12][level];
@@ -255,7 +259,7 @@ function update(dt){
  let working=false;const t=target(),holding=useHeld||keys.KeyE;
  if((p.state==='free'||p.state==='down')&&l>.1){
   const c=Math.cos(yaw),s=Math.sin(yaw),mx=-iy*c-ix*s,my=-iy*s+ix*c;
-  const sp=p.state==='down'?35:p.boost>0?330:crouch?48:run?215:130;
+  const sp=p.state==='down'?35:p.boost>0?300:crouch?70:run?200:170;
   p.face=Math.atan2(my,mx);move(p,mx*sp*dt,my*sp*dt);
  }else if(p.state==='free'&&holding&&t){
   if(t.type==='gen'){working=true;const g=t.o;g.progress+=6*dt;p.face=Math.atan2(g.y-p.y,g.x-p.x);
@@ -271,7 +275,7 @@ function update(dt){
  const d=dist(k,p),angle=Math.abs(Math.atan2(Math.sin(Math.atan2(p.y-k.y,p.x-k.x)-k.face),Math.cos(Math.atan2(p.y-k.y,p.x-k.x)-k.face)));
  const sees=p.state==='free'&&sight(k,p)&&(crouch?(d<60||(d<200&&angle<.8)):(d<90||(d<430*skillOf()&&angle<1.1)));
  if(p.state==='carried'){
-  const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,105,dt);p.x=k.x;p.y=k.y;
+  const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,185,dt);p.x=k.x;p.y=k.y;
   if(p.bar>=100){p.state='free';p.hp=1;p.inv=2;p.boost=1;k.stun=3;k.mode='chase';toast('أفلتّ من قبضته!')}
   else if(dist(k,h)<40){p.state='hooked';p.hooks++;p.bar=0;p.time=25;p.x=h.x;p.y=h.y;if(p.hooks>=3)return end('تمت التضحية بك','علقك القاتل للمرة الثالثة.')}
  }else if(p.state==='hooked'){
@@ -283,13 +287,13 @@ function update(dt){
   if(sees){k.mode='chase';k.seen=3;k.goal={x:p.x,y:p.y}}
   else if(p.noise>0||(run&&d<300)){k.mode='search';k.seen=4;k.goal={x:p.x,y:p.y}}
   else k.seen-=dt;
-  if(p.state==='down'){go(p,120,dt);if(dist(k,p)<35){p.state='carried';p.bar=0;toast('حملك القاتل!')}}
+  if(p.state==='down'){go(p,170,dt);if(dist(k,p)<35){p.state='carried';p.bar=0;toast('حملك القاتل!')}}
   else{
    const pal=pallets.find(q=>q.dropped&&!q.broken&&dist(k,q)<75);
    if(pal&&k.mode!=='patrol'){k.work+=dt;if(k.work>2){pal.broken=true;k.work=0;k.repath=0}}
    else{
     if(k.seen<=0&&(k.mode!=='patrol'||!k.goal||dist(k,k.goal)<50)){k.mode='patrol';const a=gens.filter(g=>!g.done);const g=(a.length&&!powered()?a:gates)[Math.random()*(a.length&&!powered()?a.length:2)|0];k.goal={x:g.x,y:g.y};if(g.progress>0&&dist(k,g)<60)g.progress=Math.max(0,g.progress-15)}
-    go(k.goal,k.mode==='chase'?165:k.mode==='search'?135:100,dt);
+    go(k.goal,k.mode==='chase'?230:k.mode==='search'?190:140,dt);
     if(k.goal.locker&&dist(k,k.goal)<45&&p.state==='hidden'){p.state='down';p.hp=0;k.goal=null;toast('سحبك من الخزانة!')}
    }
    if(p.state==='free'&&p.inv<=0&&dist(k,p)<k.r+p.r+10&&sight(k,p)){p.hp--;p.inv=2;k.stun=1.8;if(p.hp<=0){p.state='down';toast('سقطت أرضاً!')}else{p.boost=1.1;toast('أصابك! اهرب الآن')}}
@@ -382,7 +386,7 @@ function sync(dt){
   fadeWalls(ax/.02,az/.02,p,!first&&intro<=0)}
  camera.fov=first?78:56;camera.updateProjectionMatrix();poseAll();gfxRender();
 }
-function loop(now){requestAnimationFrame(loop);if(window.fpsCap){const step=1000/fpsCap;if(now<(window.due||0)-1)return;window.due=Math.max((window.due||0)+step,now-step)}const dt=Math.min(.15,(now-last)/1000||0);last=now;
+function loop(now){requestAnimationFrame(loop);if(window.fpsCap){const step=1000/fpsCap;if(now<(window.due||0)-4)return;window.due=Math.max((window.due||0)+step,now-step)}const dt=Math.min(.15,(now-last)/1000||0);last=now;
  if(innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)return
  if(paused&&!net)return
  if(intro>0){intro-=dt;$('cinematicCount').textContent=Math.max(1,Math.ceil(intro));if(role==='killer')$('cinematicText').textContent='أنت القاتل... لا تدعهم يهربون';else $('cinematicText').textContent=intro>3?'هذا هو القاتل':'وأنت الناجي... استعد للهرب';if(intro<=0){active=true;$('cinematic').style.display='none'}}
@@ -407,7 +411,7 @@ function survivorAI(v,dt){recover(v,dt);if(v.state==='carried'){v.ct=(v.ct||0)+d
  if(v.state==='carried'){v.x=k.x;v.y=k.y;return}
  if(v.state==='hooked'){v.time-=dt;if(v.time<=0)v.state='dead';return}
  if(v.state!=='free')return;
- const d=dist(k,v),sp=(v.boost>0?215:v.hp<2?125:140)*(v.ch>0?.4:1);
+ const d=dist(k,v),sp=(v.boost>0?300:200)*(v.ch>0?.4:1);
  if(botSave(v,sp,dt))return;
  if(d<110||(d<260&&sight(k,v))){if(!v.run||dist(v,v.run)<60||dist(k,v.run)<200){const list=[...gens,...hooks,...lockers,...gates];v.run=list.sort((a,b)=>(dist(k,b)-dist(v,b)*.6)-(dist(k,a)-dist(v,a)*.6))[0]}go(v.run,sp,dt,v);return}
  v.run=null;if(botHeal(v,sp,dt))return;const near=a=>a.sort((a,b)=>dist(v,a)-dist(v,b))[0];
@@ -418,7 +422,7 @@ function survivorAI(v,dt){recover(v,dt);if(v.state==='carried'){v.ct=(v.ct||0)+d
  if(dist(v,g)>50)go(g,sp,dt,v);else{g.progress+=2.6*(role==='killer'&&!net?skillOf()**3:1)*dt;if(g.progress>=100){g.done=true;toast('اكتمل مولد')}}}
 function hunt(dt){const k=killer;cd.hit-=dt;cd.axe-=dt;
  let ix=joy.x,iy=joy.y;if(keys.KeyW)iy--;if(keys.KeyS)iy++;if(keys.KeyA)ix--;if(keys.KeyD)ix++;const l=Math.max(1,Math.hypot(ix,iy)),c=Math.cos(yaw),s=Math.sin(yaw);
- if(k.stun>0)k.stun-=dt;else{killer.wp=myWp;const sp=(carried()?150:cd.hit>.8?90:185)*slow()*dt/l;move(k,(-iy*c-ix*s)*sp,(-iy*s+ix*c)*sp)}k.face=yaw;
+ if(k.stun>0)k.stun-=dt;else{killer.wp=myWp;const sp=(carried()?185:cd.hit>.8?110:230)*slow()*dt/l;move(k,(-iy*c-ix*s)*sp,(-iy*s+ix*c)*sp)}k.face=yaw;
  for(const v of team)survivorAI(v,dt);
  chainStep(dt,itemHeld);
  for(const a of axes){a.life-=dt;for(let i=0;i<4&&a.life>0;i++){a.x+=Math.cos(a.a)*a.sp*dt/4;a.y+=Math.sin(a.a)*a.sp*dt/4;const v=team.find(v=>v.state==='free'&&dist(a,v)<30);if(v){if(!a.gun)hurt(v);else if(!(v.inv>0)){v.ch=6;v.lost=0;toast('أصاب الخطاف! استمر بضغط «اسحب»')}a.life=0}else if(solid(a.x,a.y,6))a.life=0}a.m.position.set(a.x*.02,1.4,a.y*.02);a.m.rotation.y+=dt*20;if(a.life<=0)scene.remove(a.m)}
@@ -437,16 +441,16 @@ function teamStep(dt){const k=killer,p=player,all=[p,...team];
 function botKiller(dt,all,p){const k=killer;
  if(k.stun>0){k.stun-=dt;return}
  const c=all.find(v=>v.state==='carried');
- if(c){const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,110,dt);if(dist(k,h)<45){c.hooks++;c.state='hooked';c.x=h.x;c.y=h.y;c.time=45;c.bar=0;c.help=0;if(c.hooks>=3){c.state='dead';if(c===p)return end('تمت التضحية بك','هذه المرة الثالثة على الخطاف.')}}return}
+ if(c){const h=hooks.reduce((a,b)=>dist(k,a)<dist(k,b)?a:b);go(h,185,dt);if(dist(k,h)<45){c.hooks++;c.state='hooked';c.x=h.x;c.y=h.y;c.time=45;c.bar=0;c.help=0;if(c.hooks>=3){c.state='dead';if(c===p)return end('تمت التضحية بك','هذه المرة الثالثة على الخطاف.')}}return}
  const sees=v=>{const a=Math.atan2(v.y-k.y,v.x-k.x)-k.face,d=dist(k,v);return v.state==='free'&&sight(k,v)&&(d<90||(d<(v===p&&crouch?200:430*skillOf())&&Math.cos(a)>.45))};
  const seen=all.filter(sees).sort((a,b)=>dist(k,a)-dist(k,b))[0];k.seen-=dt;
  if(seen){k.mode='chase';k.seen=3;k.goal={x:seen.x,y:seen.y}}else if(p.noise>0&&p.state==='free'){k.mode='search';k.seen=4;k.goal={x:p.x,y:p.y}}
  const down=all.find(v=>v.state==='down');
- if(!seen&&down){go(down,120,dt);if(dist(k,down)<35){down.state='carried';down.bar=0}return}
+ if(!seen&&down){go(down,170,dt);if(dist(k,down)<35){down.state='carried';down.bar=0}return}
  const pal=pallets.find(q=>q.dropped&&!q.broken&&dist(k,q)<75);
  if(pal&&k.mode==='chase'){k.work+=dt;if(k.work>2){pal.broken=true;k.work=0;k.repath=0}return}
  if(k.seen<=0&&(k.mode!=='patrol'||!k.goal||dist(k,k.goal)<50)){k.mode='patrol';const l=powered()?gates:gens.filter(g=>!g.done),g=l[Math.random()*l.length|0];k.goal={x:g.x,y:g.y}}
- go(k.goal,k.mode==='chase'?165:110,dt);
+ go(k.goal,k.mode==='chase'?230:150,dt);
  const v=all.find(v=>v.state==='free'&&v.inv<=0&&dist(k,v)<k.r+24&&sight(k,v));
  if(v){v.hp--;v.inv=2;v.boost=1.2;k.stun=1.8;if(v.hp<=0)v.state='down';if(v===p)toast(v.hp>0?'أصابك القاتل!':'سقطت أرضاً!');else if(v.hp<=0)toast('سقط أحد زملائك')}}
 function setupRole(){const K=role==='killer';$('who').textContent=K?'لا تلتفت · قاتل':'لا تلتفت · ناجٍ';$('objective').textContent=$('hint').textContent=$('health').textContent=$('danger').textContent='';axes=[];cd={hit:0,axe:0};
@@ -481,8 +485,8 @@ function makeNet(id){if(!window.Peer){say('تعذر تحميل خدمة الات
  net.peer.on('error',e=>{if(net&&net.pub&&e.type==='unavailable-id')return quick();inRoom(false);say('فشل الاتصال، تأكد من الرمز وحاول مجدداً')});return net}
 function freeSlot(w){const used=[net.slot,...net.conns.map(c=>c.slot)];return(w?[1,2,3,4,0]:[0,1,2,3,4]).find(i=>!used.includes(i)&&(!net.solo||i<2))}
 function full(){try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
-function inRoom(v){if(!v){document.querySelectorAll('[data-om]').forEach(b=>b.disabled=false);busy(0);$('players').textContent=''}for(const i of['host','joinBox','quick'])$(i).style.display=v?'none':'';if(!v)$('roles').style.display=$('share').style.display='none'}
-function showRoom(r){busy(0);net.solo=!!r.so;omShow(r.so?'solo':'team');$('players').textContent=(r.p||[]).map(([m,i])=>(i===0?'🔪 ':'🏃 ')+m).join('، ');net.code=r.c;net.me=r.me;$('roles').style.display='flex';$('share').style.display='';say('رمز الغرفة: '+r.c+' · اللاعبون: '+r.n);
+function inRoom(v){if(!v){picks('lobby',null);document.querySelectorAll('[data-om]').forEach(b=>b.disabled=false);busy(0);$('players').textContent=''}for(const i of['host','joinBox','quick'])$(i).style.display=v?'none':'';if(!v)$('roles').style.display=$('share').style.display='none'}
+function showRoom(r){busy(0);net.solo=!!r.so;picks('lobby',r.me===0?'wp':'it');omShow(r.so?'solo':'team');$('players').textContent=(r.p||[]).map(([m,i])=>(i===0?'🔪 ':'🏃 ')+m).join('، ');net.code=r.c;net.me=r.me;$('roles').style.display='flex';$('share').style.display='';say('رمز الغرفة: '+r.c+' · اللاعبون: '+r.n);
  const k=$('rk');k.disabled=r.k&&r.me!==0;k.classList.toggle('on',r.me===0);$('rs').classList.toggle('on',r.me!==0);k.querySelector('small').textContent=r.me===0?'أنت القاتل':r.k?'محجوز':'';$('rs').querySelector('small').textContent=r.me?'أنت ناجٍ':''}
 function sync_room(){const n=net,k=[n.slot,...n.conns.map(c=>c.slot)].includes(0),r=me=>({so:n.solo,c:n.code,me,k,n:n.conns.length+1,p:[[window.laraName,n.slot],...n.conns.map(c=>[c.nm,c.slot])]});for(const c of n.conns)if(c.open)c.send({room:r(c.slot)});showRoom(r(n.slot))}
 function choose(w){const n=net;if(!n||n.started)return;if(!n.isHost){if(n.host&&n.host.open)n.host.send({pick:w});return}setSlot(n,w);sync_room()}
@@ -530,7 +534,7 @@ function human(v,o,n,dt){recover(v,dt);for(const[k,ok]of[['e',true],['m',false]]
  if(v.state==='hidden'){v.label='اضغط «تفاعل» للخروج';if(tap('u'))v.state='free';return}
  if(v.state!=='free'&&v.state!=='down')return;
  const moving=Math.hypot(o.x,o.y)>.1,c=Math.cos(o.yaw),s=Math.sin(o.yaw);v.low=o.low;const run=o.run&&!o.low&&moving&&v.st>0;v.st=Math.max(0,Math.min(100,v.st+(run?-20:14)*dt));
- if(moving){const mx=-o.y*c-o.x*s,my=-o.y*s+o.x*c,sp=v.state==='down'?35:v.boost>0?215:o.low?48:run?190:130;const q=v.ch>0?.4:1;v.face=Math.atan2(my,mx);if(!(v.ch>0)&&(o.w||0)===(v.warp||0)&&okPos(v,o.pos)){v.x=o.pos[0];v.y=o.pos[1]}else move(v,mx*sp*q*dt,my*sp*q*dt)}
+ if(moving){const mx=-o.y*c-o.x*s,my=-o.y*s+o.x*c,sp=v.state==='down'?35:v.boost>0?300:o.low?70:run?200:170;const q=v.ch>0?.4:1;v.face=Math.atan2(my,mx);if(!(v.ch>0)&&(o.w||0)===(v.warp||0)&&okPos(v,o.pos)){v.x=o.pos[0];v.y=o.pos[1]}else move(v,mx*sp*q*dt,my*sp*q*dt)}
  if(v.state!=='free')return;
  v.item=v.item||o.it;useItem(v,o.li,!moving,o.yaw,dt);healAlly(v,o.hl,!moving,dt);
  if(tap('v')&&!hop(v)){const p=pallets.find(p=>!p.dropped&&dist(v,p)<70);if(p){p.dropped=true;unstick(p);if(dist(killer,p)<65)killer.stun=2.5}else if(windows.some(w=>dist(v,w)<65))v.boost=.45}
@@ -546,14 +550,14 @@ function human(v,o,n,dt){recover(v,dt);for(const[k,ok]of[['e',true],['m',false]]
  v.work=g}
 function predict(dt){const me=net.slot?player:killer,o=myInput();net.seq--;const moving=Math.hypot(o.x,o.y)>.1,c=Math.cos(yaw),s=Math.sin(yaw),mx=-o.y*c-o.x*s,my=-o.y*s+o.x*c;
  const can=net.slot?me.state==='free'||me.state==='down':!(killer.stun>0);
- if(can&&moving){const sp=!net.slot?(carried()?150:185)*slow():me.state==='down'?35:me.boost>0?215:o.low?48:o.run&&me.st>0?190:130;if(net.slot)me.face=Math.atan2(my,mx);move(me,mx*sp*dt,my*sp*dt)}
+ if(can&&moving){const sp=!net.slot?(carried()?185:230)*slow():me.state==='down'?35:me.boost>0?300:o.low?70:o.run&&me.st>0?200:170;if(net.slot)me.face=Math.atan2(my,mx);move(me,mx*sp*dt,my*sp*dt)}
  if(!net.slot)killer.face=yaw;
  for(const e of[...net.S,killer]){if(e.tx==null)continue;const d=Math.hypot(e.tx-e.x,e.ty-e.y);let f=Math.min(1,dt*14);if(e===me&&can)f=d>150?1:moving?0:Math.min(1,dt*3);else if(d>200)f=1;e.x+=(e.tx-e.x)*f;e.y+=(e.ty-e.y)*f}}
 function netUpdate(dt){const n=net;const still=Math.hypot(joy.x,joy.y)<=.1,idle=!n.sk;n.sk=(useHeld||keys.KeyE)&&n.slot&&player.gen>=0&&still?((n.sk||0)+55*dt)%100:0;if(idle&&n.sk)n.gz=30+Math.random()*48;if(!n.isHost){n.t-=dt;if(n.t<=0){n.t=.05;n.host.send(myInput())}predict(dt);hud();return}
  fxTick(dt);n.inputs[n.slot]=myInput();const mine=role,myYaw=yaw;role='killer';team=n.S;n.sim=true;cd.hit-=dt;cd.axe-=dt;
  n.S.forEach((v,i)=>{const o=n.inputs[i+1];if(o){human(v,o,n.seen[i+1]||o.p,dt);n.seen[i+1]=o.p}else survivorAI(v,dt)});
  const o=n.inputs[0];killer.wp=o&&o.wp==='gun'?'gun':'axe';
- if(o){const k=killer,last=n.seen[0]||o.p;yaw=o.yaw;k.face=yaw;if(k.stun>0)k.stun-=dt;else{const c=Math.cos(yaw),s=Math.sin(yaw),sp=(carried()?150:185)*slow()*dt;if(okPos(k,o.pos)){k.x=o.pos[0];k.y=o.pos[1]}else move(k,(-o.y*c-o.x*s)*sp,(-o.y*s+o.x*c)*sp)}
+ if(o){const k=killer,last=n.seen[0]||o.p;yaw=o.yaw;k.face=yaw;if(k.stun>0)k.stun-=dt;else{const c=Math.cos(yaw),s=Math.sin(yaw),sp=(carried()?185:230)*slow()*dt;if(okPos(k,o.pos)){k.x=o.pos[0];k.y=o.pos[1]}else move(k,(-o.y*c-o.x*s)*sp,(-o.y*s+o.x*c)*sp)}
   if(o.p.h>last.h)swing();if(o.p.u>last.u)act();if(o.p.x>last.x)throwAxe();if((o.p.d||0)>(last.d||0))dropCarried();n.seen[0]=o.p}
  else botKiller(dt,n.S,{noise:0});
  chainStep(dt,o&&o.li);
@@ -685,7 +689,7 @@ if(b.m){const left=b.until-performance.now();b.m.visible=left>0;b.m.material.opa
 let gq='high',gfxDone='';window.fpsCap=0;
 try{gq=localStorage.getItem('dlbGfx')||gq;fpsCap=+localStorage.getItem('dlbFps')||0}catch(e){}
 function gfx(){if(!renderer||!scene)return;const key=scene.uuid+gq;if(key===gfxDone)return;gfxDone=key;
-renderer.setPixelRatio(gq==='vlow'?.5:gq==='low'?.75:Math.min(devicePixelRatio||1,gq==='mid'?1:2));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(gq==='vlow'?.5:gq==='low'?.75:Math.min(devicePixelRatio||1,gq==='mid'?1:1.5));renderer.setSize(innerWidth,innerHeight);
 const tiny=gq==='vlow';worldGroup.children.forEach(m=>{const q=m.geometry&&m.geometry.parameters;if(q&&((m.geometry.type==='CircleGeometry'&&q.segments===7)||(m.geometry.type==='ConeGeometry'&&q.radius===1.8)))m.visible=!tiny});
 treeGroup.children.forEach(m=>{const q=m.geometry.parameters;if(m.geometry.type==='ConeGeometry'&&q.radius<1.5)m.layers.set(tiny?1:0)});
 scene.traverse(o=>{if(!o.isLight||!o.shadow)return;if(o.userData.cast===undefined)o.userData.cast=o.castShadow;o.castShadow=o.userData.cast&&gq!=='low'&&gq!=='vlow';
@@ -793,29 +797,29 @@ const crew=()=>net?net.S||[]:role==='survivor'?[player]:role==='team'?[player,..
 const hurtState=v=>v.hp<2&&['free','down','hidden'].includes(v.state);
 const off=(a,b,dir)=>Math.abs(Math.atan2(Math.sin(Math.atan2(b.y-a.y,b.x-a.x)-dir),Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-dir)));
 const botK=()=>net?!(net.slot===0||net.conns.some(c=>c.slot===0)):role!=='killer';
-function flash(v,aim){v.lit=true;const k=killer;if(v.fcd>0||dist(v,k)>100||off(v,k,aim)>.45||off(k,v,k.face)>1||!sight(v,k))return;
- v.fcd=8;k.blind=3;cd.hit=Math.max(cd.hit,3);if(botK())k.stun=3;const c=crew().find(o=>o.state==='carried');
+function flash(v,aim,dt){v.lit=true;const k=killer;if(v.fcd>0||dist(v,k)>200||off(v,k,aim)>.35||off(k,v,k.face)>1||!sight(v,k)){v.aim=0;return}
+ v.aim=(v.aim||0)+dt;if(v.aim<3)return;v.aim=0;v.fcd=8;k.blind=3;cd.hit=Math.max(cd.hit,3);if(botK())k.stun=3;const c=crew().find(o=>o.state==='carried');
  if(c){c.state='free';c.hp=1;c.inv=3;c.boost=2;c.bar=c.kept=0;toast('أعمى المصباح القاتل فأفلت الناجي!')}else toast('أعميت القاتل!')}
 function useItem(v,hold,still,aim,dt){if(v.state!=='free'){v.med=0;return}
- if(v.item==='light'){if(hold&&!(v.fcd>0))flash(v,aim)}else if(hold&&still&&v.hp===1){v.med=(v.med||0)+dt;if(v.med>=5){v.hp=2;v.med=0;toast('عالجت الإصابة')}}else v.med=0}
+ if(v.item==='light'){if(hold&&!(v.fcd>0))flash(v,aim,dt);else v.aim=0}else if(hold&&still&&v.hp===1){v.med=(v.med||0)+dt;if(v.med>=5){v.hp=2;v.med=0;toast('عالجت الإصابة')}}else v.med=0}
 const patient=v=>crew().find(o=>o!==v&&o.state==='free'&&o.hp===1&&dist(o,v)<60);
 function heal(v,o,dt){o.care=(o.care||0)+dt;o.careT=.3;if(o.care>=4){o.hp=2;o.care=0;toast('تم علاج ناجٍ')}}
 function healAlly(v,hold,still,dt){const o=hold&&still&&v.state==='free'&&patient(v);if(o)heal(v,o,dt)}
-function fxTick(dt){killer.blind=Math.max(0,(killer.blind||0)-dt);for(const v of crew()){v.lit=false;v.fcd=Math.max(0,(v.fcd||0)-dt);v.careT=(v.careT||0)-dt;if(v.careT<=0||v.hp!==1)v.care=0}
+function fxTick(dt){killer.blind=Math.max(0,(killer.blind||0)-dt);for(const v of crew()){if(!v.lit)v.aim=0;v.lit=false;v.fcd=Math.max(0,(v.fcd||0)-dt);v.careT=(v.careT||0)-dt;if(v.careT<=0||v.hp!==1)v.care=0}
  if(botK()&&!crew().some(v=>v.state==='carried')&&!(killer.stun>0)){const v=crew().find(v=>hurtState(v)&&v.state!=='down'&&dist(killer,v)<=100);if(v){killer.mode='search';killer.seen=3;killer.goal={x:v.x,y:v.y,locker:v.state==='hidden'}}}}
 function extras(dt){fxTick(dt);if(role!=='killer'){player.item=myItem;const still=Math.hypot(joy.x,joy.y)<.1&&!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD);useItem(player,itemHeld,still,yaw,dt);healAlly(player,healHeld,still,dt)}}
 function botSave(v,sp,dt){const k=killer;v.item=v.item||(v.i%2?'med':'light');if(v.item!=='light'||v.fcd>0||!crew().some(o=>o.state==='carried')||dist(v,k)>350)return false;
- if(dist(v,k)>90)go({x:k.x+Math.cos(k.face)*70,y:k.y+Math.sin(k.face)*70},sp,dt,v);else{v.face=Math.atan2(k.y-v.y,k.x-v.x);flash(v,v.face)}return true}
+ if(dist(v,k)>160)go({x:k.x+Math.cos(k.face)*70,y:k.y+Math.sin(k.face)*70},sp,dt,v);else{v.face=Math.atan2(k.y-v.y,k.x-v.x);flash(v,v.face,dt)}return true}
 function botHeal(v,sp,dt){if(v.item==='med'&&v.hp===1){v.med=(v.med||0)+dt;if(v.med>=5){v.hp=2;v.med=0}return true}
  const o=crew().find(o=>o!==v&&o.state==='free'&&o.hp===1&&dist(o,v)<250);if(!o)return false;if(dist(v,o)>45)go(o,sp,dt,v);else heal(v,o,dt);return true}
 function moan(){const v=role==='killer'?crew().find(v=>hurtState(v)&&dist(killer,v)<=100):hurtState(player)&&player;const now=performance.now();if(!v||now<moanAt)return;moanAt=now+1500+Math.random()*900;const vol=role==='killer'?.45:.2;tone(360,210,.4,vol,'sawtooth');tone(250,140,.5,vol*.7,'triangle',.3)}
 function itemUI(){if(role==='killer'){const g=killer.wp==='gun',b=$('itemBtn'),c=active&&chained();$('vault').textContent=g?'إطلاق الخطاف':'رمي الفأس';$('healBtn').style.display='none';b.style.display=c?'block':'none';b.textContent='⛓ اسحب';if(g)$('danger').textContent=c?'⛓ السلسلة مشدودة':cd.axe>0?'البندقية '+Math.ceil(cd.axe)+' ث':'البندقية جاهزة';$('blind').style.opacity=killer.blind>0?Math.min(.97,killer.blind):0;return}
  const p=player,on=active&&intro<=0&&!editing&&role!=='killer'&&p.state==='free',a=$('itemBtn'),h=$('healBtn');
- a.style.display=on&&(p.item==='light'||myItem==='light'||p.hp===1)?'block':'none';const it=p.item||myItem;a.textContent=it==='light'?(p.fcd>0?'🔦 '+Math.ceil(p.fcd):'🔦 مصباح'):'🩹 '+(p.med>0?Math.min(99,p.med*20|0)+'%':'علاج نفسي');
+ a.style.display=on&&(p.item==='light'||myItem==='light'||p.hp===1)?'block':'none';const it=p.item||myItem;a.textContent=it==='light'?(p.fcd>0?'🔦 '+Math.ceil(p.fcd):p.aim>0?'🔦 '+Math.min(99,p.aim*33|0)+'%':'🔦 مصباح'):'🩹 '+(p.med>0?Math.min(99,p.med*20|0)+'%':'علاج نفسي');
  const o=on&&patient(p);h.style.display=o?'block':'none';if(o)h.textContent='🤝 '+(o.care>0?Math.min(99,o.care*25|0)+'%':'عالج زميلك');$('blind').style.opacity=role==='killer'&&killer.blind>0?Math.min(.97,killer.blind):0}
 function fxStep(){const now=performance.now()/1000;if(!G.blood){G.blood=[];G.beams=[]}
  crew().forEach((v,i)=>{if(v.hp<2&&['free','down'].includes(v.state)&&(!v.drip||dist(v,v.drip)>28)){v.drip={x:v.x,y:v.y};let m=G.blood.find(m=>!m.visible);if(!m){m=new THREE.Mesh(new THREE.CircleGeometry(1,9),new THREE.MeshBasicMaterial({color:0x6e0308,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;G.X.add(m);G.blood.push(m)}m.visible=true;m.born=now;m.scale.set(.1+Math.random()*.16,.08+Math.random()*.12,1);m.position.set(v.x*.02+Math.random()*.2-.1,.1+Math.random()*.01,v.y*.02+Math.random()*.2-.1);m.rotation.z=Math.random()*6}
-  let b=G.beams[i];if(!b){const g=new THREE.ConeGeometry(.55,2,24,1,true);g.translate(0,-1,0);g.rotateX(-Math.PI/2);b=G.beams[i]=new THREE.Mesh(g,glow(0xfff1c4,.22));G.X.add(b)}b.visible=!!v.lit;if(v.lit){const d=v===player?yaw:v.face;b.position.set(v.x*.02,1.35,v.y*.02);b.rotation.y=Math.PI/2-d}});
+  let b=G.beams[i];if(!b){const g=new THREE.ConeGeometry(.9,4,24,1,true);g.translate(0,-2,0);g.rotateX(-Math.PI/2);b=G.beams[i]=new THREE.Mesh(g,glow(0xfff1c4,.22));G.X.add(b)}b.visible=!!v.lit;if(v.lit){const d=v===player?yaw:v.face;b.position.set(v.x*.02,1.35,v.y*.02);b.rotation.y=Math.PI/2-d}});
  const cv=chained();if(!G.chain){G.chain=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1,6).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0x9aa4a8}));G.X.add(G.chain)}G.chain.visible=!!cv;if(cv){const a=V3(killer.x*.02,1.35,killer.y*.02),b=V3(cv.x*.02,1.2,cv.y*.02);G.chain.position.copy(a).add(b).multiplyScalar(.5);G.chain.scale.z=a.distanceTo(b);G.chain.lookAt(b)}
  if(role==='killer'&&arm&&killer.wp==='gun'&&!arm.userData.gun){arm.userData.gun=1;arm.clear();for(const [w,h,d,y,z,c] of[[.07,.09,.8,0,-.15,0x2b2f31],[.09,.16,.25,-.08,.2,0x4a3426],[.02,.02,.2,0,-.62,0xc8d0d4]]){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:c}));q.position.set(0,y,z);arm.add(q)}}
  for(const m of G.blood){const age=now-m.born;m.material.opacity=age<3?.9:.9*(1-(age-3)/1.5);if(age>4.5)m.visible=false}}
@@ -831,6 +835,8 @@ function snap(v){v.ch=0;cd.axe=5}
 function chainStep(dt,reel){const v=chained();if(!v)return;const k=killer;v.ch-=dt;v.lost=sight(k,v)?0:(v.lost||0)+dt;
  if(v.ch<=0||v.state!=='free'||v.lost>.7||k.stun>0||k.blind>0){snap(v);toast('انقطعت السلسلة');return}cd.axe=5;
  const d=dist(k,v);if(reel&&d>65){const s=Math.min(d-65,175*dt),x=v.x,y=v.y;move(v,(k.x-v.x)/d*s,(k.y-v.y)/d*s);if(x!==v.x||y!==v.y){v.warp=(v.warp||0)+1;v.path=[]}}}
+function picks(id,r){const e=$(id);e.querySelectorAll('.itRow').forEach(x=>x.style.display=r==='it'?'':'none');e.querySelectorAll('.wpRow').forEach(x=>x.style.display=r==='wp'?'':'none')}
+document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>picks('menu',b.dataset.role==='killer'?'wp':'it')));picks('menu','it');picks('lobby',null);
 function setWp(w){myWp=w;try{localStorage.setItem('dlbWp',w)}catch(e){}document.querySelectorAll('[data-wp]').forEach(b=>b.classList.toggle('secondary',b.dataset.wp!==w))}
 document.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>setWp(b.dataset.wp));setWp(myWp);
 /* ===== طبقة الرسوم ===== */
@@ -916,7 +922,7 @@ function gfxPost(){
  const opt={type:THREE.HalfFloatType},hi=gq!=='low'&&gq!=='vlow',s=renderer.getDrawingBufferSize(new THREE.Vector2()),W=Math.max(4,s.x|0),H=Math.max(4,s.y|0);
  const rt=(w,h,o={})=>new THREE.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{...opt,...o});
  (G.rts||[]).forEach(t=>t.dispose());
- G.W=W;G.H=H;G.main=rt(W,H,{samples:hi?4:0,depthTexture:new THREE.DepthTexture(W,H)});G.ref=rt(W/2,H/2);G.b=[rt(W/4,H/4,{depthBuffer:false}),rt(W/4,H/4,{depthBuffer:false}),rt(W/8,H/8,{depthBuffer:false}),rt(W/8,H/8,{depthBuffer:false})];G.rts=[G.main,G.ref,...G.b];G.u.tR.value=G.ref.texture;
+ G.W=W;G.H=H;G.main=rt(W,H,{samples:hi?2:0,depthTexture:new THREE.DepthTexture(W,H)});G.ref=rt(W/3,H/3);G.b=[rt(W/4,H/4,{depthBuffer:false}),rt(W/4,H/4,{depthBuffer:false}),rt(W/8,H/8,{depthBuffer:false}),rt(W/8,H/8,{depthBuffer:false})];G.rts=[G.main,G.ref,...G.b];G.u.tR.value=G.ref.texture;
  if(G.q)return;
  const sm=(u,f)=>new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;'+f});
  G.blur=sm({a:{value:null},d:{value:new THREE.Vector2()},th:{value:0}},'uniform sampler2D a;uniform vec2 d;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float g=exp(-float(i*i)/10.);vec3 c=texture2D(a,v+d*float(i)).rgb;if(th>0.)c*=smoothstep(th,th*2.,max(c.r,max(c.g,c.b)));s+=min(c,vec3(8.))*g;w+=g;}gl_FragColor=vec4(s/w,1.);}');
@@ -944,7 +950,7 @@ function gfxRender(){
  /* أقرب اللوحات تضيء ما حولها بنعومة */
  const near=G.signs.map(g=>({g,d:Math.hypot(g.p.x-mx,g.p.z-mz)})).sort((a,b)=>a.d-b.d),edge=near[4]?near[4].d:99;
  G.lights.forEach((l,i)=>{const n=near[i];if(!n)return;l.position.set(n.g.p.x,2.6,n.g.p.z+.3);l.color.setHex(n.g.c);l.intensity=16*Math.min(1,(edge-n.d)/6)});
- fxStep();G.grass.geometry.instanceCount=gq==='vlow'?3000:gq==='low'?7000:gq==='mid'?13000:20000;G.grass.material.uniforms.who.value.set(mx,0,mz);G.sky.position.copy(camera.position);
+ fxStep();G.grass.geometry.instanceCount=gq==='vlow'?3000:gq==='low'?7000:gq==='mid'?10000:14000;G.grass.material.uniforms.who.value.set(mx,0,mz);G.sky.position.copy(camera.position);
  const hi=gq!=='vlow'&&gq!=='low';G.u.uRef.value=hi?1:0;
  if(hi){const m=G.mc,p=camera.getWorldPosition(V3()),d=camera.getWorldDirection(V3()),up=V3(0,1,0).applyQuaternion(camera.quaternion);
   p.y*=-1;d.y*=-1;up.y*=-1;m.position.copy(p);m.up.copy(up);m.lookAt(p.clone().add(d));m.updateMatrixWorld();m.projectionMatrix.copy(camera.projectionMatrix);m.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
