@@ -409,7 +409,7 @@ function sync(dt){
 function loop(now){requestAnimationFrame(loop);if(window.fpsCap){const step=1000/fpsCap;if(now<(window.due||0)-4)return;window.due=Math.max((window.due||0)+step,now-step)}const dt=Math.min(.15,(now-last)/1000||0);last=now;
  if(innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)return
  if(paused&&!net)return
- if(intro>0){intro-=dt;$('cinematicCount').textContent=Math.max(1,Math.ceil(intro));if(role==='killer')$('cinematicText').textContent='أنت القاتل... لا تدعهم يهربون';else $('cinematicText').textContent=intro>3?'هذا هو القاتل':'وأنت الناجي... استعد للهرب';if(intro<=0){active=true;$('cinematic').style.display='none'}}
+ if(intro>0){killer.wp=role==='killer'?myWp:net&&net.kw||killer.wp;intro-=dt;$('cinematicCount').textContent=Math.max(1,Math.ceil(intro));if(role==='killer')$('cinematicText').textContent='أنت القاتل... لا تدعهم يهربون';else $('cinematicText').textContent=intro>3?'هذا هو القاتل':'وأنت الناجي... استعد للهرب';if(intro<=0){active=true;$('cinematic').style.display='none'}}
  for(let rem=dt;rem>0;rem-=.04)update(Math.min(.04,rem));ui();sync(dt);if(skill)$('needle').style.left=skill.pos+'%'}
 let role='survivor',pick='survivor',team=[],rigs=[],axes=[],cd={hit:0,axe:0},editing=false,arm;
 function hurt(v){if(v.inv>0||v.state!=='free')return;v.hp--;v.inv=1.2;v.boost=2;if(v.hp<=0){v.state='down';toast('سقط ناجٍ! احمله')}else toast('أصبت ناجياً')}
@@ -485,8 +485,8 @@ function syncKiller(){const k=killer;flashL.visible=false;killerRig.visible=fals
  team.forEach((v,i)=>{const r=rigs[i];r.visible=!['dead','out','carried'].includes(v.state)&&(v.state!=='hidden'||dist(k,v)<140);r.position.set(v.x*.02,v.state==='hooked'?1:0,v.y*.02);r.rotation.set(v.state==='down'?1.3:0,Math.PI/2-v.face,0,'YXZ')});
  genMeshes.forEach((m,i)=>{const c=gens[i].done?0x4dff9b:0xffb34c;m.userData.lamp.material.color.setHex(c);m.userData.lamp.material.emissive.setHex(c)});
  palletMeshes.forEach((m,i)=>drawPallet(m,pallets[i]));gateBeams.forEach(b=>b.visible=powered());
- arm.position.set(.42,-.3,-.7);arm.rotation.x=cd.hit>1.2?-1.3:arm.userData.gun?0:-.2;
- camera.position.set(k.x*.02,2.1,k.y*.02);camera.lookAt(k.x*.02+Math.cos(yaw)*Math.cos(pitch),2.1+Math.sin(pitch),k.y*.02+Math.sin(yaw)*Math.cos(pitch));camera.fov=80;camera.updateProjectionMatrix();poseAll();gfxRender()}
+ arm.position.set(.42,-.3,-.7);arm.rotation.x=cd.hit>1.2?-1.3:arm.userData.gun?0:-.2;if(arm.userData.gun){arm.position.set(0,0,cd.axe>4.6?.12:0);arm.rotation.x=cd.hit>1.2?-.5:0}
+ camera.position.set(k.x*.02,2.1,k.y*.02);camera.lookAt(k.x*.02+Math.cos(yaw)*Math.cos(pitch),2.1+Math.sin(pitch),k.y*.02+Math.sin(yaw)*Math.cos(pitch));camera.fov=scopeOn?32:80;camera.updateProjectionMatrix();poseAll();gfxRender()}
 const movable=['sprint','interact','crouch','vault','repair','stick'];let sel=null;
 const saved=()=>{try{return JSON.parse(localStorage.getItem('btns2'))||{}}catch(e){return{}}};
 function keep(id,v){const m=saved();m[id]=Object.assign(m[id]||{},v);try{localStorage.setItem('btns2',JSON.stringify(m))}catch(e){}}
@@ -522,7 +522,7 @@ function join(){const c=$('code').value.trim();if(!/^\d{4}$/.test(c))return say(
  n.peer.on('open',()=>{const cn=n.peer.connect('dlb26-'+c,{reliable:false});n.host=cn;
   cn.on('open',()=>hello(cn));
   setTimeout(()=>{if(net===n&&!cn.got){leave();inRoom(false);say('لم تستجب الغرفة، حاول مجدداً')}},12000);
-  cn.on('data',d=>{if(net!==n)return;if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.solo=!!d.so;n.map=d.mp;n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
+  cn.on('data',d=>{if(net!==n)return;if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.solo=!!d.so;n.map=d.mp;n.kw=d.kw;n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
   cn.on('close',()=>{if(net===n){home();toast('انتهت الغرفة')}})})}
 // الغرف العامة تستخدم الرموز 0001-0012 (الغرف الخاصة تبدأ من 1000)
 function hello(cn,k=0){if(!net||cn.got||!cn.open||k>8)return;cn.send({hello:1,ch:myChar,nm:window.laraName});setTimeout(hello,700,cn,k+1)}
@@ -537,7 +537,7 @@ function quick(){full();const n=makeNet();if(!n)return;inRoom(true);say('جار�
  n.peer.on('open',()=>{for(const c of PUB){const cn=n.peer.connect('dlb26-'+c,{reliable:false});
    cn.on('open',()=>{if(done)return cn.close();seen.add(c);ready.push({cn});next()});
    cn.on('data',d=>{if(net!==n)return;if(!done){if(!d.room||cn!==cur)return;done=true;n.host=cn;clearTimeout(timer)}
-     if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.solo=!!d.so;n.map=d.mp;n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
+     if(d.room){cn.got=1;if(!n.started)showRoom(d.room)}else if(d.start!=null){n.solo=!!d.so;n.map=d.mp;n.kw=d.kw;n.chars=d.chars;n.names=d.names;netStart(d.start)}else if(d.chat)gotChat(d.chat);else apply(d)});
    cn.on('close',()=>{if(net!==n)return;if(done){if(cn===n.host){home();toast('انتهت الغرفة')}}else if(cn===cur){clearTimeout(timer);cur=null;next()}})}
   setTimeout(function end(){if(net!==n||done)return;if(cur||ready.length)return setTimeout(end,1000);
    const free=PUB.filter(c=>!seen.has(c));if(!free.length){inRoom(false);say('كل الغرف ممتلئة، حاول بعد قليل');return leave()}
@@ -631,7 +631,7 @@ document.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>{const m=b.datas
 function mapMark(m){document.querySelectorAll('[data-map]').forEach(b=>{b.classList.toggle('secondary',+b.dataset.map!==m);b.disabled=!!(net&&!net.isHost&&b.closest('#lobby'))})}
 document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{if(net&&(!net.isHost||net.started))return;mapSel=+b.dataset.map;try{localStorage.setItem('dlbMap',mapSel)}catch(e){}mapMark(mapSel);if(net)sync_room()});mapMark(mapSel);
 $('onlineBtn').onclick=lobby;$('host').onclick=host;$('join').onclick=join;$('back').onclick=()=>{leave();$('lobby').style.display='none';$('menu').style.display='flex'};
-$('go').onclick=()=>{full();if(!net||!net.isHost||net.conns.some(c=>!c.ready))return;net.chars=[];if(net.slot)net.chars[net.slot-1]=myChar;for(const c of net.conns)if(c.slot)net.chars[c.slot-1]=c.ch;net.names=[];net.names[net.slot]=window.laraName;for(const c of net.conns)if(c.slot!=null)net.names[c.slot]=c.nm;for(const c of net.conns)c.send({start:c.slot,mp:net.map=mapSel,so:net.solo,chars:net.chars,names:net.names});net.map=mapSel;netStart(net.slot)};
+$('go').onclick=()=>{full();if(!net||!net.isHost||net.conns.some(c=>!c.ready))return;net.chars=[];if(net.slot)net.chars[net.slot-1]=myChar;for(const c of net.conns)if(c.slot)net.chars[c.slot-1]=c.ch;net.names=[];net.names[net.slot]=window.laraName;for(const c of net.conns)if(c.slot!=null)net.names[c.slot]=c.nm;for(const c of net.conns)c.send({start:c.slot,kw:net.slot===0?myWp:null,mp:net.map=mapSel,so:net.solo,chars:net.chars,names:net.names});net.map=mapSel;netStart(net.slot)};
 $('size').oninput=e=>{if(!sel)return;$(sel).style.transform=`scale(${e.target.value})`;keep(sel,{s:+e.target.value})};
 $('editBtn').onclick=()=>edit(true);$('editDone').onclick=()=>edit(false);$('editReset').onclick=()=>{try{localStorage.removeItem('btns2')}catch(e){}layout()};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setCam(b.dataset.camera));
@@ -655,7 +655,7 @@ hold('interact',()=>{useHeld=true;use()},()=>useHeld=false);$('vault').onpointer
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyE')use();if(e.code==='Space'){e.preventDefault();vault()}if(e.code==='KeyF')swing();if(e.code==='KeyV'&&role!=='killer')flip();if(e.code==='KeyC')squat();if(e.code==='Escape')pause(!paused)});
 addEventListener('keyup',e=>keys[e.code]=false);
 let look=null,lx=0;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS')return;if(e.pointerType==='touch'&&e.clientX<innerWidth/2&&!pointer){pointer=e.pointerId;Object.assign(stick.style,{position:'fixed',left:Math.max(8,e.clientX-65)+'px',top:Math.max(8,Math.min(innerHeight-138,e.clientY-65))+'px'});joyMove(e)}else{look=e.pointerId;lx=e.clientX;ly=e.clientY}});
-addEventListener('pointermove',e=>{if(e.pointerId===pointer)joyMove(e);if(e.pointerId===look){yaw+=(e.clientX-lx)*.007*sens;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.007*sens));lx=e.clientX;ly=e.clientY}});
+addEventListener('pointermove',e=>{if(e.pointerId===pointer)joyMove(e);if(e.pointerId===look){const z=scopeOn?.4:1;yaw+=(e.clientX-lx)*.007*sens*z;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.007*sens*z));lx=e.clientX;ly=e.clientY}});
 addEventListener('pointerup',e=>{if(e.pointerId===pointer)joyEnd();if(e.pointerId===look)look=null});addEventListener('pointercancel',()=>{look=null;joyEnd()});
 const stick=$('stick'),knob=$('knob');let pointer=false;
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=42,l=Math.hypot(dx,dy);if(l>m){dx=dx/l*m;dy=dy/l*m}joy.x=dx/m;joy.y=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
@@ -841,6 +841,12 @@ function nargalPose(r,dt){const u=r.userData.ng,d=NG,x=r.position.x,z=r.position
  if(u.shot>0){const t=.6-u.shot,frame=Math.min(13,t/.6*13),w=Math.min(1,t/.06,u.shot/.08);
   /* الذراع اليمنى فقط ترتفع، والجسم والأرجل تكمل الركض */
   ngC.copy(u.S[4]).multiply(ngGet(ngB,d.rest,0,4).invert());for(let b=10;b<15;b++){ngGet(ngA,d.aim,frame,b).premultiply(ngC);for(let q=0;q<16;q++)u.S[b].elements[q]+=(ngA.elements[q]-u.S[b].elements[q])*w}}}
+/* يدا نرجال وسلاحه للمنظور الأول (وضعية الوقوف) */
+function nargalArms(){const d=nargalData(),a=d.g.attributes,P=a.position,I=a.skinIndex,W=a.skinWeight,n=P.count,out=new Float32Array(n*3),keep=[],v=new THREE.Vector3(),q=new THREE.Vector3(),M=new THREE.Matrix4(),bone=[];
+ for(let k=0;k<n;k++){q.set(0,0,0);let best=0;for(let c=0;c<4;c++){const w=W.getComponent(k,c),b=I.getComponent(k,c);if(w>best){best=w;bone[k]=b}if(w)q.addScaledVector(v.fromBufferAttribute(P,k).applyMatrix4(ngGet(M,d.rest,0,b)),w)}q.toArray(out,k*3)}
+ const ok=new Set([7,8,9,13,14]),x=d.g.index.array;for(let t=0;t<x.length;t+=3)if(ok.has(bone[x[t]])&&ok.has(bone[x[t+1]])&&ok.has(bone[x[t+2]]))keep.push(x[t],x[t+1],x[t+2]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(out,3));g.setAttribute('uv',a.uv);g.setIndex(keep);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:d.t,color:0xbbbbbb,side:THREE.DoubleSide}));m.rotation.y=Math.PI;m.position.set(0,-1.17,-.12);m.frustumCulled=false;return m}
 function makeHuman(monster,wp){if(monster&&wp==='gun')return nargal();if(monster&&wp==='gun')return humanoid({skin:0x4a4f45,top:0x1c2a22,pants:0x0e1410,hair:0x0a0a08,w:1.2,mask:1,horns:1});return monster?humanoid({skin:0x6e5b55,top:0x2a1114,pants:0x111012,hair:0x0a0808,w:1.3,mask:1}):humanoid({skin:0xb98a6a,top:0x38503f,pants:0x262b30,hair:0x1c130d,w:1})}
 /* ===== العلاج والمصباح والألم والدماء ===== */
 let myItem='med',itemHeld=false,healHeld=false,moanAt=0;try{myItem=localStorage.getItem('dlbItem')==='light'?'light':'med'}catch(e){}
@@ -874,7 +880,7 @@ function fxStep(){const now=performance.now()/1000;if(!G.blood){G.blood=[];G.bea
  crew().forEach((v,i)=>{if(v.hp<2&&!(v.cloak>0)&&['free','down'].includes(v.state)&&(!v.drip||dist(v,v.drip)>28)){v.drip={x:v.x,y:v.y};let m=G.blood.find(m=>!m.visible);if(!m){m=new THREE.Mesh(new THREE.CircleGeometry(1,9),new THREE.MeshBasicMaterial({color:0x6e0308,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;G.X.add(m);G.blood.push(m)}m.visible=true;m.born=now;m.scale.set(.1+Math.random()*.16,.08+Math.random()*.12,1);m.position.set(v.x*.02+Math.random()*.2-.1,.1+Math.random()*.01,v.y*.02+Math.random()*.2-.1);m.rotation.z=Math.random()*6}
   let b=G.beams[i];if(!b){const g=new THREE.ConeGeometry(2.2,6,32,1,true);g.translate(0,-3,0);g.rotateX(-Math.PI/2);b=G.beams[i]=new THREE.Mesh(g,glow(0xfff1c4,.22));G.X.add(b)}b.visible=!!v.lit;if(v.lit){const d=v===player?yaw:v.face;b.position.set(v.x*.02,1.35,v.y*.02);b.rotation.y=Math.PI/2-d}});
  const cv=chained();if(!G.chain){G.chain=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1,6).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0x9aa4a8}));G.X.add(G.chain)}G.chain.visible=!!cv;if(cv){const a=V3(killer.x*.02,1.35,killer.y*.02),b=V3(cv.x*.02,1.2,cv.y*.02);G.chain.position.copy(a).add(b).multiplyScalar(.5);G.chain.scale.z=a.distanceTo(b);G.chain.lookAt(b)}
- if(role==='killer'&&arm&&killer.wp==='gun'&&!arm.userData.gun){arm.userData.gun=1;arm.clear();for(const [w,h,d,y,z,c] of[[.07,.09,.8,0,-.15,0x2b2f31],[.09,.16,.25,-.08,.2,0x4a3426],[.02,.02,.2,0,-.62,0xc8d0d4]]){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:c}));q.position.set(0,y,z);arm.add(q)}}
+ if(role==='killer'&&arm&&killer.wp==='gun'&&!arm.userData.gun){arm.userData.gun=1;arm.clear();arm.add(nargalArms())}
  crew().forEach((v,i)=>{G.tx=G.tx||[];let a=G.tx[i];if(!a){a=G.tx[i]=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.22),new THREE.MeshBasicMaterial({color:0xcfd8dc}));G.X.add(a)}a.visible=v.throwT>0;if(a.visible){const d=(1-v.throwT/.4)*v.throwD;a.position.set((v.x+Math.cos(v.throwA)*d)*.02,1.4,(v.y+Math.sin(v.throwA)*d)*.02);a.rotation.y+=.6}});
  for(const m of G.blood){const age=now-m.born;m.material.opacity=age<3?.9:.9*(1-(age-3)/1.5);if(age>4.5)m.visible=false}}
 function setItem(m){myItem=m;try{localStorage.setItem('dlbItem',m)}catch(e){}document.querySelectorAll('[data-item]').forEach(b=>b.classList.toggle('secondary',b.dataset.item!==m))}
@@ -1041,6 +1047,12 @@ function gfxRender(){
  F.k.value=calm||!hi?0:Math.min(1.5,(1/60)/dt)*(.5+G.boost*.4);chars.slice(0,6).forEach((r,i)=>F.ch.value[i].copy(r.position));
  pass(G.fin,null);G.prev.copy(vp);
 }
+var scopeOn=false;
+const sb=document.createElement('button');sb.textContent='🔭 منظار';sb.style.cssText='position:fixed;z-index:6;left:18px;bottom:calc(180px + env(safe-area-inset-bottom,0px));display:none;padding:12px 14px;border-radius:14px;background:#17232c;color:#fff;touch-action:none';
+const so=document.createElement('div');so.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 33vmin,#f55 33vmin 33.5vmin,rgba(0,0,0,.88) 34vmin)';
+so.innerHTML='<i style="position:absolute;left:50%;top:calc(50% - 33vmin);width:1px;height:66vmin;background:#f55"></i><i style="position:absolute;top:50%;left:calc(50% - 12vmin);height:1px;width:24vmin;background:#f55"></i>';
+document.body.append(so,sb);sb.onpointerdown=e=>{e.preventDefault();scopeOn=!scopeOn};
+(function aim(){requestAnimationFrame(aim);const on=role==='killer'&&active&&intro<=0&&!paused&&!!scene;if(!on)scopeOn=false;sb.style.display=on?'block':'none';so.style.display=scopeOn?'block':'none';if(arm)arm.visible=!scopeOn})();
 /* إضافات: أماكن المولدات والخطافات، تدمير المولد، يدا المنظور الأول */
 var genBeams,hookBeams;
 $('alpha').oninput=e=>{if(!sel)return;$(sel).style.opacity=e.target.value;keep(sel,{o:+e.target.value})};
