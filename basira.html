@@ -211,7 +211,7 @@
       <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
         <div class="inline-flex items-center gap-2 glass-card rounded-full px-4 py-1.5 text-xs sm:text-sm text-cyan-200 mb-5">
           <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          اختبارات مبدئية للتوعية، وليست تشخيصاً طبياً
+          اختبار مبدئي لا يغني عن زيارة الطبيب
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-5">
           اكتشف دقة <span class="bg-gradient-to-l from-cyan-300 to-violet-400 bg-clip-text text-transparent">رؤيتك</span>
@@ -1450,10 +1450,11 @@ $g('gate-quote').textContent=`${OPENERS[n/400|0]} ${CORES[(n%400)/20|0]} ${CLOSE
 document.body.style.overflow='hidden';
 const FIREBASE={apiKey:'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',authDomain:'lara-show.firebaseapp.com',projectId:'lara-show',appId:'1:836765177428:web:99bf00b8d957788e9a3fc1'};
 const RECAPTCHA='6LdAW1IuAAAAAAd5oARtEDiKDR_Rqt1dwto3xTvv';
-let visitor='',mine='',at=0,cloud=null;
+let visitor='',mine='',at=0,cloud=null,prev='';
 const locked=()=>Date.now()-at<DAY;
 const say=t=>$g('gl-msg').textContent=t;
 function show(last){
+ prev=last;
  $g('gate-visitor').textContent=`الزائر #${visitor}`;
  $g('gate-last').textContent=`جملة الزائر الذي قبلك: ${last||'لا توجد جملة بعد.'}`;
  input.readOnly=locked();input.value=locked()?mine:'';
@@ -1474,7 +1475,7 @@ async function connect(){
    const me=fs.doc(db,'roomUsers',user.uid);
    const [r,u]=await Promise.all([fs.getDoc(room),fs.getDoc(me)]);
    at=u.exists()?u.data().at.toMillis():0;mine=u.exists()?u.data().phrase:'';
-   visitor=(r.exists()?r.data().n:0)+1;
+   visitor=3093+(r.exists()?r.data().n:0);
    cloud={save:text=>fs.runTransaction(db,async t=>{
     const c=await t.get(room),num=(c.exists()?c.data().n:0)+1,time=fs.serverTimestamp();
     t.set(me,{phrase:text,at:time});t.set(room,{phrase:text,n:num,uid:user.uid,at:time});})};
@@ -1502,10 +1503,15 @@ async function go(){
 goBtn.onclick=go;
 input.onkeydown=e=>{if(e.key==='Enter')go();};
 $g('gate-save').onclick=()=>{
- const c=document.createElement('canvas');c.width=1000;c.height=560;const x=c.getContext('2d');
- x.fillStyle='#101725';x.fillRect(0,0,1000,560);x.direction='rtl';x.textAlign='center';
+ const c=document.createElement('canvas');c.width=1000;c.height=prev?800:560;const x=c.getContext('2d');
+ x.fillStyle='#101725';x.fillRect(0,0,1000,c.height);x.direction='rtl';x.textAlign='center';
  x.fillStyle='#a8e8e0';x.font='bold 40px Cairo, sans-serif';wrapText(x,$g('gate-quote').textContent,500,220,860,70);
- x.fillStyle='#9aa7bd';x.font='24px Cairo, sans-serif';x.fillText(`الزائر #${visitor} - ساعة الغرفة`,500,460);x.fillText('جميع الحقوق محفوظة © لارا شو 2027',500,510);
+ x.fillStyle='#9aa7bd';x.font='24px Cairo, sans-serif';if(prev){
+  x.fillStyle='rgba(251,191,36,.12)';x.strokeStyle='#fbbf24';x.lineWidth=4;x.setLineDash([14,10]);
+  x.beginPath();x.rect(90,420,820,220);x.fill();x.stroke();x.setLineDash([]);
+  x.fillStyle='#fbbf24';x.font='bold 30px Cairo, sans-serif';x.fillText('✉ رسالة من الزائر السابق',500,480);
+  x.fillStyle='#ffffff';x.font='bold 44px Cairo, sans-serif';x.fillText(`« ${prev} »`,500,570,760);}
+ x.fillStyle='#9aa7bd';x.font='24px Cairo, sans-serif';x.fillText(visitor?`الزائر #${visitor} - ساعة الغرفة`:'ساعة الغرفة',500,c.height-90);x.fillText('جميع الحقوق محفوظة © لارا شو 2027',500,c.height-45);
  const l=document.createElement('a');l.download='saat-alghurfa.png';l.href=c.toDataURL('image/png');l.click();msg.textContent='تم تنزيل الصورة.';};
 })();
 </script>
