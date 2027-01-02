@@ -1515,5 +1515,9 @@ $g('gate-save').onclick=()=>{
  const l=document.createElement('a');l.download='saat-alghurfa.png';l.href=c.toDataURL('image/png');l.click();msg.textContent='تم تنزيل الصورة.';};
 })();
 </script>
+<script>
+/* طلب الوضع العمودي عند الفتح داخل تطبيق ويب مثبت */
+try{screen.orientation.lock('portrait').catch(()=>{});}catch{}
+</script>
 </body>
 </html>
