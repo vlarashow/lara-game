@@ -271,7 +271,7 @@ function vault(){
 }
 function checkSkill(){const k=skill;skill=null;if(!k||k.t<.6||k.gen.done)return;
  if(k.pos>k.z&&k.pos<k.z+20){k.gen.progress=Math.min(99,k.gen.progress+8);toast('توقيت ممتاز!')}else{k.gen.progress=Math.max(0,k.gen.progress-18);player.noise=1.5;toast('انفجر المولد! القاتل سمعك')}}
-function end(t,d){active=false;skill=null;$('skill').style.display='none';$('resultTitle').textContent=t;const sec=Math.floor(elapsed);$('resultText').textContent=`${d} · المولدات المكتملة: ${Math.min(need(),gens.filter(g=>g.done).length)}/${need()} · المدة: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;$('result').style.display='flex'}
+function end(t,d){active=false;skill=null;if(net&&net.started&&net.ranked!==net.chars){net.ranked=net.chars;const win=net.slot?player.state==='out':net.S.filter(v=>v.state==='out').length<net.S.length/2;dispatchEvent(new CustomEvent('dlb-result',{detail:{win}}))}$('skill').style.display='none';$('resultTitle').textContent=t;const sec=Math.floor(elapsed);$('resultText').textContent=`${d} · المولدات المكتملة: ${Math.min(need(),gens.filter(g=>g.done).length)}/${need()} · المدة: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;$('result').style.display='flex'}
 function update(dt){
  if(active)elapsed+=dt;
  if(net){if(active)netUpdate(dt);return}
@@ -1167,5 +1167,32 @@ try{
  $('gateForm').onsubmit=e=>{e.preventDefault();say('جارٍ الدخول...');A.signInWithEmailAndPassword(auth,$('gEmail').value.trim(),$('gPass').value).catch(fail)};
  $('gGoogle').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(fail);
 }catch(e){say('تعذر الاتصال، تحقق من الإنترنت ثم أعد تحميل الصفحة')}
+</script>
+<script type="module">
+const base='https://www.gstatic.com/firebasejs/13.5.1/';
+try{
+ const app=await import(base+'firebase-app.js'),A=await import(base+'firebase-auth.js'),F=await import(base+'firebase-firestore.js');
+ for(let i=0;i<100&&!app.getApps().length;i++)await new Promise(r=>setTimeout(r,100));
+ const fb=app.getApp(),auth=A.getAuth(fb),db=F.getFirestore(fb),lobby=document.getElementById('lobby');
+ const box=document.createElement('div');
+ box.style.cssText='margin-top:14px;max-height:220px;overflow:auto;text-align:right;direction:rtl';
+ lobby.querySelector('.card').appendChild(box);
+ const line=(text,mine)=>{const p=document.createElement('p');p.textContent=text;p.style.cssText='margin:4px 0;padding:6px 8px;border-radius:8px;'+(mine?'background:#ffffff22;font-weight:bold':'');box.appendChild(p)};
+ const head=()=>{box.textContent='';const h=document.createElement('h3');h.textContent='🏆 تصنيف اللاعبين';box.appendChild(h)};
+ async function show(){
+  const u=auth.currentUser;if(!u)return;
+  try{
+   const q=await F.getDocs(F.query(F.collection(db,'dlbRanks'),F.orderBy('points','desc'),F.limit(20)));
+   head();let i=0;
+   q.forEach(d=>{const v=d.data();line(`${++i}. ${v.name} — ${v.points} نقطة · فوز ${v.wins} من ${v.games}`,d.id===u.uid)});
+   if(!i)line('لا توجد نتائج بعد، العب مباراة أونلاين');
+  }catch(e){console.error(e);head();line('تعذر تحميل التصنيف')}
+ }
+ addEventListener('dlb-result',async e=>{
+  const u=auth.currentUser;if(!u)return;const w=e.detail.win;
+  try{await F.setDoc(F.doc(db,'dlbRanks',u.uid),{name:window.laraName||'لاعب',points:F.increment(w?3:1),wins:F.increment(w?1:0),games:F.increment(1)},{merge:true});show()}catch(err){console.error(err)}
+ });
+ new MutationObserver(()=>{const on=lobby.style.display!=='none';if(on&&!box.dataset.on)show();box.dataset.on=on?'1':''}).observe(lobby,{attributes:true,attributeFilter:['style']});
+}catch(e){console.error(e)}
 </script>
 </body></html>
