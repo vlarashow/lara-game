@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بصيرة | فحص النظر المبدئي وتحليل الشخصية العلمي</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #070b14;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --accent-cyan: #22d3ee;
+      --accent-violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-primary);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.12), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    /* iPhone-style Glassmorphism */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-gradient-btn {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.85), rgba(139, 92, 246, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(34, 211, 238, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .primary-gradient-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .primary-gradient-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Smooth View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #a78bfa);
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.6);
+    }
+
+    input[type="range"].glass-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #a78bfa);
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    /* Active nav tab */
+    .nav-tab.active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(34, 211, 238, 0.22);
+    }
+
+    /* Subtle grid background overlay */
+    .bg-grid {
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Custom Toast Notification */
+    #toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.35s ease;
+    }
+
+    #toast-box.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-grid selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 px-3 sm:px-6 pt-3">
+    <nav class="glass-card max-w-5xl mx-auto rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="switchSection('home')" class="flex items-center gap-2.5 text-right group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400/90 to-violet-500/90 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+          <i class="fa-solid fa-eye text-slate-950 text-lg"></i>
+        </div>
+        <div>
+          <span class="block text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">بَصِيرَة</span>
+          <span class="block text-[11px] text-slate-300/80 mt-0.5">النظر والشخصية</span>
+        </div>
+      </button>
+
+      <!-- Navigation Pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-home" onclick="switchSection('home')" class="nav-tab active glass-btn rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200">
+          <i class="fa-solid fa-house sm:ml-1.5"></i>
+          <span class="hidden sm:inline">الرئيسية</span>
+        </button>
+        <button id="nav-vision" onclick="switchSection('vision')" class="nav-tab glass-btn rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200">
+          <i class="fa-solid fa-glasses sm:ml-1.5 text-cyan-300"></i>
+          <span>فحص النظر</span>
+        </button>
+        <button id="nav-personality" onclick="switchSection('personality')" class="nav-tab glass-btn rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200">
+          <i class="fa-solid fa-brain sm:ml-1.5 text-violet-300"></i>
+          <span>تحليل الشخصية</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20">
+
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view-section active">
+      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+        <div class="inline-flex items-center gap-2 glass-card rounded-full px-4 py-1.5 text-xs sm:text-sm text-cyan-200 mb-5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          اختبارات مبدئية للتوعية، وليست تشخيصاً طبياً
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-5">
+          اكتشف دقة <span class="bg-gradient-to-l from-cyan-300 to-violet-400 bg-clip-text text-transparent">رؤيتك</span>
+          وأبعاد <span class="bg-gradient-to-l from-violet-300 to-cyan-300 bg-clip-text text-transparent">شخصيتك</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-lg leading-relaxed">
+          تجربة واحدة أنيقة وسريعة تجمع بين <strong>فحص نظر مبدئي بمقاسات تُضبط ببطاقة قياسية</strong>
+          و<strong>تحليل شخصية مبني على نموذج السمات الخمس الكبرى (Big Five / OCEAN)</strong> مع بطاقة نتائج قابلة للحفظ والمشاركة.
+        </p>
+      </div>
+
+      <!-- Two Main Feature Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Vision Card -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -top-16 -left-16 w-44 h-44 bg-cyan-400/15 rounded-full blur-3xl group-hover:bg-cyan-400/25 transition"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-eye text-2xl text-cyan-300"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-3">فحص النظر المبدئي المعايَر</h2>
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              يتضمن خطوة معايرة فيزيائية حقيقية باستخدام بطاقة قياسية (85.6 ملم) لتحديد المقاس الصحيح على شاشتك، ثم 7 اختبارات: حدة كل عين، والاستجماتيزم، والألوان، والتباين، وشبكة أمسلر، والأحمر والأخضر، والقراءة القريبة. منها:
+            </p>
+            <ul class="space-y-2 text-sm text-slate-200 mb-7">
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-cyan-400"></i> حدة الإبصار (Tumbling E / Snellen)</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-cyan-400"></i> فحص الاستجماتيزم (الخطوط الشعاعية)</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-cyan-400"></i> تمييز الألوان (لوحات Ishihara مولّدة برمجياً)</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-cyan-400"></i> حساسية التباين البصري المتدرج</li>
+            </ul>
+          </div>
+          <button onclick="switchSection('vision')" class="primary-gradient-btn w-full py-3.5 rounded-2xl font-bold text-white flex items-center justify-center gap-2">
+            <span>ابدأ فحص النظر</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+
+        <!-- Personality Card -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -top-16 -right-16 w-44 h-44 bg-violet-400/15 rounded-full blur-3xl group-hover:bg-violet-400/25 transition"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-brain text-2xl text-violet-300"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-3">تحليل الشخصية العلمي (OCEAN)</h2>
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              مقياس IPIP من 20 أو 50 سؤالاً، ومقياس روزنبرغ لتقدير الذات، مبني على نموذج السمات الخمس الكبرى المعتمد عالمياً لاستكشاف أسلوبك في التفكير والتفاعل:
+            </p>
+            <ul class="space-y-2 text-sm text-slate-200 mb-7">
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-violet-400"></i> الانفتاح على التجارب (Openness)</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-violet-400"></i> الضمير الحي والانضباط (Conscientiousness)</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-violet-400"></i> الانبساط والوفاق والحساسية الانفعالية</li>
+              <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-violet-400"></i> حفظ النتيجة كبطاقة PNG أنيقة للمشاركة</li>
+            </ul>
+          </div>
+          <button onclick="switchSection('personality')" class="glass-btn w-full py-3.5 rounded-2xl font-bold text-white border-violet-400/40 hover:bg-violet-500/25 flex items-center justify-center gap-2">
+            <span>ابدأ تحليل الشخصية</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. VISION SCREENING VIEW ==================== -->
+    <section id="view-vision" class="view-section">
+      <!-- Progress Bar Header -->
+      <div class="glass-card rounded-2xl p-4 mb-6">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span class="font-bold text-cyan-300" id="vision-stage-label">الخطوة 1 من 8: المعايرة الفيزيائية</span>
+          <span class="text-slate-300" id="vision-progress-text">20%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="vision-progress-bar" class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-violet-500 transition-all duration-500" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- Stage 0: Calibration -->
+      <div id="vision-calibration" class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+        <div class="inline-flex items-center gap-2 bg-cyan-500/15 border border-cyan-400/30 rounded-full px-4 py-1.5 text-xs text-cyan-200 mb-4">
+          <i class="fa-solid fa-ruler-horizontal"></i>
+          <span>معايرة قياسية حقيقية</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-3">اضبط عرض المستطيل ليطابق بطاقتك</h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+          ضع أي <strong>بطاقة صراف آلي أو بطاقة هوية قياسية</strong> (عرضها العالمي <strong>85.6 ملم</strong>) مباشرة على الشاشة، ثم حرّك الشريط حتى يطابق المستطيل الأزرق عرض البطاقة تماماً.
+        </p>
+
+        <!-- Calibration Card Box -->
+        <div class="flex justify-center items-center py-6 px-2 overflow-x-auto">
+          <div id="calibration-card" class="rounded-xl bg-gradient-to-br from-cyan-500/30 to-violet-500/30 border-2 border-cyan-300 flex flex-col justify-between p-4 shadow-lg shadow-cyan-500/20 shrink-0 transition-all duration-75" style="width: 300px; height: 189px;">
+            <div class="flex justify-between items-center">
+              <div class="w-10 h-7 rounded bg-amber-300/60 border border-amber-200/70"></div>
+              <i class="fa-solid fa-wifi text-cyan-100/70 rotate-90"></i>
+            </div>
+            <div class="text-center text-xs sm:text-sm font-bold text-white/95">
+              85.6 ملم × 53.98 ملم
+            </div>
+            <div class="flex justify-between text-[10px] text-cyan-100/70">
+              <span>مقياس حقيقي</span>
+              <span id="px-per-mm-display">3.50 بكسل/ملم</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider -->
+        <div class="max-w-md mx-auto my-4">
+          <input id="calibration-slider" type="range" min="180" max="520" value="300" class="glass-slider">
+          <div class="flex justify-between text-xs text-slate-400 mt-2">
+            <span>أصغر</span>
+            <span id="card-width-px" class="text-cyan-300 font-bold">300 px</span>
+            <span>أكبر</span>
+          </div>
+        </div>
+
+        <!-- Distance Reminder -->
+        <div class="max-w-2xl mx-auto mt-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-right flex items-start gap-3">
+          <i class="fa-solid fa-circle-info text-amber-300 text-lg mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+            <strong>تعليمات قبل البدء:</strong>
+            اجلس في إضاءة مريحة، وارفع سطوع الشاشة إلى متوسط–مرتفع، واطلب من شخص أن يضغط إجاباتك في اختبار الحدة، وضع الهاتف على بعد <strong>متر واحد</strong>. أما باقي الاختبارات فعلى مسافة <strong>40 إلى 50 سم (طول ذراع تقريباً)</strong>. تُفحص كل عين وحدها مع تغطية الأخرى دون ضغط. إن كنت تلبس نظارة فافحص بها.
+          </div>
+        </div>
+
+        <button onclick="startAcuityTest()" class="primary-gradient-btn mt-7 px-8 py-3.5 rounded-2xl font-bold text-white inline-flex items-center gap-2">
+          <span>تمت المعايرة، ابدأ الاختبار الأول</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+
+      <!-- Stage 1: Visual Acuity (Tumbling E) -->
+      <div id="vision-acuity" class="glass-card rounded-3xl p-6 sm:p-8 text-center hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs text-cyan-200 font-semibold">
+            1) اختبار حدة الإبصار (Tumbling E)
+          </span>
+          <span id="acuity-level-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs text-slate-200">
+            المستوى 1 من 6 • 6/60
+          </span>
+        </div>
+
+        <p class="text-slate-300 text-sm mb-4">
+          أين يتجه <strong>الجزء المفتوح</strong> من الحرف <strong>E</strong>؟
+        </p>
+
+        <!-- Tumbling E Display Area -->
+        <div class="w-full h-56 sm:h-64 rounded-2xl bg-white flex items-center justify-center shadow-inner mb-6 overflow-hidden">
+          <svg id="tumbling-e-svg" viewBox="0 0 100 100" class="transition-transform duration-200" style="width: 110px; height: 110px;">
+            <path d="M10,10 H90 V26 H28 V42 H76 V58 H28 V74 H90 V90 H10 Z" fill="#0f172a"/>
+          </svg>
+        </div>
+
+        <!-- Direction Buttons -->
+        <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto">
+          <div></div>
+          <button onclick="answerAcuity('up')" class="glass-btn rounded-2xl py-4 flex flex-col items-center justify-center gap-1 font-bold text-white">
+            <i class="fa-solid fa-arrow-up text-lg text-cyan-300"></i>
+            <span class="text-xs">أعلى</span>
+          </button>
+          <div></div>
+
+          <button onclick="answerAcuity('right')" class="glass-btn rounded-2xl py-4 flex flex-col items-center justify-center gap-1 font-bold text-white">
+            <i class="fa-solid fa-arrow-right text-lg text-cyan-300"></i>
+            <span class="text-xs">يمين</span>
+          </button>
+          <div class="flex items-center justify-center text-xs text-slate-400 font-semibold">الاتجاه</div>
+          <button onclick="answerAcuity('left')" class="glass-btn rounded-2xl py-4 flex flex-col items-center justify-center gap-1 font-bold text-white">
+            <i class="fa-solid fa-arrow-left text-lg text-cyan-300"></i>
+            <span class="text-xs">يسار</span>
+          </button>
+
+          <div></div>
+          <button onclick="answerAcuity('down')" class="glass-btn rounded-2xl py-4 flex flex-col items-center justify-center gap-1 font-bold text-white">
+            <i class="fa-solid fa-arrow-down text-lg text-cyan-300"></i>
+            <span class="text-xs">أسفل</span>
+          </button>
+          <div></div>
+        </div>
+        <button onclick="answerAcuity('unsure')" class="mt-5 text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4">
+          لا أرى الاتجاه بوضوح (تخطي)
+        </button>
+      </div>
+
+      <!-- Stage 2: Astigmatism Fan -->
+      <div id="vision-astigmatism" class="glass-card rounded-3xl p-6 sm:p-8 text-center hidden">
+        <div class="flex justify-between items-center mb-4">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs text-cyan-200 font-semibold">
+            2) اختبار الاستجماتيزم (Astigmatism Fan)
+          </span>
+        </div>
+
+        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">انظر إلى مركز الدائرة من مسافة 40–50 سم</h3>
+        <p class="text-slate-300 text-sm mb-5">هل تبدو جميع الخطوط الشعاعية بنفس السواد والوضوح، أم أن بعضها أغمق من غيرها؟</p>
+
+        <div class="flex justify-center mb-6">
+          <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-2xl bg-white p-3 shadow-inner flex items-center justify-center">
+            <svg id="astigmatism-svg" viewBox="0 0 240 240" class="w-full h-full"></svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+          <button onclick="answerAstigmatism('equal')" class="glass-btn rounded-2xl p-4 text-sm font-bold text-white hover:border-emerald-400/50">
+            <i class="fa-solid fa-equals block text-xl text-emerald-300 mb-1.5"></i>
+            نعم، كلها بنفس الوضوح
+          </button>
+          <button onclick="answerAstigmatism('slight')" class="glass-btn rounded-2xl p-4 text-sm font-bold text-white hover:border-amber-400/50">
+            <i class="fa-solid fa-sliders block text-xl text-amber-300 mb-1.5"></i>
+            فرق بسيط في بعض الخطوط
+          </button>
+          <button onclick="answerAstigmatism('clear')" class="glass-btn rounded-2xl p-4 text-sm font-bold text-white hover:border-rose-400/50">
+            <i class="fa-solid fa-circle-exclamation block text-xl text-rose-300 mb-1.5"></i>
+            نعم، بعضها أغمق بوضوح
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage 3: Color Vision (Ishihara-style Canvas) -->
+      <div id="vision-color" class="glass-card rounded-3xl p-6 sm:p-8 text-center hidden">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs text-cyan-200 font-semibold">
+            3) اختبار تمييز الألوان (Ishihara-style)
+          </span>
+          <span id="color-plate-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs text-slate-200">
+            لوحة 1 من 4
+          </span>
+        </div>
+
+        <h3 class="text-xl font-bold text-white mb-2">ما الرقم الظاهر داخل الدائرة الملونة؟</h3>
+        <p class="text-slate-300 text-xs sm:text-sm mb-5">اختر الإجابة التي تراها بوضوح خلال ثوانٍ قليلة.</p>
+
+        <div class="flex justify-center mb-6">
+          <div class="rounded-full p-2 glass-card inline-block">
+            <canvas id="ishihara-canvas" width="260" height="260" class="rounded-full w-60 h-60 sm:w-64 sm:h-64 block"></canvas>
+          </div>
+        </div>
+
+        <div id="color-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto"></div>
+      </div>
+
+      <!-- Stage 4: Contrast Sensitivity -->
+      <div id="vision-contrast" class="glass-card rounded-3xl p-6 sm:p-8 text-center hidden">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs text-cyan-200 font-semibold">
+            4) اختبار حساسية التباين البصري
+          </span>
+          <span id="contrast-level-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs text-slate-200">
+            مستوى 1 من 5
+          </span>
+        </div>
+
+        <h3 class="text-xl font-bold text-white mb-2">اضغط على المربع المختلف في درجة اللون</h3>
+        <p class="text-slate-300 text-xs sm:text-sm mb-5">يتقارب التباين أكثر في كل مستوى لقياس حساسية العين للتفاصيل الدقيقة.</p>
+
+        <div id="contrast-grid" class="grid grid-cols-3 gap-3 max-w-xs sm:max-w-sm mx-auto mb-5"></div>
+
+        <button onclick="answerContrast(-1)" class="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4">
+          لا ألاحظ أي اختلاف (تخطي)
+        </button>
+      </div>
+
+      <div id="vision-extra" class="glass-card rounded-3xl p-6 sm:p-8 text-center hidden"></div>
+<!-- Stage 5: Vision Results -->
+      <div id="vision-results" class="glass-card rounded-3xl p-6 sm:p-8 hidden">
+        <div class="text-center mb-8">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-emerald-400/25 border border-cyan-300/40 flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-clipboard-check text-3xl text-cyan-300"></i>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">تقرير فحص النظر المبدئي</h2>
+          <p class="text-slate-300 text-sm">ملخص أدائك في الاختبارات. ألوان اللوحات تقريبية وتختلف من شاشة لأخرى. النتائج بناءً على معايرة شاشتك الحالية.</p>
+        </div>
+
+        <div id="vision-result-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7"></div>
+
+        <!-- Medical Disclaimer -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-rose-500/10 border border-rose-400/30 flex items-start gap-3 mb-7">
+          <i class="fa-solid fa-stethoscope text-rose-300 text-xl mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-rose-100 leading-relaxed">
+            <strong>تنبيه طبي صريح:</strong>
+            هذه النتيجة <strong>مبدئية واسترشادية فقط</strong> لأغراض الوعي البصري، <strong>ولا تغني أبداً عن الفحص الطبي</strong> لدى طبيب العيون أو أخصائي البصريات. للحصول على وصفة نظارة دقيقة أو فحص صحة الشبكية وضغط العين يُرجى زيارة مختص.
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="resetVisionTest()" class="primary-gradient-btn px-7 py-3 rounded-2xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>إعادة فحص النظر</span>
+          </button>
+          <button onclick="switchSection('personality')" class="glass-btn px-7 py-3 rounded-2xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-brain text-violet-300"></i>
+            <span>الانتقال إلى تحليل الشخصية</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PERSONALITY VIEW (BIG FIVE / OCEAN) ==================== -->
+    <section id="view-personality" class="view-section">
+      <!-- Intro / Quiz Wrapper -->
+      <div id="personality-quiz-container" class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-xs text-violet-200 font-semibold">
+            نموذج السمات الخمس الكبرى (Big Five / OCEAN)
+          </span>
+          <span id="pers-counter" class="text-xs sm:text-sm text-slate-300 font-bold">السؤال 1 من 15</span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-7">
+          <div id="pers-progress-bar" class="h-full rounded-full bg-gradient-to-l from-violet-400 to-cyan-400 transition-all duration-400" style="width: 6.66%;"></div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="min-h-[92px] flex items-center justify-center text-center mb-6">
+          <h2 id="pers-question-text" class="text-xl sm:text-2xl font-bold text-white leading-relaxed max-w-2xl">
+            جاري تحميل السؤال...
+          </h2>
+        </div>
+
+        <!-- Likert Scale Options -->
+        <div class="space-y-3 max-w-xl mx-auto mb-7">
+          <button onclick="answerPersonality(5)" class="glass-btn w-full p-4 rounded-2xl flex items-center justify-between text-right group">
+            <span class="font-bold text-white">أوافق بشدة</span>
+            <span class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-sm font-bold">5</span>
+          </button>
+          <button onclick="answerPersonality(4)" class="glass-btn w-full p-4 rounded-2xl flex items-center justify-between text-right">
+            <span class="font-semibold text-slate-100">أوافق</span>
+            <span class="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-sm font-bold">4</span>
+          </button>
+          <button onclick="answerPersonality(3)" class="glass-btn w-full p-4 rounded-2xl flex items-center justify-between text-right">
+            <span class="font-semibold text-slate-200">محايد</span>
+            <span class="w-8 h-8 rounded-full bg-slate-500/20 border border-slate-400/40 text-slate-300 flex items-center justify-center text-sm font-bold">3</span>
+          </button>
+          <button onclick="answerPersonality(2)" class="glass-btn w-full p-4 rounded-2xl flex items-center justify-between text-right">
+            <span class="font-semibold text-slate-200">لا أوافق</span>
+            <span class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-sm font-bold">2</span>
+          </button>
+          <button onclick="answerPersonality(1)" class="glass-btn w-full p-4 rounded-2xl flex items-center justify-between text-right">
+            <span class="font-bold text-white">لا أوافق بشدة</span>
+            <span class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-sm font-bold">1</span>
+          </button>
+        </div>
+
+        <!-- Back / Hint -->
+        <div class="flex items-center justify-between max-w-xl mx-auto">
+          <button id="pers-back-btn" onclick="prevPersonalityQuestion()" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 disabled:opacity-40 disabled:pointer-events-none">
+            <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            السؤال السابق
+          </button>
+          <span class="text-xs text-slate-400">أجب بعفوية لنتيجة أدق</span>
+        </div>
+      </div>
+
+      <!-- Personality Results View -->
+      <div id="personality-results-container" class="glass-card rounded-3xl p-6 sm:p-8 hidden">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center gap-2 bg-violet-500/15 border border-violet-400/30 rounded-full px-4 py-1.5 text-xs text-violet-200 mb-3">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>النمط الشخصي التقريبي</span>
+          </div>
+          <h2 id="pers-archetype-title" class="text-2xl sm:text-4xl font-extrabold bg-gradient-to-l from-cyan-300 to-violet-300 bg-clip-text text-transparent mb-3">
+            المحلل المبدع
+          </h2>
+          <p id="pers-archetype-desc" class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"></p>
+        </div>
+
+        <!-- OCEAN Bars & Analysis -->
+        <div id="pers-traits-breakdown" class="space-y-4 mb-8"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mb-7">
+          <button onclick="downloadPersonalityCard()" class="primary-gradient-btn px-7 py-3.5 rounded-2xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            <span>حفظ النتيجة كصورة (PNG)</span>
+          </button>
+          <button onclick="resetPersonalityTest()" class="glass-btn px-7 py-3.5 rounded-2xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>إعادة الاختبار</span>
+          </button>
+        </div>
+
+        <!-- Professional Disclaimer -->
+        <div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/25 flex items-start gap-3">
+          <i class="fa-solid fa-circle-info text-violet-300 text-lg mt-0.5"></i>
+          <p class="text-xs sm:text-sm text-violet-100/90 leading-relaxed">
+            <strong>تنويه مهني:</strong> يعتمد هذا التحليل على نموذج السمات الخمس الكبرى (OCEAN) للأغراض التثقيفية واكتشاف الذات، ولا يمثل تشخيصاً نفسياً أو سريرياً.
+          </p>
+        </div>
+      </div>
+
+      <!-- Hidden Canvas for Generating Shareable PNG Card -->
+      <canvas id="share-canvas" width="1080" height="1350" class="hidden"></canvas>
+    </section>
+
+  </main>
+
+  <!-- Toast Box (Never uses alert) -->
+  <div id="toast-box" class="glass-card px-5 py-3 rounded-2xl text-sm font-semibold text-white flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-cyan-300"></i>
+    <span id="toast-text">تم الحفظ بنجاح</span>
+  </div>
+
+  <script>
+    // ==================== GLOBAL HELPERS ====================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.add('show');
+      setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    function switchSection(section) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`view-${section}`).classList.add('active');
+      document.getElementById(`nav-${section}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== VISION SCREENING STATE ====================
+    let pxPerMm = 3.5; // default calibrated pixels per mm (85.6mm = 300px)
+
+    const visionScores = {
+      acuityLevelReached: 0,
+      acuityLabel: '6/60',
+      acuityPercent: 0,
+      astigmatism: 'equal',
+      colorCorrect: 0,
+      colorTotal: 4,
+      contrastCorrect: 0,
+      contrastTotal: 5
+    };
+
+    // Calibration Slider Logic
+    const calSlider = document.getElementById('calibration-slider');
+    const calCard = document.getElementById('calibration-card');
+    const calPxText = document.getElementById('card-width-px');
+    const pxPerMmText = document.getElementById('px-per-mm-display');
+
+    calSlider.addEventListener('input', () => {
+      const w = parseFloat(calSlider.value);
+      const h = w * (53.98 / 85.6);
+      pxPerMm = w / 85.6;
+      calCard.style.width = `${w}px`;
+      calCard.style.height = `${h}px`;
+      calPxText.textContent = `${Math.round(w)} px`;
+      pxPerMmText.textContent = `${pxPerMm.toFixed(2)} بكسل/ملم`;
+    });
+
+    function setVisionStageUI(stageId, label, progress) {
+      ['vision-calibration', 'vision-acuity', 'vision-astigmatism', 'vision-color', 'vision-contrast', 'vision-extra', 'vision-results']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(stageId).classList.remove('hidden');
+      document.getElementById('vision-stage-label').textContent = label;
+      document.getElementById('vision-progress-text').textContent = `${progress}%`;
+      document.getElementById('vision-progress-bar').style.width = `${progress}%`;
+    }
+
+    // --- 1) Tumbling E Acuity Test ---
+    // Physical heights scaled at ~45cm viewing distance using calibrated pxPerMm
+    const acuityLevels = [
+      { label: '6/60', mmHeight: 16.0, percent: 25 },
+      { label: '6/36', mmHeight: 10.5, percent: 45 },
+      { label: '6/24', mmHeight: 7.5,  percent: 60 },
+      { label: '6/18', mmHeight: 5.5,  percent: 75 },
+      { label: '6/12', mmHeight: 3.8,  percent: 88 },
+      { label: '6/6',  mmHeight: 2.5,  percent: 100 }
+    ];
+    let currentAcuityIdx = 0;
+    let currentEDir = 'right';
+
+    function startAcuityTest() {
+      currentAcuityIdx = 0;
+      visionScores.acuityLevelReached = 0;
+      visionScores.acuityLabel = 'أقل من 6/60';
+      visionScores.acuityPercent = 20;
+      setVisionStageUI('vision-acuity', 'الخطوة 2 من 8: حدة الإبصار', 25);
+      renderAcuityLevel();
+    }
+
+    function renderAcuityLevel() {
+      const level = acuityLevels[currentAcuityIdx];
+      document.getElementById('acuity-level-badge').textContent =
+        `المستوى ${currentAcuityIdx + 1} من ${acuityLevels.length} • ${level.label}`;
+
+      const dirs = ['right', 'down', 'left', 'up'];
+      currentEDir = dirs[Math.floor(Math.random() * dirs.length)];
+      const degMap = { right: 0, down: 90, left: 180, up: 270 };
+
+      const svg = document.getElementById('tumbling-e-svg');
+      const sizePx = Math.max(11, Math.round(level.mmHeight * pxPerMm * 1.15));
+      svg.style.width = `${sizePx}px`;
+      svg.style.height = `${sizePx}px`;
+      svg.style.transform = `rotate(${degMap[currentEDir]}deg)`;
+    }
+
+    function answerAcuity(choice) {
+      if (choice === currentEDir) {
+        visionScores.acuityLevelReached = currentAcuityIdx + 1;
+        visionScores.acuityLabel = acuityLevels[currentAcuityIdx].label;
+        visionScores.acuityPercent = acuityLevels[currentAcuityIdx].percent;
+        currentAcuityIdx++;
+        if (currentAcuityIdx < acuityLevels.length) {
+          renderAcuityLevel();
+        } else {
+          startAstigmatismTest();
+        }
+      } else {
+        startAstigmatismTest();
+      }
+    }
+
+    // --- 2) Astigmatism Fan ---
+    function startAstigmatismTest() {
+      setVisionStageUI('vision-astigmatism', 'الخطوة 3 من 8: فحص الاستجماتيزم', 37);
+      const svg = document.getElementById('astigmatism-svg');
+      svg.innerHTML = '';
+      const cx = 120, cy = 120, rInner = 20, rOuter = 108;
+      for (let angle = 0; angle < 360; angle += 15) {
+        const rad = (angle * Math.PI) / 180;
+        const x1 = cx + rInner * Math.cos(rad);
+        const y1 = cy + rInner * Math.sin(rad);
+        const x2 = cx + rOuter * Math.cos(rad);
+        const y2 = cy + rOuter * Math.sin(rad);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#0f172a');
+        line.setAttribute('stroke-width', angle % 45 === 0 ? '3.2' : '2.2');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      }
+      const centerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      centerDot.setAttribute('cx', cx);
+      centerDot.setAttribute('cy', cy);
+      centerDot.setAttribute('r', '4');
+      centerDot.setAttribute('fill', '#0f172a');
+      svg.appendChild(centerDot);
+    }
+
+    function answerAstigmatism(val) {
+      visionScores.astigmatism = val;
+      startColorTest();
+    }
+
+    // --- 3) Ishihara-style Color Vision Test ---
+    const colorPlates = [
+      {
+        number: '12',
+        options: ['12', '17', '21', 'لا شيء'],
+        fg: ['#e65c4f', '#f0714d', '#d9483b', '#f5825b'],
+        bg: ['#679b66', '#7eb072', '#568557', '#8db87d']
+      },
+      {
+        number: '8',
+        options: ['3', '8', '6', 'لا شيء'],
+        fg: ['#e36b44', '#d9534f', '#f08254', '#cc4c3e'],
+        bg: ['#709e6b', '#87b377', '#5f8a5b', '#95ba7e']
+      },
+      {
+        number: '74',
+        options: ['21', '74', '71', 'لا شيء'],
+        fg: ['#77a354', '#638f48', '#89b361', '#5c8241'],
+        bg: ['#d98254', '#c96f44', '#e39666', '#bd643d']
+      },
+      {
+        number: '29',
+        options: ['70', '29', '20', 'لا شيء'],
+        fg: ['#c9565c', '#db6e65', '#b84950', '#e38074'],
+        bg: ['#7c9665', '#698257', '#8fa874', '#9ab082']
+      }
+    ];
+    let currentPlateIdx = 0;
+
+    function startColorTest() {
+      currentPlateIdx = 0;
+      visionScores.colorCorrect = 0;
+      setVisionStageUI('vision-color', 'الخطوة 4 من 8: تمييز الألوان', 50);
+      renderIshiharaPlate();
+    }
+
+    function renderIshiharaPlate() {
+      const plate = colorPlates[currentPlateIdx];
+      document.getElementById('color-plate-badge').textContent = `لوحة ${currentPlateIdx + 1} من ${colorPlates.length}`;
+
+      const canvas = document.getElementById('ishihara-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2, maxR = w / 2 - 4;
+
+      // Offscreen mask for the number
+      const mask = document.createElement('canvas');
+      mask.width = w;
+      mask.height = h;
+      const mctx = mask.getContext('2d');
+      mctx.fillStyle = '#000';
+      mctx.font = '900 120px Cairo, sans-serif';
+      mctx.textAlign = 'center';
+      mctx.textBaseline = 'middle';
+      mctx.fillText(plate.number, cx, cy + 6);
+      const imgData = mctx.getImageData(0, 0, w, h).data;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Packed random dots inside circle
+      const circles = [];
+      let attempts = 0;
+      while (circles.length < 520 && attempts < 14000) {
+        attempts++;
+        const r = Math.random() * 5.2 + 3.2;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.sqrt(Math.random()) * (maxR - r - 2);
+        const x = cx + Math.cos(angle) * dist;
+        const y = cy + Math.sin(angle) * dist;
+
+        let overlap = false;
+        for (let i = 0; i < circles.length; i++) {
+          const dx = x - circles[i].x;
+          const dy = y - circles[i].y;
+          if (dx * dx + dy * dy < (r + circles[i].r + 1.2) ** 2) {
+            overlap = true;
+            break;
+          }
+        }
+        if (overlap) continue;
+
+        circles.push({ x, y, r });
+        const px = Math.floor(x), py = Math.floor(y);
+        const alpha = imgData[(py * w + px) * 4 + 3];
+        const palette = alpha > 120 ? plate.fg : plate.bg;
+        ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Options buttons
+      const optsDiv = document.getElementById('color-options');
+      optsDiv.innerHTML = '';
+      plate.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'glass-btn py-3.5 rounded-2xl font-bold text-white text-base';
+        btn.textContent = opt;
+        btn.onclick = () => answerColor(opt);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function answerColor(selected) {
+      if (selected === colorPlates[currentPlateIdx].number) {
+        visionScores.colorCorrect++;
+      }
+      currentPlateIdx++;
+      if (currentPlateIdx < colorPlates.length) {
+        renderIshiharaPlate();
+      } else {
+        startContrastTest();
+      }
+    }
+
+    // --- 4) Contrast Sensitivity Test ---
+    let currentContrastIdx = 0;
+    let oddCellIndex = 0;
+    const contrastDiffs = [26, 18, 13, 9, 6]; // progressively harder lightness diffs
+
+    function startContrastTest() {
+      currentContrastIdx = 0;
+      visionScores.contrastCorrect = 0;
+      setVisionStageUI('vision-contrast', 'الخطوة 5 من 8: حساسية التباين', 62);
+      renderContrastLevel();
+    }
+
+    function renderContrastLevel() {
+      document.getElementById('contrast-level-badge').textContent = `مستوى ${currentContrastIdx + 1} من ${contrastDiffs.length}`;
+      const grid = document.getElementById('contrast-grid');
+      grid.innerHTML = '';
+      const baseH = 200;
+      const baseS = 28;
+      const baseL = 50;
+      const diff = contrastDiffs[currentContrastIdx];
+      oddCellIndex = Math.floor(Math.random() * 9);
+
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('button');
+        cell.className = 'aspect-square rounded-2xl border border-white/15 transition transform active:scale-95';
+        const l = i === oddCellIndex ? baseL + diff * 0.55 : baseL;
+        cell.style.backgroundColor = `hsl(${baseH}, ${baseS}%, ${l}%)`;
+        cell.onclick = () => answerContrast(i);
+        grid.appendChild(cell);
+      }
+    }
+
+    function answerContrast(idx) {
+      if (idx === oddCellIndex) {
+        visionScores.contrastCorrect++;
+      }
+      currentContrastIdx++;
+      if (currentContrastIdx < contrastDiffs.length) {
+        renderContrastLevel();
+      } else {
+        startExtra();
+      }
+    }
+
+    // --- Vision Results ---
+    function showVisionResults() {
+      setVisionStageUI('vision-results', 'اكتمل فحص النظر المبدئي', 100);
+
+      const astMap = {
+        equal: { label: 'متوازن (لا توجد مؤشرات واضحة)', pct: 100, color: 'text-emerald-300' },
+        slight: { label: 'فرق طفيف (يُنصح بالمتابعة)', pct: 65, color: 'text-amber-300' },
+        clear: { label: 'احتمال وجود استجماتيزم', pct: 35, color: 'text-rose-300' }
+      };
+      const ast = astMap[visionScores.astigmatism];
+      const colorPct = Math.round((visionScores.colorCorrect / visionScores.colorTotal) * 100);
+      const contrastPct = Math.round((visionScores.contrastCorrect / visionScores.contrastTotal) * 100);
+
+      const cards = [
+        {
+          title: 'حدة الإبصار (Tumbling E)',
+          icon: 'fa-eye',
+          badge: visionScores.acuityLabel,
+          pct: visionScores.acuityPercent,
+          note: visionScores.acuityPercent >= 88 ? 'حدة إبصار مبدئية ممتازة.' : 'قد تكون هناك حاجة لفحص قياس الدرجات لدى مختص.'
+        },
+        {
+          title: 'الاستجماتيزم (الانحراف)',
+          icon: 'fa-crosshairs',
+          badge: ast.pct === 100 ? 'سليم مبدئياً' : (ast.pct === 65 ? 'فرق بسيط' : 'مؤشر واضح'),
+          pct: ast.pct,
+          note: ast.label
+        },
+        {
+          title: 'تمييز الألوان (Ishihara)',
+          icon: 'fa-palette',
+          badge: `${visionScores.colorCorrect} / ${visionScores.colorTotal}`,
+          pct: colorPct,
+          note: colorPct === 100 ? 'تمييز ألوان ممتاز في اللوحات الأربع.' : 'لوحظت صعوبة في بعض اللوحات، يُنصح بفحص دقيق للألوان.'
+        },
+        {
+          title: 'حساسية التباين البصري',
+          icon: 'fa-adjust',
+          badge: `${visionScores.contrastCorrect} / ${visionScores.contrastTotal}`,
+          pct: contrastPct,
+          note: contrastPct >= 80 ? 'قدرة جيدة جداً على تمييز الفروقات الدقيقة.' : 'حساسية متوسطة؛ قد تتأثر بإضاءة الشاشة أو إجهاد العين.'
+        }
+      ];
+
+      cards[0]={title:'حدة الإبصار على بعد متر',icon:'fa-eye',badge:'يمنى '+eyeRes[0]+' | يسرى '+eyeRes[1],pct:null,note:eyeRes.every(v=>v==='6/6')?'قرأت أصغر مستوى بالعينين.':'إن لم تصل إحدى العينين إلى 6/6 أو اختلفتا فراجع مختصاً.'};
+cards[1].pct=null;
+cards.push(...extraCards());
+const container = document.getElementById('vision-result-cards');
+      container.innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-300">
+                <i class="fa-solid ${c.icon}"></i>
+              </div>
+              <h3 class="font-bold text-white text-sm sm:text-base">${c.title}</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-cyan-200 font-bold text-xs">${c.badge}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-2.5">
+            <div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-violet-400" style="width: ${c.pct ?? 0}%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>${c.note}</span>
+            <span class="font-bold text-white">${c.pct==null?'':c.pct+'%'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetVisionTest() {
+      setVisionStageUI('vision-calibration', 'الخطوة 1 من 8: المعايرة الفيزيائية', 12);
+    }
+
+    // ==================== PERSONALITY (BIG FIVE / OCEAN) ====================
+    const personalityQuestions = [
+      // Openness (O)
+      { trait: 'O', text: 'أستمتع بتجربة أفكار جديدة أو حل المشكلات بطرق غير تقليدية.' },
+      { trait: 'O', text: 'لدي فضول دائم لتعلّم مواضيع ومهارات مختلفة خارج نطاق تخصصي.' },
+      { trait: 'O', text: 'تجذبني الفنون، الموسيقى، أو القصص العميقة التي تحرّك الخيال.' },
+      // Conscientiousness (C)
+      { trait: 'C', text: 'أفضّل التخطيط المسبق لمهامي بدلاً من ترك الأمور للصدفة.' },
+      { trait: 'C', text: 'أحرص على إنجاز مسؤولياتي في وقتها المحدد وبأفضل دقة ممكنة.' },
+      { trait: 'C', text: 'أشعر بالراحة عندما تكون بيئتي وأدوات عملي مرتبة ومنظمة.' },
+      // Extraversion (E)
+      { trait: 'E', text: 'أشعر بالطاقة والحماس عند قضاء الوقت مع الآخرين والمشاركة في الحديث.' },
+      { trait: 'E', text: 'يسهل عليّ بدء محادثة مع أشخاص جدد دون تردد طويل.' },
+      { trait: 'E', text: 'أفضّل العمل ضمن فريق نشيط على العمل بمفردي طوال الوقت.' },
+      // Agreeableness (A)
+      { trait: 'A', text: 'أتعاطف بسرعة مع مشاعر الآخرين وأحاول تفهّم وجهة نظرهم.' },
+      { trait: 'A', text: 'أسعى إلى التعاون وتهدئة الخلافات بدلاً من الدخول في جدال حاد.' },
+      { trait: 'A', text: 'أميل إلى الثقة بالآخرين ومساعدتهم عندما يطلبون ذلك.' },
+      // Neuroticism (N)
+      { trait: 'N', text: 'أشعر بالقلق أو التوتر بسهولة عند مواجهة مواقف غير متوقعة.' },
+      { trait: 'N', text: 'قد يتقلب مزاجي أو أفكر طويلاً في التفاصيل الصغيرة بعد انتهاء الموقف.' },
+      { trait: 'N', text: 'أحتاج أحياناً إلى وقت طويل لاستعادة هدوئي بعد موقف ضاغط.' }
+    ];
+
+    const traitMeta = {
+      O: {
+        name: 'الانفتاح على التجارب',
+        eng: 'Openness',
+        color: '#22d3ee',
+        high: 'شخصية مبدعة وفضولية تحب الاستكشاف والأفكار المبتكرة.',
+        mid: 'توازن جيد بين الأصالة العملية وتجربة الأفكار الجديدة.',
+        low: 'تميل إلى الوضوح والواقعية وتفضل الأساليب المجربة والمستقرة.',
+        tip: 'جرّب تخصيص وقت أسبوعي لهواية أو فكرة جديدة تحفّز إبداعك.'
+      },
+      C: {
+        name: 'الضمير الحي والانضباط',
+        eng: 'Conscientiousness',
+        color: '#34d399',
+        high: 'شخصية منظمة وموثوقة تلتزم بأهدافها بدقة وتخطيط واضح.',
+        mid: 'توازن مرن بين الالتزام بالخطط والقدرة على التكيّف العفوي.',
+        low: 'تميل إلى المرونة والارتجال أكثر من الجداول الصارمة.',
+        tip: 'استخدم قوائم مهام قصيرة من 3 نقاط يومياً للحفاظ على الزخم.'
+      },
+      E: {
+        name: 'الانبساط الاجتماعي',
+        eng: 'Extraversion',
+        color: '#a78bfa',
+        high: 'شخصية اجتماعية وحيوية تستمد طاقتها من التفاعل مع الناس.',
+        mid: 'تستمتع بالرفقة والمشاركة لكنك تقدر أوقات الهدوء الخاصة بك.',
+        low: 'شخصية هادئة ومتأملة تستعيد طاقتها في الأجواء الهادئة والتركيز العميق.',
+        tip: 'نظّم أسبوعك بحيث يوازن بين اللقاءات الاجتماعية ومساحتك الشخصية.'
+      },
+      A: {
+        name: 'الوفاق والتعاطف',
+        eng: 'Agreeableness',
+        color: '#fbbf24',
+        high: 'شخصية متعاونة ولطيفة تضع الانسجام ومساعدة الآخرين في الأولوية.',
+        mid: 'تجمع بين التعاطف والقدرة على قول "لا" عند الحاجة.',
+        low: 'شخصية مباشرة وموضوعية تعتمد على المنطق الصريح أكثر من المجاملة.',
+        tip: 'التوازن بين اللطف والحدود الواضحة يحفظ علاقاتك وصحتك النفسية.'
+      },
+      N: {
+        name: 'الحساسية الانفعالية',
+        eng: 'Neuroticism',
+        color: '#fb7185',
+        high: 'تشعر بالانفعالات والضغوط بعمق؛ وهذا يمنحك وعياً عاطفياً عالياً لكنه قد يستنزفك.',
+        mid: 'تتعامل مع معظم الضغوط بهدوء، مع لحظات طبيعية من القلق عند التحديات الكبرى.',
+        low: 'تتمتع بثبات انفعالي قوي وقدرة عالية على الهدوء تحت الضغط.',
+        tip: 'تمارين التنفس الهادئ وتدوين الأفكار تقلل من ثقل القلق اليومي.'
+      }
+    };
+
+    let currentPersIdx = 0;
+    let persAnswers = new Array(personalityQuestions.length).fill(null);
+    let latestPersResults = null;
+
+    function renderPersonalityQuestion() {
+      const q = personalityQuestions[currentPersIdx];
+      document.getElementById('pers-counter').textContent = `السؤال ${currentPersIdx + 1} من ${personalityQuestions.length}`;
+      document.getElementById('pers-question-text').textContent = q.text;
+      const pct = ((currentPersIdx + 1) / personalityQuestions.length) * 100;
+      document.getElementById('pers-progress-bar').style.width = `${pct}%`;
+      document.getElementById('pers-back-btn').disabled = currentPersIdx === 0;
+    }
+
+    function answerPersonality(score) {
+      persAnswers[currentPersIdx] = score;
+      if (currentPersIdx < personalityQuestions.length - 1) {
+        currentPersIdx++;
+        renderPersonalityQuestion();
+      } else {
+        showPersonalityResults();
+      }
+    }
+
+    function prevPersonalityQuestion() {
+      if (currentPersIdx > 0) {
+        currentPersIdx--;
+        renderPersonalityQuestion();
+      }
+    }
+
+    function getArchetype(sortedTraits) {
+      const topTwo = sortedTraits[0].key + sortedTraits[1].key;
+      const map = {
+        OC: { title: 'المبتكر المنظّم', desc: 'تجمع بين الخيال الواسع والانضباط العملي، مما يمنحك قدرة نادرة على تحويل الأفكار إلى مشاريع حقيقية.' },
+        CO: { title: 'المهندس الاستراتيجي', desc: 'تفكيرك مرتب واستراتيجي مع انفتاح ذكي على التجديد والأساليب الحديثة.' },
+        OE: { title: 'المستكشف الملهم', desc: 'حيويتك الاجتماعية وشغفك بالأفكار الجديدة يجعلانك مصدراً للطاقة والإلهام لمن حولك.' },
+        EO: { title: 'المبدع الاجتماعي', desc: 'تستمتع بمشاركة الأفكار مع الناس وبناء تجارب تفاعلية خارجة عن المألوف.' },
+        OA: { title: 'الحكيم المتعاطف', desc: 'تحمل فضولاً فكرياً عميقاً مع حس إنساني دافئ يجعلك تفهم الآخرين بسهولة.' },
+        AO: { title: 'الراوي المتأمل', desc: 'توازن بين التعاطف الصادق ورؤيتك الفنية الخاصة للعالم.' },
+        CE: { title: 'القائد التنفيذي', desc: 'لديك حضور اجتماعي قوي وقدرة واضحة على تنظيم الفريق وتحقيق النتائج.' },
+        EC: { title: 'المحفّز العملي', desc: 'تجمع بين الطاقة الاجتماعية والالتزام بالتنفيذ في الوقت المناسب.' },
+        CA: { title: 'السند الموثوق', desc: 'شخصية يمكن الاعتماد عليها دائماً، تجمع بين المسؤولية والنية الطيبة.' },
+        AC: { title: 'الراعي المتوازن', desc: 'تهتم بالتفاصيل وبراحة الآخرين في آنٍ واحد دون إهمال التزاماتك.' },
+        EA: { title: 'الدبلوماسي الحيوي', desc: 'تبرع في التواصل الإنساني وبناء علاقات دافئة ومليئة بالثقة.' },
+        AE: { title: 'المؤثر الودود', desc: 'حضورك مريح ومحبب وتنشر الإيجابية والتعاون أينما كنت.' }
+      };
+      return map[topTwo] || {
+        title: 'الشخصية المتعددة الأبعاد',
+        desc: 'تتمتع بمزيج متوازن وفريد من السمات النفسية يمنحك مرونة عالية في التعامل مع المواقف المختلفة.'
+      };
+    }
+
+    function showPersonalityResults() {
+      document.getElementById('personality-quiz-container').classList.add('hidden');
+      document.getElementById('personality-results-container').classList.remove('hidden');
+
+      const totals = { O: 0, C: 0, E: 0, A: 0, N: 0 };
+      personalityQuestions.forEach((q, idx) => {
+        totals[q.trait] += q.rev ? 6-(persAnswers[idx]||3) : (persAnswers[idx]||3);
+      });
+
+      const results = ['O', 'C', 'E', 'A', 'N'].map(key => {
+        // 3 questions, min 3, max 15 -> convert to 0..100%
+        const pct = Math.round(((totals[key]/(personalityQuestions.length/5) - 1) / 4) * 100);
+        const level = pct >= 67 ? 'مرتفع' : (pct >= 38 ? 'متوسط' : 'منخفض');
+        const meta = traitMeta[key];
+        const desc = pct >= 67 ? meta.high : (pct >= 38 ? meta.mid : meta.low);
+        return { key, pct, level, meta, desc };
+      });
+
+      // Archetype based on top 2 traits excluding Neuroticism
+      const positiveSorted = results.filter(r => r.key !== 'N').sort((a, b) => b.pct - a.pct);
+      const archetype = getArchetype(positiveSorted);
+
+      latestPersResults = { results, archetype };
+
+      document.getElementById('pers-archetype-title').textContent = archetype.title;
+      document.getElementById('pers-archetype-desc').textContent = archetype.desc;
+
+      const breakdown = document.getElementById('pers-traits-breakdown');
+      breakdown.innerHTML = results.map(r => `
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h3 class="font-bold text-white text-base inline">${r.meta.name}</h3>
+              <span class="text-xs text-slate-400 mr-2">(${r.meta.eng})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">${r.level}</span>
+              <span class="font-extrabold text-white text-sm">${r.pct}%</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-3">
+            <div class="h-full rounded-full transition-all duration-700" style="width: ${r.pct}%; background-color: ${r.meta.color};"></div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-1.5">${r.desc}</p>
+          <p class="text-[11px] sm:text-xs text-slate-400"><i class="fa-solid fa-lightbulb text-amber-300 ml-1"></i>${r.meta.tip}</p>
+        </div>
+      `).join('');
+    }
+
+    function resetPersonalityTest() {
+      currentPersIdx = 0;
+      persAnswers.fill(null);
+      document.getElementById('personality-results-container').classList.add('hidden');
+      document.getElementById('personality-quiz-container').classList.remove('hidden');
+      renderPersonalityQuestion();
+    }
+
+    // Generate Shareable PNG Card via Canvas
+    function downloadPersonalityCard() {
+      if (!latestPersResults) return;
+      const canvas = document.getElementById('share-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#070b14');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Glow orbs
+      const orb1 = ctx.createRadialGradient(200, 220, 20, 200, 220, 320);
+      orb1.addColorStop(0, 'rgba(34,211,238,0.28)');
+      orb1.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, W, H);
+
+      const orb2 = ctx.createRadialGradient(880, 1080, 20, 880, 1080, 360);
+      orb2.addColorStop(0, 'rgba(167,139,250,0.28)');
+      orb2.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Glass Card Frame
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, 70, 90, W - 140, H - 180, 42);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText('بَصِيرَة • تحليل الشخصية (OCEAN)', W / 2, 185);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 62px Cairo, sans-serif';
+      ctx.fillText(latestPersResults.archetype.title, W / 2, 290);
+
+      // Description wrap
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '400 28px Cairo, sans-serif';
+      wrapText(ctx, latestPersResults.archetype.desc, W / 2, 360, W - 260, 42);
+
+      // Trait bars
+      let startY = 520;
+      latestPersResults.results.forEach(r => {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 32px Cairo, sans-serif';
+        ctx.fillText(r.meta.name, W - 140, startY);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = r.meta.color;
+        ctx.font = 'bold 32px Cairo, sans-serif';
+        ctx.fillText(`${r.pct}%`, 140, startY);
+
+        // Bar background
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        roundRect(ctx, 140, startY + 20, W - 280, 26, 13);
+        ctx.fill();
+
+        // Bar fill (RTL)
+        const fillW = Math.max(26, ((W - 280) * r.pct) / 100);
+        ctx.fillStyle = r.meta.color;
+        roundRect(ctx, W - 140 - fillW, startY + 20, fillW, 26, 13);
+        ctx.fill();
+
+        startY += 120;
+      });
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '400 24px Cairo, sans-serif';
+      ctx.fillText('نموذج السمات الخمس الكبرى (Big Five) • للأغراض التثقيفية واكتشاف الذات', W / 2, H - 150);
+
+      // Trigger download
+      const link = document.createElement('a');
+      link.download = 'personality-result-ocean.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم حفظ بطاقة النتيجة كصورة PNG');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // Initialize first personality question
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPersonalityQuestion();
+    });
+  </script>
+
+<footer class="text-center text-xs sm:text-sm text-slate-400 px-4 pb-8">جميع الحقوق محفوظة © لارا شو 2027</footer>
+<script>
+const $=id=>document.getElementById(id);
+const btn=(t,c)=>`<button onclick="${c}" class="glass-btn rounded-2xl px-4 py-3 font-bold text-white">${t}</button>`;
+/* حدة الإبصار: ارتفاع 6/6 على بعد متر = 5 دقائق قوسية */
+let eye=0,tries=0,hits=0,eyeRes=['',''];
+const dens=[60,36,24,18,12,9,6];
+function startAcuityTest(){eye=0;eyeRes=['أقل من 6/60','أقل من 6/60'];startEye();}
+function startEye(){currentAcuityIdx=0;tries=hits=0;setVisionStageUI('vision-acuity',`الخطوة 2 من 8: العين ${eye?'اليسرى':'اليمنى'}`,25);renderAcuityLevel();}
+function renderAcuityLevel(){
+ $('acuity-level-badge').textContent=`${eye?'غطِّ اليمنى':'غطِّ اليسرى'} | 6/${dens[currentAcuityIdx]} | ${tries+1} من 4`;
+ const dirs=['right','down','left','up'];currentEDir=dirs[Math.random()*4|0];
+ const e=$('tumbling-e-svg'),px=1.454*dens[currentAcuityIdx]/6*pxPerMm/0.8;
+ e.style.transition='none';e.style.width=e.style.height=px+'px';
+ e.style.transform=`rotate(${dirs.indexOf(currentEDir)*90}deg)`;}
+function answerAcuity(c){
+ tries++;if(c===currentEDir)hits++;
+ if(hits>=3){eyeRes[eye]='6/'+dens[currentAcuityIdx];currentAcuityIdx++;tries=hits=0;if(currentAcuityIdx<dens.length)return renderAcuityLevel();}
+ else if(tries-hits<2)return renderAcuityLevel();
+ if(eye===0){eye=1;showToast('الآن العين اليسرى');startEye();}else startAstigmatismTest();}
+/* اختبارات إضافية */
+let ex={},am=0;
+const sizes=[['2M',2.9],['1.5M',2.2],['1M',1.45],['0.8M',1.16],['0.6M',0.87],['0.5M',0.73]];
+function box(step,pct,title,body){setVisionStageUI('vision-extra',`الخطوة ${step} من 8: ${title}`,pct);$('vision-extra').innerHTML=`<h3 class="text-xl font-bold text-white mb-3">${title}</h3>${body}`;}
+function startExtra(){ex={};am=0;amsler();}
+function amsler(){
+ let g='';for(let i=0;i<=200;i+=10)g+=`<path d="M${i} 0V200M0 ${i}H200" stroke="#000" stroke-width=".7"/>`;
+ box(6,75,'شبكة أمسلر',`<p class="text-sm mb-3">غطِّ العين ${am?'اليمنى':'اليسرى'}، وانظر إلى النقطة من 30 سم. هل ترى خطوطاً متموجة أو مقطوعة أو بقعاً مفقودة؟</p><svg viewBox="0 0 200 200" class="bg-white mx-auto w-64 h-64 mb-4">${g}<circle cx="100" cy="100" r="4"/></svg><div class="flex gap-3 justify-center">${btn('لا، كلها سليمة','ansAm(false)')}${btn('نعم','ansAm(true)')}</div>`);}
+function ansAm(v){ex['am'+am]=v;if(!am){am=1;amsler();}else duo();}
+function duo(){
+ const p=c=>`<div style="background:${c}" class="p-6 flex justify-center"><div style="width:44px;height:44px;border:8px solid #000;border-radius:50%"></div></div>`;
+ box(7,85,'الأحمر والأخضر',`<p class="text-sm mb-3">من 1 متر وبالعينين: في أي خلفية تبدو الحلقة أوضح؟</p><div class="grid grid-cols-2 mb-4">${p('#e00000')}${p('#00a000')}</div><div class="flex flex-wrap gap-3 justify-center">${btn('الأحمر',"ansDuo('r')")}${btn('متساويان',"ansDuo('e')")}${btn('الأخضر',"ansDuo('g')")}</div>`);}
+function ansDuo(v){ex.duo=v;near(0);}
+function near(i){
+ if(i>=sizes.length)return finish(i);
+ box(8,95,'القراءة القريبة',`<p class="text-sm mb-3">من 40 سم: هل تقرأ السطر بوضوح؟</p><div class="bg-white text-black rounded-2xl p-5 mb-4" style="font-size:${sizes[i][1]*pxPerMm/0.5}px">العلم نور يضيء طريق الإنسان</div><div class="flex gap-3 justify-center">${btn('نعم، بوضوح',`near(${i+1})`)}${btn('لا',`finish(${i})`)}</div>`);}
+function finish(i){ex.near=i?sizes[i-1][0]:'أكبر من 2M';showVisionResults();}
+function extraCards(){
+ const a=ex.am0||ex.am1;
+ return [{title:'شبكة أمسلر',icon:'fa-border-all',badge:a?'لوحظ تشوه':'لا تشوه',pct:null,note:a?'راجع طبيب العيون قريباً. وإن ظهر التشوه فجأة فراجعه اليوم.':'لم تلاحظ تشوهاً.'},
+ {title:'الأحمر والأخضر',icon:'fa-circle-half-stroke',badge:{r:'الأحمر أوضح',g:'الأخضر أوضح',e:'متساويان'}[ex.duo],pct:null,note:{r:'قد يشير إلى قصر نظر غير مصحح.',g:'قد يشير إلى طول نظر أو زيادة في تصحيح النظارة.',e:'لا ميل واضح.'}[ex.duo]},
+ {title:'القراءة القريبة',icon:'fa-book-open',badge:ex.near,pct:null,note:'أصغر سطر قرأته من 40 سم.'}];}
+/* الشخصية: بنود IPIP-50 ، العلامة - تعني سؤالاً معكوساً */
+const IPIP={
+E:'أنا روح الحفلة والتجمعات.|-لا أتكلم كثيراً.|أشعر بالراحة بين الناس.|-أبقى في الخلفية.|أبدأ المحادثات.|-ليس لدي الكثير لأقوله.|أتحدث مع أشخاص كثيرين في المناسبات.|-لا أحب لفت الانتباه إلي.|لا أمانع أن أكون محور الاهتمام.|-أكون هادئاً مع الغرباء.',
+A:'-لا أهتم كثيراً بالآخرين.|أهتم بالناس.|-أهين الآخرين.|أتعاطف مع مشاعر الآخرين.|-لا تعنيني مشاكل الآخرين.|قلبي ليّن.|-لست مهتماً بالآخرين حقاً.|أخصص وقتاً للآخرين.|أشعر بانفعالات الآخرين.|أجعل الناس يشعرون بالراحة.',
+C:'أكون مستعداً دائماً.|-أترك أغراضي مبعثرة.|أنتبه للتفاصيل.|-أُحدث الفوضى.|أنجز واجباتي فوراً.|-أنسى غالباً إعادة الأشياء إلى مكانها.|أحب النظام.|-أتهرب من واجباتي.|أتبع جدولاً.|أدقق في عملي.',
+N:'أتوتر بسهولة.|-أكون مسترخياً أغلب الوقت.|أقلق بشأن الأمور.|-نادراً ما أشعر بالحزن.|أنزعج بسهولة.|أتضايق سريعاً.|يتغير مزاجي كثيراً.|لدي تقلبات مزاجية متكررة.|أُستثار بسهولة.|أشعر بالحزن كثيراً.',
+O:'لدي مفردات غنية.|-أجد صعوبة في فهم الأفكار المجردة.|لدي خيال خصب.|-لا تهمني الأفكار المجردة.|لدي أفكار ممتازة.|-ليس لدي خيال جيد.|أفهم الأمور بسرعة.|أستخدم كلمات صعبة.|أقضي وقتاً في التأمل.|أنا مليء بالأفكار.'};
+function setLen(n){
+ personalityQuestions.length=0;
+ for(let i=0;i<n/5;i++)for(const t of ['E','A','C','N','O']){let q=IPIP[t].split('|')[i];personalityQuestions.push({trait:t,rev:q[0]==='-',text:q.replace(/^-/,'')});}
+ resetPersonalityTest();persAnswers=new Array(n).fill(null);renderPersonalityQuestion();}
+const RS=['أنا راضٍ عن نفسي بشكل عام.','-أحياناً أظن أنني لست جيداً على الإطلاق.','أرى أن لدي عدداً من الصفات الجيدة.','أستطيع إنجاز الأمور مثل معظم الناس.','-أشعر أنه ليس لدي الكثير لأفتخر به.','-أشعر أحياناً أنني بلا فائدة.','أشعر أنني إنسان ذو قيمة، مساوٍ للآخرين على الأقل.','-أتمنى لو كنت أحترم نفسي أكثر.','-أميل إلى الشعور بأنني فاشل.','أنظر إلى نفسي نظرة إيجابية.'];
+let ri=0,rs=0,rh=[];
+function rosen(a){
+ if(a===undefined){ri=rs=0;rh=[];}else if(a<0){rs-=rh.pop();ri--;}else{const v=RS[ri][0]==='-'?3-a:a;rh.push(v);rs+=v;ri++;}
+ const back=ri?`<div class="mt-3">${btn('السؤال السابق','rosen(-1)')}</div>`:'';
+ $('rosen').innerHTML=ri<10?`<h3 class="font-bold text-white mb-3">تقدير الذات (روزنبرغ) ${ri+1}/10</h3><p class="mb-4">${RS[ri].replace(/^-/,'')}</p><div class="grid grid-cols-2 gap-2">${btn('أوافق بشدة','rosen(3)')}${btn('أوافق','rosen(2)')}${btn('لا أوافق','rosen(1)')}${btn('لا أوافق بشدة','rosen(0)')}</div>${back}`
+ :`<h3 class="font-bold text-white mb-2">تقدير الذات: ${rs} من 30</h3><p class="text-sm mb-3">${rs<15?'درجتك في المدى المنخفض. هذه ليست حكماً عليك، وإن كان هذا الشعور يثقل عليك فالحديث مع شخص تثق به أو مع مختص نفسي يساعد.':rs<=25?'درجتك في المدى المعتاد.':'درجتك في المدى المرتفع.'}</p>${btn('إعادة','rosen()')}${back}`;}
+$('view-personality').insertAdjacentHTML('afterbegin',`<div class="flex flex-wrap gap-2 justify-center mb-4">${btn('سريع: 20 سؤالاً','setLen(20)')}${btn('مفصل: 50 سؤالاً','setLen(50)')}</div><p class="text-xs text-slate-400 text-center mb-4">بنود IPIP بترجمة عربية غير مقننة، والنتائج للتعرف على الذات فقط.</p>`);
+$('view-personality').insertAdjacentHTML('beforeend',`<div class="glass-card rounded-3xl p-6 text-center mt-6"><div id="rosen">${btn('ابدأ مقياس تقدير الذات','rosen()')}</div></div>`);
+for(const v of ['vision','personality'])$('view-'+v).insertAdjacentHTML('afterbegin',`<div class="mb-4">${btn('العودة للاختيار',"switchSection('home')")}</div>`);
+$('view-home').insertAdjacentHTML('afterbegin',`<div class="grid grid-cols-2 gap-3 max-w-xl mx-auto mb-8">${btn('<i class="fa-solid fa-eye block text-3xl text-cyan-300 mb-2"></i>تحليل النظر',"switchSection('vision')")}${btn('<i class="fa-solid fa-brain block text-3xl text-violet-300 mb-2"></i>تحليل الشخصية',"switchSection('personality')")}</div>`);
+/* الرجوع خطوة في فحص النظر */
+const STAGES=['vision-calibration','vision-acuity','vision-astigmatism','vision-color','vision-contrast','vision-extra','vision-results'];
+let hist=[];
+const cur=()=>STAGES.find(i=>!$(i).classList.contains('hidden'));
+$('view-vision').children[1].insertAdjacentHTML('afterend',`<div class="mb-4"><button id="step-back" class="glass-btn rounded-2xl px-4 py-2 font-bold text-white hidden">الخطوة السابقة</button></div>`);
+const showBack=()=>$('step-back').classList.toggle('hidden',!hist.length||cur()==='vision-calibration');
+$('view-vision').addEventListener('click',e=>{
+ const b=e.target.closest('button'),st=cur();
+ if(!b||b.id==='step-back')return;
+ if(b.closest('#'+st)&&st!=='vision-results'){
+  if(st==='vision-calibration')hist=[];
+  hist.push({st,label:$('vision-stage-label').textContent,pct:parseInt($('vision-progress-text').textContent),html:$('vision-extra').innerHTML,
+   d:JSON.stringify({eye,tries,hits,eyeRes,am,ex,visionScores,currentAcuityIdx,currentPlateIdx,currentContrastIdx})});
+ }
+ setTimeout(showBack);
+},true);
+$('step-back').onclick=()=>{
+ const h=hist.pop();if(!h)return;const d=JSON.parse(h.d);
+ ({eye,tries,hits,eyeRes,am,ex,currentAcuityIdx,currentPlateIdx,currentContrastIdx}=d);Object.assign(visionScores,d.visionScores);
+ setVisionStageUI(h.st,h.label,h.pct);
+ if(h.st==='vision-acuity')renderAcuityLevel();
+ if(h.st==='vision-color')renderIshiharaPlate();
+ if(h.st==='vision-contrast')renderContrastLevel();
+ if(h.st==='vision-extra')$('vision-extra').innerHTML=h.html;
+ showBack();};
+/* الرجوع من نتيجة الشخصية إلى آخر سؤال */
+$('personality-results-container').insertAdjacentHTML('afterbegin',`<div class="mb-4">${btn('العودة للسؤال الأخير','backToQuiz()')}</div>`);
+function backToQuiz(){$('personality-results-container').classList.add('hidden');$('personality-quiz-container').classList.remove('hidden');renderPersonalityQuestion();}
+setLen(20);
+</script>
+<div id="gate" role="dialog" aria-modal="true" aria-label="شاشة الدخول" style="position:fixed;inset:0;z-index:200;overflow:auto;padding:24px 16px;display:flex;background:radial-gradient(ellipse at 50% 0%,#233b54 0,#101725 38%,#070b12 78%)">
+<div class="glass-card rounded-3xl p-6 sm:p-10 text-center w-full max-w-xl" style="margin:auto">
+<h2 class="text-3xl font-extrabold text-white mb-5">ساعة الغرفة</h2>
+<p id="gate-visitor" class="text-sm text-slate-300 mb-3 tabular-nums"></p>
+<p id="gate-last" class="text-sm text-cyan-200 mb-4"></p>
+<p id="gate-quote" class="text-xl sm:text-2xl font-bold leading-loose mb-7" style="color:#a8e8e0"></p>
+<div id="gate-login" class="mb-4"><p class="text-slate-200 mb-3">سجّل الدخول بحسابك في لارا شو للمتابعة</p>
+<button id="gl-google" type="button" class="glass-btn w-full py-3 rounded-2xl font-bold text-white mb-3">الدخول بحساب Google</button>
+<input id="gl-email" type="email" autocomplete="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني" class="w-full rounded-2xl bg-slate-950/70 border border-white/20 px-4 py-3 text-white text-center mb-2">
+<input id="gl-pass" type="password" autocomplete="current-password" aria-label="كلمة المرور" placeholder="كلمة المرور" class="w-full rounded-2xl bg-slate-950/70 border border-white/20 px-4 py-3 text-white text-center mb-2">
+<button id="gl-email-go" type="button" class="primary-gradient-btn w-full py-3 rounded-2xl font-bold text-white mb-2">تسجيل الدخول</button>
+<a href="index.html" class="text-sm text-cyan-300 underline">ليس لديك حساب؟ أنشئه من الموقع الرئيسي</a></div>
+<div id="gate-form" hidden><label for="gate-input" class="block text-slate-200 mb-3">اترك جملة للزائر الذي بعدك (من كلمة إلى ثلاث)، ثم ابدأ الفحص</label>
+<input id="gate-input" maxlength="80" autocomplete="off" class="w-full rounded-2xl bg-slate-950/70 border border-white/20 px-4 py-4 text-white text-center mb-2">
+<p id="gate-msg" role="status" class="text-sm text-amber-300 min-h-[24px] mb-3"></p>
+<button id="gate-go" class="primary-gradient-btn w-full py-3.5 rounded-2xl font-bold text-white">ابدأ الفحص</button>
+</div>
+<p id="gl-msg" role="status" class="text-sm text-amber-300 mt-2"></p>
+<button id="gate-save" type="button" class="glass-btn w-full py-3 rounded-2xl font-bold text-white mt-3">حفظ وتنزيل الجملة (PNG)</button>
+<p class="text-xs text-slate-400 mt-6">جميع الحقوق محفوظة © لارا شو 2027</p>
+</div></div>
+<script>
+(()=>{
+const OPENERS = [
+      "الزمن لا يمحو", "الصمت يكشف", "الذاكرة تعيد تشكيل", "الحقيقة تسكن خلف", "الانتظار يعرّي",
+      "الوحدة تصقل", "الفراغ يمتلئ بـ", "السؤال يفتح باب", "النسيان يحمي", "الظل يفضح",
+      "الصدفة ترسم", "الهدوء يسبق", "التردّد يؤخر", "المسافة تختبر", "الشكّ ينقي",
+      "الضوء يبدّل", "النهاية تعرّف", "البداية تزرع", "الوعي يلتقط", "الغيم يخفي",
+      "المرآة تعكس", "الريح تنقل", "العتمة تحتضن", "الكلمة توقظ", "العبور يكسر"
+    ];
+const CORES = [
+      "ما نخاف أن نسمّيه", "الأثر الذي نتركه", "المعنى الهارب من العين", "ما تبقّى من يقيننا",
+      "اللحظة التي لم نلتفت إليها", "الجرح الذي صار حكمة", "الفكرة التي سبقت لغتنا", "المسافة بيننا وبين أنفسنا",
+      "الوجه الآخر للغياب", "الضجيج الساكن في الرأس", "الوعد الذي أربك الذاكرة", "الحلم المعلّق بين يومين",
+      "الثقل الخفي للتفاصيل", "الخيط الفاصل بين البدء والرحيل", "البريق القصير للانتباه", "السرّ الذي يختبئ في التكرار",
+      "السؤال الذي لا يطلب جواباً", "الشكل الحقيقي للخسارة", "البذرة الأولى للتحوّل", "الهدنة المؤقتة مع الوقت"
+    ];
+const CLOSERS = [
+      "حين تهدأ الأصوات.", "قبل أن يطويها النسيان.", "كلما اقتربنا من أنفسنا.", "في المساحة التي لا يراها أحد.",
+      "عندما يتوقف الاستعجال.", "بمجرد أن نتوقف عن الهروب.", "في الممر الضيق بين أمس والغد.", "إذا أُصغينا إلى ما لا يُقال.",
+      "عند آخر خطوة من الطريق.", "حين يصير القليل كافياً.", "في اللحظة التي نكفّ فيها عن الشرح.", "كما يفعل المطر بالأثر القديم.",
+      "حين تتغيّر زاوية النظر.", "قبل أن يبرد المعنى في اليد.", "عندما تصبح البساطة شجاعة.", "في قلب الفوضى الهادئة.",
+      "كلما تركنا مساحة للضوء.", "دون أن يطلب منا إذناً.", "حين يعود الصدى بشكل مختلف.", "لأن كل شيء يمرّ ليعود."
+    ];
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const DAY=864e5;
+let n=parseInt(get('basira_quote'),10);
+if(!(n>=0&&n<10000)){n=Math.random()*10000|0;set('basira_quote',n);}
+const $g=id=>document.getElementById(id);
+const input=$g('gate-input'),msg=$g('gate-msg'),goBtn=$g('gate-go');
+$g('gate-quote').textContent=`${OPENERS[n/400|0]} ${CORES[(n%400)/20|0]} ${CLOSERS[n%20]}`;
+document.body.style.overflow='hidden';
+const FIREBASE={apiKey:'AIzaSyAVP8GeK3LGTMum57hFFN6WEHKE-tvOKVQ',authDomain:'lara-show.firebaseapp.com',projectId:'lara-show',appId:'1:836765177428:web:99bf00b8d957788e9a3fc1'};
+const RECAPTCHA='6LdAW1IuAAAAAAd5oARtEDiKDR_Rqt1dwto3xTvv';
+let visitor='',mine='',at=0,cloud=null;
+const locked=()=>Date.now()-at<DAY;
+const say=t=>$g('gl-msg').textContent=t;
+function show(last){
+ $g('gate-visitor').textContent=`الزائر #${visitor}`;
+ $g('gate-last').textContent=`جملة الزائر الذي قبلك: ${last||'لا توجد جملة بعد.'}`;
+ input.readOnly=locked();input.value=locked()?mine:'';
+ msg.textContent=locked()?`تستطيع كتابة جملة جديدة بعد ${Math.ceil((DAY-(Date.now()-at))/36e5)} ساعة تقريباً.`:'';}
+async function connect(){
+ const v='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+ const [app,au,fs,check]=await Promise.all(['app','auth','firestore','app-check'].map(x=>import(v+x+'.js')));
+ const ap=app.initializeApp(FIREBASE);
+ try{check.initializeAppCheck(ap,{provider:new check.ReCaptchaEnterpriseProvider(RECAPTCHA),isTokenAutoRefreshEnabled:true});}catch(e){console.error(e);}
+ const auth=au.getAuth(ap),db=fs.getFirestore(ap),room=fs.doc(db,'room','latest');
+ const fail=e=>say(['auth/invalid-credential','auth/wrong-password'].includes(e.code)?'البريد أو كلمة المرور غير صحيحة.':'تعذر تسجيل الدخول. حاول مرة أخرى.');
+ $g('gl-google').onclick=()=>au.signInWithPopup(auth,new au.GoogleAuthProvider()).catch(fail);
+ $g('gl-email-go').onclick=()=>au.signInWithEmailAndPassword(auth,$g('gl-email').value.trim(),$g('gl-pass').value).catch(fail);
+ au.onAuthStateChanged(auth,async user=>{
+  if(!user)return;
+  if(!user.emailVerified){say('أكّد بريدك من الرسالة التي وصلتك، ثم سجّل الدخول مرة أخرى.');au.signOut(auth);return;}
+  try{
+   const me=fs.doc(db,'roomUsers',user.uid);
+   const [r,u]=await Promise.all([fs.getDoc(room),fs.getDoc(me)]);
+   at=u.exists()?u.data().at.toMillis():0;mine=u.exists()?u.data().phrase:'';
+   visitor=(r.exists()?r.data().n:0)+1;
+   cloud={save:text=>fs.runTransaction(db,async t=>{
+    const c=await t.get(room),num=(c.exists()?c.data().n:0)+1,time=fs.serverTimestamp();
+    t.set(me,{phrase:text,at:time});t.set(room,{phrase:text,n:num,uid:user.uid,at:time});})};
+   show(r.exists()?r.data().phrase:'');say('');
+   $g('gate-login').hidden=true;$g('gate-form').hidden=false;
+  }catch(e){console.error(e);say('تعذر فتح الغرفة لهذا الحساب.');}
+ });
+}
+connect().catch(e=>{console.error(e);say('تعذر الاتصال. حدّث الصفحة.');});
+function enter(){
+ $g('gate').remove();document.body.style.overflow='';window.scrollTo(0,0);
+ if(!mine)return;
+ const box=document.createElement('div');box.className='glass-card rounded-2xl p-4 mb-6 text-center';
+ box.textContent='جملتك للزائر الذي بعدك: '+mine;
+ document.querySelector('main').prepend(box);}
+async function go(){
+ if(!cloud||goBtn.disabled)return;
+ if(locked())return enter();
+ const v=input.value.trim().replace(/\s+/g,' '),c=v?v.split(' ').length:0;
+ if(c<1||c>3||v.length>60){msg.textContent='اكتب من كلمة إلى ثلاث كلمات (60 حرفاً على الأكثر).';return;}
+ goBtn.disabled=true;
+ try{await cloud.save(v);}catch{msg.textContent='لم تُحفظ جملتك. حاول مرة أخرى.';goBtn.disabled=false;return;}
+ mine=v;at=Date.now();
+ enter();}
+goBtn.onclick=go;
+input.onkeydown=e=>{if(e.key==='Enter')go();};
+$g('gate-save').onclick=()=>{
+ const c=document.createElement('canvas');c.width=1000;c.height=560;const x=c.getContext('2d');
+ x.fillStyle='#101725';x.fillRect(0,0,1000,560);x.direction='rtl';x.textAlign='center';
+ x.fillStyle='#a8e8e0';x.font='bold 40px Cairo, sans-serif';wrapText(x,$g('gate-quote').textContent,500,220,860,70);
+ x.fillStyle='#9aa7bd';x.font='24px Cairo, sans-serif';x.fillText(`الزائر #${visitor} - ساعة الغرفة`,500,460);x.fillText('جميع الحقوق محفوظة © لارا شو 2027',500,510);
+ const l=document.createElement('a');l.download='saat-alghurfa.png';l.href=c.toDataURL('image/png');l.click();msg.textContent='تم تنزيل الصورة.';};
+})();
+</script>
+</body>
+</html>
